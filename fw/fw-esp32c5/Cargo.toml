@@ -4,11 +4,9 @@ name         = "fw-esp32c5"
 rust-version = "1.95"
 version      = "0.1.0"
 
-[[bin]]
-name = "fw-esp32c5"
-path = "./src/bin/main.rs"
 
 [dependencies]
+nb = "1.1.0"
 tinyol-core            = { path = "../../shared/tinyol-core" }
 libm                   = "0.2"
 esp-hal                = { version = "~1.2.2", features = ["esp32c5"] }

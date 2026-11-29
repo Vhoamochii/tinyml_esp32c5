@@ -766,6 +766,7 @@ dependencies = [
  "esp-hal",
  "esp-println",
  "libm",
+ "nb 1.1.0",
  "tinyol-core",
 ]
 
