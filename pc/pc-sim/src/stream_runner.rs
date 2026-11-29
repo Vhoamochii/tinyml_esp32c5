@@ -17,8 +17,8 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::time::Instant;
 
-pub const K: usize = 256;
-pub const LR: f32 = 0.1;
+pub const K: usize = 100;
+pub const LR: f32 = 0.05;
 pub const DEADLINE_US: u64 = 16_000;
 pub const DEFAULT_SEED: u32 = 0x9E37_79B9;
 pub const ROLL_W: usize = 60;
