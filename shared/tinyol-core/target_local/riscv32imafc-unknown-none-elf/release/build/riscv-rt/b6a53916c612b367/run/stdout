@@ -1,0 +1,13 @@
+cargo:rustc-check-cfg=cfg(riscvi)
+cargo:rustc-check-cfg=cfg(riscvm)
+cargo:rustc-check-cfg=cfg(riscvf)
+cargo:rustc-check-cfg=cfg(riscvd)
+cargo:rustc-env=RISCV_RT_BASE_ISA=rv32i
+cargo:rustc-env=RISCV_RT_LLVM_ARCH_PATCH=rv32imf
+cargo:rerun-if-env-changed=RISCV_RT_BASE_ISA
+cargo:rerun-if-env-changed=RISCV_RT_LLVM_ARCH_PATCH
+cargo:rustc-cfg=riscvi
+cargo:rustc-cfg=riscvm
+cargo:rustc-cfg=riscvf
+cargo:rustc-link-search=/home/adminstrator/Work/Project_ESP32C5/shared/tinyol-core/target_local/riscv32imafc-unknown-none-elf/release/build/riscv-rt/b6a53916c612b367/out
+cargo:rerun-if-changed=link.x

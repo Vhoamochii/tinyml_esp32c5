@@ -1,0 +1,9 @@
+/home/adminstrator/Work/Project_ESP32C5/shared/tinyol-core/target_local/riscv32imafc-unknown-none-elf/release/build/block-buffer/1b76a49849335855/out/block_buffer-1b76a49849335855.d: /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/block-buffer-0.12.1/src/lib.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/block-buffer-0.12.1/src/read.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/block-buffer-0.12.1/src/sealed.rs
+
+/home/adminstrator/Work/Project_ESP32C5/shared/tinyol-core/target_local/riscv32imafc-unknown-none-elf/release/build/block-buffer/1b76a49849335855/out/libblock_buffer-1b76a49849335855.rlib: /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/block-buffer-0.12.1/src/lib.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/block-buffer-0.12.1/src/read.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/block-buffer-0.12.1/src/sealed.rs
+
+/home/adminstrator/Work/Project_ESP32C5/shared/tinyol-core/target_local/riscv32imafc-unknown-none-elf/release/build/block-buffer/1b76a49849335855/out/libblock_buffer-1b76a49849335855.rmeta: /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/block-buffer-0.12.1/src/lib.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/block-buffer-0.12.1/src/read.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/block-buffer-0.12.1/src/sealed.rs
+
+/home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/block-buffer-0.12.1/src/lib.rs:
+/home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/block-buffer-0.12.1/src/read.rs:
+/home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/block-buffer-0.12.1/src/sealed.rs:
