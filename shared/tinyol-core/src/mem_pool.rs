@@ -223,6 +223,26 @@ impl<const K: usize> MemPool<K> {
         }
         None
     }
+
+    pub fn replay_draw_asm(&mut self, rnd: &mut u32) -> Option<Cell> {
+        let n = self.count(CellState::Replay);
+        if n == 0 { return None; }
+        let pick = crate::asm_replay::asm_select_index(n as u32, rnd) as usize;
+        let mut seen = 0usize;
+        let mut i = 0;
+        while i < K {
+            if self.cells[i].state == CellState::Replay {
+                if seen == pick && self.cells[i].id != self.last_replayed {
+                    self.replay_learns += 1;
+                    self.last_replayed = self.cells[i].id;
+                    return Some(self.cells[i]);
+                }
+                seen += 1;
+            }
+            i += 1;
+        }
+        None
+    }
 }
 
 impl<const K: usize> MemPool<K> {
