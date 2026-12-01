@@ -1,0 +1,148 @@
+[STREAM] 1620 buoc | C1 | lich nhan rai | hat giong 11 | lr = 0.1 | luong B ["K006", "KI21", "KA30"] | cong /dev/ttyUSB0
+[LOAD] N15_M07_F10 K006: tin hieu tho
+[LOAD] N15_M07_F10 KI21: tin hieu tho
+[LOAD] N15_M07_F10 KA30: tin hieu tho
+[LOAD] N09_M07_F10 K006: tin hieu tho
+[LOAD] N09_M07_F10 KI21: tin hieu tho
+[LOAD] N09_M07_F10 KA30: tin hieu tho
+[LOAD] N15_M07_F10 K006: 4 ban ghi
+[LOAD] N15_M07_F10 KI21: 4 ban ghi
+[LOAD] N15_M07_F10 KA30: 4 ban ghi
+[STREAM] Da reset bo; bat tay o 115200 baud, cho bo chay xong selftest + bench (toi da 30 s)...
+[BO] ESP-ROM:esp32c5-eco2-20250121
+[BO] Build:Jan 21 2025
+[BO] rst:0x1 (POWERON),boot:0x10 (SPI_FAST_FLASH_BOOT)
+[BO] SPI mode:DIO, clock div:2
+[BO] load:0x408556c0,len:0x1468
+[BO] load:0x4084bba0,len:0xd6c
+[BO] load:0x4084e5a0,len:0x30a8
+[BO] entry 0x4084bbaa
+[BO] I (23) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+[BO] I (24) boot: chip revision: v1.0
+[BO] I (24) boot.esp32c5: SPI Speed      : 40MHz
+[BO] I (25) boot.esp32c5: SPI Mode       : DIO
+[BO] I (28) boot.esp32c5: SPI Flash Size : 4MB
+[BO] I (32) boot: Partition Table:
+[BO] I (35) boot: ## Label            Usage          Type ST Offset   Length
+[BO] I (41) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[BO] I (47) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[BO] I (54) boot:  2 factory          factory app      00 00 00010000 003f0000
+[BO] I (61) esp_image: segment 0: paddr=00010020 vaddr=42000020 size=043e8h ( 17384) map
+[BO] I (72) esp_image: segment 1: paddr=00014410 vaddr=40800000 size=00014h (    20) load
+[BO] I (76) esp_image: segment 2: paddr=0001442c vaddr=4200442c size=1dae4h (121572) map
+[BO] I (108) esp_image: segment 3: paddr=00031f18 vaddr=40800014 size=01444h (  5188) load
+[BO] I (111) boot: Loaded app from partition at offset 0x10000
+[BO] [FW][BOOT] s = 76 byte/o, M = 2000 byte, H = 44 byte -> K = 25 o | CPU = CpuClock::max()
+[BO] [XOR][FIXED] du doan=0 1 1 0 (mong doi 0 1 1 0) -> PASS
+[BO] [XOR][STEP] w1[0]=0.050000001 b1=0.050000001 w0[0]=-0.050000001 b0=-0.050000001 con_lai_bang_0=true -> PASS
+[BO] [XOR][TRAIN] 200 luot: du doan=0 1 1 0 -> PASS
+[BO] [EPOCH] 10 cua so, epoch = 5 cua so, nhan tre 2 buoc
+[BO] [EVT] step=0 id=0 PRED 0
+[BO] [EVT] step=0 id=0 ADMIT_P
+[BO] [EVT] step=1 id=1 PRED 0
+[BO] [EVT] step=1 id=1 ADMIT_P
+[BO] [EVT] step=2 id=2 PRED 0
+[BO] [EVT] step=2 id=2 ADMIT_P
+[BO] [EVT] step=2 id=0 LABEL_MATCH
+[BO] [EVT] step=2 id=0 LEARN_FIRST
+[BO] [EVT] step=3 id=3 PRED 0
+[BO] [EVT] step=3 id=3 ADMIT_P
+[BO] [EVT] step=3 id=1 LABEL_MATCH
+[BO] [EVT] step=3 id=1 LEARN_FIRST
+[BO] [EVT] step=4 id=4 PRED 1
+[BO] [EVT] step=4 id=4 ADMIT_P
+[BO] [EVT] step=4 id=2 LABEL_MATCH
+[BO] [EVT] step=4 id=2 LEARN_FIRST
+[BO] [EVT] step=5 id=5 PRED 2
+[BO] [EVT] step=5 id=5 ADMIT_P
+[BO] [EVT] step=5 id=3 LABEL_MATCH
+[BO] [EVT] step=5 id=3 LEARN_FIRST
+[BO] [EVT] step=6 id=6 PRED 0
+[BO] [EVT] step=6 id=6 ADMIT_P
+[BO] [EVT] step=6 id=4 LABEL_MATCH
+[BO] [EVT] step=6 id=4 LEARN_FIRST
+[BO] [EVT] step=7 id=7 PRED 1
+[BO] [EVT] step=7 id=7 ADMIT_P
+[BO] [EVT] step=7 id=5 LABEL_MATCH
+[BO] [EVT] step=7 id=5 LEARN_FIRST
+[BO] [EVT] step=8 id=8 PRED 2
+[BO] [EVT] step=8 id=8 ADMIT_P
+[BO] [EVT] step=8 id=6 LABEL_MATCH
+[BO] [EVT] step=8 id=6 LEARN_FIRST
+[BO] [EVT] step=9 id=9 PRED 0
+[BO] [EVT] step=9 id=9 ADMIT_P
+[BO] [EVT] step=9 id=7 LABEL_MATCH
+[BO] [EVT] step=9 id=7 LEARN_FIRST
+[BO] [EVT] step=10 id=8 LABEL_MATCH
+[BO] [EVT] step=10 id=8 LEARN_FIRST
+[BO] [EVT] step=11 id=9 LABEL_MATCH
+[BO] [EVT] step=11 id=9 LEARN_FIRST
+[BO] [EPOCH][P_SAU_BUOC_4] 2 -> PASS
+[BO] [EPOCH][GHEP_NHAN] -> PASS
+[BO] [EPOCH][HOC_LAN_DAU] moi ID dung 1 lan: true | P,Q rong cuoi luong: true -> PASS
+[BO] [SELFTEST] XOR=PASS EPOCH=PASS
+[BO] [BENCH][RAM] WindowExtractor = 8304 byte | Learner<25, 3> = 2152 byte | pretrain co san = true
+[BO] [BENCH][EXTRACT] khoi thuong (60 khoi): trung vi 6349 us | P95 21027 us | max 21684 us | han moi khoi 16000 us
+[BO] [BENCH][EXTRACT] khoi cuoi (them FFT pho bao): trung vi 21876 us | max 22221 us
+[BO] [BENCH][EXTRACT] ca cua so (16 khoi): trung vi 175750 us | max 176765 us | han 256000 us -> KIP
+[BO] [BENCH][EXTRACT] z = [7.107674, 23.039549, 0.20177706, 16.849392, 2.3705916, 26.881506, -2.3830607, -1.9202913, -1.7459561, -0.015069253, -3.4867778, -3.3377752, -4.237942, 0.51522887, -0.3447874, -0.06001588]
+[BO] [BENCH][LEARN] 1 buoc (chuan hoa + du doan + cap o + nhan + 2 luot hoc), 200 buoc: trung vi 175 us | P95 190 us | max 538 us
+[BO] [BENCH][RAM] tinh: .data = 1052 byte | .bss = 544 byte | stack dinh (selftest + bench) = 21728 / 315176 byte | khong dung heap
+[BO] [BENCH] XONG
+[BO] [STREAM] Cho PC: thoat espflash monitor roi chay `cargo run --release --bin stream` trong pc/pc-sim
+[BO] [STREAM] UART0 san sang o 115200 baud, cho lenh G tu PC
+[STREAM] Da lien lac o 921600 baud
+[STREAM] CONFIG OK K=25 H=44 W=0x68f4e376 pretrain=true data=1052 bss=544 stack_vung=315176
+[STREAM] buoc 50/1620 | khop 50/50
+[STREAM] buoc 100/1620 | khop 100/100
+[STREAM] buoc 150/1620 | khop 150/150
+[STREAM] buoc 200/1620 | khop 200/200
+[STREAM] buoc 250/1620 | khop 250/250
+[STREAM] buoc 300/1620 | khop 300/300
+[STREAM] buoc 350/1620 | khop 350/350
+[STREAM] buoc 400/1620 | khop 400/400
+[STREAM] buoc 450/1620 | khop 450/450
+[STREAM] buoc 500/1620 | khop 500/500
+[STREAM] buoc 550/1620 | khop 550/550
+[STREAM] buoc 600/1620 | khop 600/600
+[STREAM] buoc 650/1620 | khop 650/650
+[STREAM] buoc 700/1620 | khop 700/700
+[STREAM] buoc 750/1620 | khop 750/750
+[STREAM] buoc 800/1620 | khop 800/800
+[STREAM] buoc 850/1620 | khop 850/850
+[STREAM] buoc 900/1620 | khop 900/900
+[STREAM] buoc 950/1620 | khop 950/950
+[STREAM] buoc 1000/1620 | khop 1000/1000
+[STREAM] buoc 1050/1620 | khop 1050/1050
+[STREAM] buoc 1100/1620 | khop 1100/1100
+[STREAM] buoc 1150/1620 | khop 1150/1150
+[STREAM] buoc 1200/1620 | khop 1200/1200
+[STREAM] buoc 1250/1620 | khop 1250/1250
+[STREAM] buoc 1300/1620 | khop 1300/1300
+[STREAM] buoc 1350/1620 | khop 1350/1350
+[STREAM] buoc 1400/1620 | khop 1400/1400
+[STREAM] buoc 1450/1620 | khop 1450/1450
+[STREAM] buoc 1500/1620 | khop 1500/1500
+[STREAM] buoc 1550/1620 | khop 1550/1550
+[STREAM] buoc 1600/1620 | khop 1600/1600
+
+[STREAM] ===== KET QUA 1620 BUOC =====
+[STREAM] Khop tung su kien va du doan voi Ubuntu: 1620/1620 buoc
+[STREAM] Du doan dung (truoc khi co nhan): 93.58%
+[STREAM] Trich dac trung tren bo: trung vi 174486 us | P95 174954 us | max 175348 us
+[STREAM] Buoc hoc tren bo:        trung vi 332 us | P95 344 us | max 910 us
+[STREAM] Toan vong tren bo:       trung vi 174818 us | P95 175290 us | max 176258 us
+[STREAM] Qua han (> 256000 us): 0/1620 (0.00%)
+[STREAM] Ca truyen UART (PC do, gui khung -> nhan [STEP]): trung vi 1113139 us | P95 1252598 us
+[STREAM] Gui lai do duong truyen: 0 lan khung xuong bo hong, 0 lan phan hoi len PC hong / 1620 buoc
+[STREAM] RAM dinh tren bo: .data 1052 + .bss 544 + stack dinh 103200 = 104796 byte (khong dung heap)
+[STREAM]   trong stack co bo dem khung mau UART 65536 byte, chi de nhan du lieu tu PC; khong tinh bo dem nay: 39260 byte
+
+[STREAM] ===== CHI SO NHU BANG PC-SIM (ban tham chieu Ubuntu, da doi chieu tung buoc voi bo) =====
+[STREAM] BA N15 trong luong (720 cua so, cham truoc khi co nhan): 93.33
+[STREAM] BA moi (N09, 900 cua so, cham truoc khi co nhan): 93.78 | do nhay: khoe 99.00 | vong trong 88.00 | vong ngoai 94.33
+[STREAM] BA cu (N15 de rieng, lan do 17-20, 180 cua so): truoc khi doi 97.78 | cuoi luong 76.11 | Quen = 21.67 diem
+[STREAM] Quen theo lop: khoe 3.33 | vong trong -3.33 | vong ngoai 65.00
+[STREAM] Phuc hoi: 232 cua so N09 (BA truot 96 cua so ve muc truoc khi doi 98.89)
+[STREAM] Luu y: cuoi luong con 4 nhan chua giao (pc-sim giao het roi moi do quen), nen quen co the lech nhe so voi pc-sim
+[STREAM] Da ghi duong BA tung buoc (BA truot 96 cua so): ba_B_C1_rai_s11.csv

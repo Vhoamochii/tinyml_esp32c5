@@ -1,0 +1,7 @@
+]633;E;date;7e16ae4f-2bdb-4883-b5c8-dbb295199d9d]633;CTue Dec  1 17:57:44 +07 2026
+c727363 rust-only: update train simulation
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+6.17.0-41-generic
+name = "esp-hal"
+version = "1.2.2"

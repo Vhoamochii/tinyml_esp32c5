@@ -1,0 +1,10 @@
+[STREAM] 1620 buoc | C2 | lich nhan theo dot | hat giong 11 | lr = 0.1 | luong A ["K005", "KI18", "KA22"] | cong /dev/ttyUSB0
+[LOAD] N15_M07_F10 K005: tin hieu tho
+[LOAD] N15_M07_F10 KI18: tin hieu tho
+[LOAD] N15_M07_F10 KA22: tin hieu tho
+[LOAD] N09_M07_F10 K005: tin hieu tho
+[LOAD] N09_M07_F10 KI18: tin hieu tho
+[LOAD] N09_M07_F10 KA22: tin hieu tho
+[LOAD] N15_M07_F10 K005: 4 ban ghi
+[LOAD] N15_M07_F10 KI18: 4 ban ghi
+[LOAD] N15_M07_F10 KA22: 4 ban ghi
