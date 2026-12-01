@@ -38,6 +38,23 @@ const BENCH_STEPS: usize = 200;
 /// Số sự kiện tối đa giữ lại trong một bước của luồng (gửi sau khi đo thời gian)
 const MAX_EVENTS_PER_STEP: usize = 64;
 
+// Đo RAM đỉnh (đề cương: vùng tĩnh + stack; firmware không dùng heap). Mốc lấy từ linker script của
+// esp-hal 1.2 (ld/sections/stack.x, rwdata.x): stack mọc từ _stack_start_cpu0 (đỉnh) xuống _stack_end_cpu0 (đáy)
+unsafe extern "C" {
+    static _stack_end_cpu0: u32;
+    static _stack_start_cpu0: u32;
+    static _data_start: u32;
+    static _data_end: u32;
+    static _bss_start: u32;
+    static _bss_end: u32;
+}
+/// Mẫu tô lên vùng stack chưa dùng; ô nào còn mẫu này là chưa từng bị ghi
+const STACK_PAINT: u32 = 0xA5A5_A5A5;
+/// Không tô đoạn đáy stack: esp-hal đặt biến canh stack ở đáy + 60 byte và gắn watchpoint, ghi vào là panic
+const STACK_GUARD_SKIP: usize = 256;
+/// Chừa một đoạn ngay dưới con trỏ stack lúc tô (khung của chính hàm tô)
+const STACK_PAINT_MARGIN: usize = 256;
+
 #[panic_handler]
 fn panic(info: &core::panic::PanicInfo) -> ! {
     println!("[FW][PANIC] {}", info);
@@ -46,6 +63,8 @@ fn panic(info: &core::panic::PanicInfo) -> ! {
 
 #[main]
 fn main() -> ! {
+    // Tô stack trước mọi việc khác để đo đỉnh stack của selftest + bench
+    paint_stack();
     // Chạy CPU ở xung nhịp cao nhất; đề cương yêu cầu ghi xung nhịp bo kèm số đo thời gian
     let peripherals = esp_hal::init(esp_hal::Config::default().with_cpu_clock(CpuClock::max()));
     println!(
@@ -75,6 +94,15 @@ fn main() -> ! {
     );
     let z = bench_extractor();
     bench_learner(z);
+    let (data, bss) = static_ram();
+    let (bottom, top) = stack_bounds();
+    println!(
+        "[BENCH][RAM] tinh: .data = {} byte | .bss = {} byte | stack dinh (selftest + bench) = {} / {} byte | khong dung heap",
+        data,
+        bss,
+        stack_peak(),
+        top - bottom
+    );
     println!("[BENCH] XONG");
 
     // Bước 5e: nhận luồng từ PC. Đợi chữ cuối kịp ra khỏi UART trước khi driver Uart lấy UART0
@@ -191,6 +219,46 @@ fn bench_learner(z: [f32; NUM_FEATURES]) {
     );
 }
 
+/// (đáy, đỉnh) vùng stack
+fn stack_bounds() -> (usize, usize) {
+    ((&raw const _stack_end_cpu0) as usize, (&raw const _stack_start_cpu0) as usize)
+}
+
+/// Tô mẫu STACK_PAINT lên phần stack chưa dùng (từ đáy, bỏ đoạn biến canh, tới ngay dưới con trỏ stack).
+/// Gọi lại để đo riêng một giai đoạn: chỉ phần nằm dưới con trỏ stack hiện tại được tô lại
+#[inline(never)]
+fn paint_stack() {
+    let sp: usize;
+    unsafe { core::arch::asm!("mv {0}, sp", out(reg) sp) };
+    let (bottom, _) = stack_bounds();
+    let end = (sp - STACK_PAINT_MARGIN) & !3;
+    let mut p = (bottom + STACK_GUARD_SKIP) as *mut u32;
+    while (p as usize) < end {
+        unsafe {
+            p.write_volatile(STACK_PAINT);
+            p = p.add(1);
+        }
+    }
+}
+
+/// Đỉnh stack đã dùng (byte) kể từ lần tô gần nhất: từ đỉnh vùng stack xuống ô thấp nhất đã bị ghi đè
+fn stack_peak() -> usize {
+    let (bottom, top) = stack_bounds();
+    let mut p = (bottom + STACK_GUARD_SKIP) as *const u32;
+    while (p as usize) < top && unsafe { p.read_volatile() } == STACK_PAINT {
+        p = unsafe { p.add(1) };
+    }
+    top - p as usize
+}
+
+/// (.data, .bss) theo byte: vùng tĩnh
+fn static_ram() -> (usize, usize) {
+    (
+        (&raw const _data_end) as usize - (&raw const _data_start) as usize,
+        (&raw const _bss_end) as usize - (&raw const _bss_start) as usize,
+    )
+}
+
 /// Chờ bận `us` micro giây
 fn busy_wait_us(us: u64) {
     let t0 = Instant::now();
@@ -290,6 +358,7 @@ struct StepResult {
     pred: u8,
     ext_us: u32,
     learn_us: u32,
+    stack: u32, // Đỉnh stack (byte) từ khi vào chế độ luồng, đo sau khi học xong
     sum: u32,
     count: usize,
     overflow: bool,
@@ -306,15 +375,20 @@ fn send_result(uart: &mut Uart<'_, Blocking>, r: &StepResult, events: &[Event]) 
     }
     let _ = write!(
         out,
-        "[STEP] step={} pred={} ext_us={} learn_us={} sum={}",
-        r.step, r.pred, r.ext_us, r.learn_us, r.sum
+        "[STEP] step={} pred={} ext_us={} learn_us={} stack={} sum={}",
+        r.step, r.pred, r.ext_us, r.learn_us, r.stack, r.sum
     );
     let chk = out.h;
     let _ = writeln!(UartText(out.uart), "{}{}", protocol::CHK_KEY, chk);
 }
 
-/// Nhận luồng từ PC theo protocol.rs: bắt tay, đổi tốc độ, rồi xử lý lệnh CONFIG / STEP / PING mãi mãi
+/// Nhận luồng từ PC theo protocol.rs: bắt tay, đổi tốc độ, rồi xử lý lệnh CONFIG / STEP / PING mãi mãi.
+/// Không inline vào main: khung stack của hàm này (có bộ đệm khung mẫu 64 KB) không được tính vào đỉnh
+/// stack của selftest + bench
+#[inline(never)]
 fn stream_mode(mut uart: Uart<'_, Blocking>) -> ! {
+    // Tô lại stack: đỉnh stack báo trong dòng [STEP] chỉ tính từ khi vào chế độ luồng
+    paint_stack();
     // Bắt tay ở BOOT_BAUD: chờ CMD_GO, trả lời, rồi đổi sang FAST_BAUD.
     // Dòng xác nhận + nhịp "đang chờ" mỗi 2 giây cho biết chiều bo -> PC hoạt động; byte lạ được in ra
     // để biết chiều PC -> bo hoạt động (có thể gõ G thẳng trong espflash monitor để thử)
@@ -368,13 +442,18 @@ fn stream_mode(mut uart: Uart<'_, Blocking>) -> ! {
                         l.head = pretrained::head();
                         learner = Some((l, updates));
                         last = None;
+                        let (data, bss) = static_ram();
+                        let (bottom, top) = stack_bounds();
                         let _ = writeln!(
                             UartText(&mut uart),
-                            "[STREAM] CONFIG OK K={} H={} W=0x{:08x} pretrain={}",
+                            "[STREAM] CONFIG OK K={} H={} W=0x{:08x} pretrain={} data={} bss={} stack_vung={}",
                             LOCKED_K,
                             MANAGEMENT_BYTES,
                             protocol::pretrained_fingerprint(),
-                            pretrained::AVAILABLE
+                            pretrained::AVAILABLE,
+                            data,
+                            bss,
+                            top - bottom
                         );
                     }
                     None => uart_write_all(&mut uart, b"[STREAM] CONFIG LOI\n"),
@@ -457,9 +536,11 @@ fn stream_mode(mut uart: Uart<'_, Blocking>) -> ! {
                     pred
                 };
                 let learn_us = micros_since(t1);
+                // Quét stack nằm ngoài khoảng đo thời gian
+                let stack = stack_peak() as u32;
 
                 // Gửi kết quả sau khi đã đo xong; giữ lại để gửi lại nếu PC xin
-                let r = StepResult { step, pred, ext_us, learn_us, sum, count, overflow };
+                let r = StepResult { step, pred, ext_us, learn_us, stack, sum, count, overflow };
                 last = Some(r);
                 send_result(&mut uart, &r, &events);
             }

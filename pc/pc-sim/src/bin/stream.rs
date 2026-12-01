@@ -306,7 +306,8 @@ fn main() {
     let mut frame = vec![protocol::CMD_CONFIG];
     frame.extend_from_slice(&protocol::encode_config(&cfg, UPDATES_PER_STEP));
     send(&mut reader, &frame);
-    match read_line(&mut reader, Duration::from_secs(5)) {
+    // RAM tĩnh của firmware (.data, .bss), bo báo trong dòng CONFIG OK; firmware cũ không báo thì None
+    let (ram_data, ram_bss) = match read_line(&mut reader, Duration::from_secs(5)) {
         Some(line) if line.starts_with("[STREAM] CONFIG OK") && line.contains(&format!("K={K} ")) => {
             println!("{line}");
             // Trọng số pretrain trong firmware phải giống hệt bản trên Ubuntu
@@ -316,9 +317,10 @@ fn main() {
                     "trong so pretrain tren bo khac Ubuntu (Ubuntu {mine}): nap lai firmware sau khi chay pretrain"
                 ));
             }
+            (field(&line, "data"), field(&line, "bss"))
         }
         other => fail(&format!("bo khong nhan cau hinh: {other:?}")),
-    }
+    };
 
     // --- Bản tham chiếu trên Ubuntu, chạy song song từng bước ---
     let mut reference: Learner<K, NUM_CLASSES> = Learner::new(&cfg);
@@ -335,6 +337,10 @@ fn main() {
     // (BA trượt, BA N15 để riêng, độ nhạy từng lớp trên N15 để riêng), ngay trước cửa sổ N09 đầu tiên
     let mut before_switch: Option<(f32, f32, [f32; NUM_CLASSES])> = None;
     let mut recovery: Option<usize> = None;
+    // Đường BA để vẽ đồ thị: mỗi bước một dòng CSV (bước, tốc độ, lớp, dự đoán, đúng, BA trượt)
+    let mut csv = String::from("buoc,toc_do,lop,du_doan,dung,ba_truot\n");
+    // Đỉnh stack bo báo trong dòng [STEP] (byte, cộng dồn từ đầu luồng); firmware cũ không báo
+    let mut stack_peak: Option<u32> = None;
 
     for (step, (class, new_speed, window)) in data.iter().enumerate() {
         let step = step as u32;
@@ -440,6 +446,15 @@ fn main() {
         } else {
             old_results.push(result);
         }
+        csv.push_str(&format!(
+            "{step},{},{class},{ref_pred},{},{:.2}\n",
+            if *new_speed { "N09" } else { "N15" },
+            result.1 as u8,
+            balanced_accuracy(recent.iter())
+        ));
+        if let Some(s) = field(&step_line, "stack") {
+            stack_peak = Some(stack_peak.map_or(s, |m: u32| m.max(s)));
+        }
         if !same && mismatches_shown < 3 {
             mismatches_shown += 1;
             println!("[STREAM][LECH] buoc {step}: bo {got:?} pred {board_pred:?} | Ubuntu {expected:?} pred {ref_pred}");
@@ -466,6 +481,21 @@ fn main() {
     println!(
         "[STREAM] Gui lai do duong truyen: {resend_down} lan khung xuong bo hong, {resend_up} lan phan hoi len PC hong / {steps} buoc"
     );
+    match (ram_data, ram_bss, stack_peak) {
+        (Some(d), Some(b), Some(s)) => {
+            let frame = protocol::SAMPLE_BYTES as u32;
+            println!(
+                "[STREAM] RAM dinh tren bo: .data {d} + .bss {b} + stack dinh {s} = {} byte (khong dung heap)",
+                d + b + s
+            );
+            println!(
+                "[STREAM]   trong stack co bo dem khung mau UART {frame} byte, chi de nhan du lieu tu PC; \
+                 khong tinh bo dem nay: {} byte",
+                (d + b + s).saturating_sub(frame)
+            );
+        }
+        _ => println!("[STREAM] RAM dinh: firmware chua bao (can nap firmware moi)"),
+    }
 
     println!("\n[STREAM] ===== CHI SO NHU BANG PC-SIM (ban tham chieu Ubuntu, da doi chieu tung buoc voi bo) =====");
     println!(
@@ -517,6 +547,11 @@ fn main() {
             "[STREAM] Luu y: cuoi luong con {} nhan chua giao (pc-sim giao het roi moi do quen), nen quen co the lech nhe so voi pc-sim",
             pending.len()
         );
+    }
+    let csv_path = format!("ba_{stream_name}_{case}_{}_s{seed}.csv", if burst { "dot" } else { "rai" });
+    match std::fs::write(&csv_path, csv) {
+        Ok(()) => println!("[STREAM] Da ghi duong BA tung buoc (BA truot {SLIDING_WINDOWS} cua so): {csv_path}"),
+        Err(e) => println!("[STREAM][ERROR] khong ghi duoc {csv_path}: {e}"),
     }
     if matched_steps != steps {
         std::process::exit(1);
