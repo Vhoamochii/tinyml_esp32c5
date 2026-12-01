@@ -1,3 +1,5 @@
+    Finished `release` profile [optimized] target(s) in 0.02s
+     Running `target/release/stream 1620 C2 rai 11 0.1 A /dev/ttyUSB0`
 [STREAM] 1620 buoc | C2 | lich nhan rai | hat giong 11 | lr = 0.1 | luong A ["K005", "KI18", "KA22"] | cong /dev/ttyUSB0
 [LOAD] N15_M07_F10 K005: tin hieu tho
 [LOAD] N15_M07_F10 KI18: tin hieu tho
@@ -8,3 +10,4 @@
 [LOAD] N15_M07_F10 K005: 4 ban ghi
 [LOAD] N15_M07_F10 KI18: 4 ban ghi
 [LOAD] N15_M07_F10 KA22: 4 ban ghi
+[STREAM][ERROR] mo /dev/ttyUSB0: I/O error
