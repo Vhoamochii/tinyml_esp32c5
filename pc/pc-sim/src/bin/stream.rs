@@ -6,7 +6,10 @@
 //   2. cd pc/pc-sim && cargo run --release --bin stream -- [so_buoc] [C1|C2|C3] [rai|dot] [hat_giong] [lr] [luong] [cong]
 //      Mặc định: 300 C2 rai 11 0.1 cauhinh /dev/ttyUSB0. Luồng: cauhinh (K004, KI14, KA16), A hoặc B (6 ổ kiểm thử).
 // Cấu hình đã khóa giống pc-sim: K = 25, r = 0%, ưu tiên Q, Q tối đa 9, 2 lượt học mỗi bước.
+// Cuối luồng in thêm các chỉ số như bảng pc-sim (BA N15/N09, độ nhạy từng lớp, quên, phục hồi), tính trên bản
+// tham chiếu Ubuntu, vốn đã được đối chiếu với bo ở từng bước.
 
+use std::collections::VecDeque;
 use std::io::{BufRead, BufReader, ErrorKind, Write};
 use std::time::{Duration, Instant};
 
@@ -15,12 +18,15 @@ use serialport::{ClearBuffer, SerialPort};
 use pc_sim::paderborn;
 use tinyml_core::event::Event;
 use tinyml_core::features::{extract, normalize, WINDOW_LEN};
+use tinyml_core::head::Head;
 use tinyml_core::learner::{Config, Learner};
 use tinyml_core::policy::Retention;
 use tinyml_core::pretrained;
 use tinyml_core::protocol;
 use tinyml_core::schedule::Schedule;
-use tinyml_core::NUM_CLASSES;
+use tinyml_core::{NUM_CLASSES, NUM_FEATURES};
+
+type Features = [f32; NUM_FEATURES];
 
 const K: usize = 25; // Phải bằng LOCKED_K của firmware (bo báo lại trong dòng CONFIG OK)
 const Q_MAX: u32 = 9;
@@ -35,6 +41,10 @@ const RESPONSE_TIMEOUT: Duration = Duration::from_secs(3);
 /// Luồng kiểm thử, giống TEST_STREAMS trong main.rs
 const STREAM_A: [&str; NUM_CLASSES] = ["K005", "KI18", "KA22"];
 const STREAM_B: [&str; NUM_CLASSES] = ["K006", "KI21", "KA30"];
+/// Tốc độ cũ, để riêng đo mức quên, giống OLD_HELDOUT_MEASUREMENTS trong main.rs
+const OLD_HELDOUT_MEASUREMENTS: (u32, u32) = (17, 20);
+/// Cửa sổ trượt đo phục hồi, giống SLIDING_WINDOWS trong main.rs
+const SLIDING_WINDOWS: usize = 96;
 
 fn fail(msg: &str) -> ! {
     eprintln!("[STREAM][ERROR] {msg}");
@@ -139,22 +149,76 @@ fn label_delay(burst: bool, id: u32) -> u32 {
 }
 
 /// Các cửa sổ (lớp, tín hiệu) theo đúng thứ tự luồng của pc-sim: N15 lần đo 1-16 rồi N09 lần đo 1-20,
-/// luân phiên bản ghi giữa ba lớp; dừng khi đủ `steps` cửa sổ
-fn load_stream(bearings: &[&'static str], steps: usize) -> Vec<(u8, Vec<f32>)> {
+/// luân phiên bản ghi giữa ba lớp; dừng khi đủ `steps` cửa sổ. Mỗi phần tử: (lớp, thuộc tốc độ mới, tín hiệu)
+fn load_stream(bearings: &[&'static str], steps: usize) -> Vec<(u8, bool, Vec<f32>)> {
     let root = paderborn::data_dir();
     let mut out = Vec::new();
-    for (condition, (first, last)) in [(paderborn::OLD_SPEED, (1, 16)), (paderborn::NEW_SPEED, (1, 20))] {
+    for (new_speed, condition, (first, last)) in
+        [(false, paderborn::OLD_SPEED, (1, 16)), (true, paderborn::NEW_SPEED, (1, 20))]
+    {
         if out.len() >= steps {
             break;
         }
         let mut records = paderborn::load_raw_records(&root, condition, bearings, first..=last).unwrap_or_else(|e| fail(&e));
         records.sort_by_key(|r| r.measurement);
         for r in records {
-            out.extend(r.windows.into_iter().map(|w| (r.class, w)));
+            out.extend(r.windows.into_iter().map(|w| (r.class, new_speed, w)));
         }
     }
     out.truncate(steps);
     out
+}
+
+/// N15 lần đo 17-20 của các ổ (không vào luồng), đã chuẩn hóa bằng hệ số pretrain: đo mức quên như pc-sim
+fn load_heldout(bearings: &[&'static str]) -> Vec<(u8, Features)> {
+    let (first, last) = OLD_HELDOUT_MEASUREMENTS;
+    let records = paderborn::load_records(&paderborn::data_dir(), paderborn::OLD_SPEED, bearings, first..=last)
+        .unwrap_or_else(|e| fail(&e));
+    records
+        .iter()
+        .flat_map(|r| {
+            r.features.iter().map(move |z| {
+                let mut z = *z;
+                normalize(&mut z, &pretrained::FEATURE_MEAN, &pretrained::FEATURE_STD);
+                (r.class, z)
+            })
+        })
+        .collect()
+}
+
+/// BA (%) = trung bình đều độ nhạy của các lớp có mặt, giống balanced_accuracy trong main.rs
+fn balanced_accuracy<'a>(results: impl Iterator<Item = &'a (u8, bool)>) -> f32 {
+    let mut hit = [0u32; NUM_CLASSES];
+    let mut total = [0u32; NUM_CLASSES];
+    for &(class, ok) in results {
+        total[class as usize] += 1;
+        hit[class as usize] += ok as u32;
+    }
+    let recalls: Vec<f32> = (0..NUM_CLASSES)
+        .filter(|&c| total[c] > 0)
+        .map(|c| hit[c] as f32 / total[c] as f32)
+        .collect();
+    if recalls.is_empty() {
+        0.0
+    } else {
+        recalls.iter().sum::<f32>() / recalls.len() as f32 * 100.0
+    }
+}
+
+/// Độ nhạy (%) của từng lớp; lớp không có cửa sổ nào cho 0. Giống class_recalls trong main.rs
+fn class_recalls<'a>(results: impl Iterator<Item = &'a (u8, bool)>) -> [f32; NUM_CLASSES] {
+    let mut hit = [0u32; NUM_CLASSES];
+    let mut total = [0u32; NUM_CLASSES];
+    for &(class, ok) in results {
+        total[class as usize] += 1;
+        hit[class as usize] += ok as u32;
+    }
+    core::array::from_fn(|c| hit[c] as f32 / total[c].max(1) as f32 * 100.0)
+}
+
+/// Dự đoán trên các cửa sổ N15 để riêng, không cập nhật trọng số
+fn heldout_results(head: &Head<NUM_CLASSES>, heldout: &[(u8, Features)]) -> Vec<(u8, bool)> {
+    heldout.iter().map(|(c, z)| (*c, head.predict(z) == *c as usize)).collect()
 }
 
 /// (trung vị, P95 theo hạng gần nhất, lớn nhất)
@@ -221,6 +285,8 @@ fn main() {
     if data.len() < steps {
         fail(&format!("luong chi co {} cua so", data.len()));
     }
+    // Chỉ cần N15 để riêng khi luồng có tới đoạn tốc độ mới
+    let heldout = if data.iter().any(|&(_, new_speed, _)| new_speed) { load_heldout(bearings) } else { Vec::new() };
 
     // --- Mở cổng (bo khởi động lại) và bắt tay ---
     let mut reader = open_port(&port);
@@ -262,8 +328,15 @@ fn main() {
     let (mut matched_steps, mut correct) = (0usize, 0usize);
     let mut mismatches_shown = 0;
     let (mut resend_down, mut resend_up) = (0, 0);
+    // Chấm điểm như pc-sim: (lớp, đoán đúng) của từng cửa sổ, chấm ngay khi cửa sổ đến
+    let mut old_results: Vec<(u8, bool)> = Vec::new();
+    let mut new_results: Vec<(u8, bool)> = Vec::new();
+    let mut recent: VecDeque<(u8, bool)> = VecDeque::with_capacity(SLIDING_WINDOWS + 1);
+    // (BA trượt, BA N15 để riêng, độ nhạy từng lớp trên N15 để riêng), ngay trước cửa sổ N09 đầu tiên
+    let mut before_switch: Option<(f32, f32, [f32; NUM_CLASSES])> = None;
+    let mut recovery: Option<usize> = None;
 
-    for (step, (class, window)) in data.iter().enumerate() {
+    for (step, (class, new_speed, window)) in data.iter().enumerate() {
         let step = step as u32;
         pending.push((step + label_delay(burst, step), step, *class));
         let (mut due, rest): (Vec<_>, Vec<_>) = pending.into_iter().partition(|&(t, _, _)| t <= step);
@@ -278,6 +351,10 @@ fn main() {
         let mut log = |e: Event| expected.push(e.to_string());
         let mut z = extract(window.as_slice().try_into().expect("cua so du WINDOW_LEN mau"));
         normalize(&mut z, &pretrained::FEATURE_MEAN, &pretrained::FEATURE_STD);
+        if *new_speed && before_switch.is_none() {
+            let old = heldout_results(&reference.head, &heldout);
+            before_switch = Some((balanced_accuracy(recent.iter()), balanced_accuracy(old.iter()), class_recalls(old.iter())));
+        }
         let ref_pred = reference.on_window(step, step, z, &mut log);
         for &(_, id, label) in &due {
             reference.on_label(step, id, label, &mut log);
@@ -348,6 +425,21 @@ fn main() {
         let same = got == expected && board_pred == Some(ref_pred as u32);
         matched_steps += same as usize;
         correct += (ref_pred == *class) as usize;
+        let result = (*class, ref_pred == *class);
+        recent.push_back(result);
+        if recent.len() > SLIDING_WINDOWS {
+            recent.pop_front();
+        }
+        if *new_speed {
+            new_results.push(result);
+            if let Some((target, _, _)) = before_switch {
+                if recovery.is_none() && new_results.len() >= SLIDING_WINDOWS && balanced_accuracy(recent.iter()) >= target {
+                    recovery = Some(new_results.len());
+                }
+            }
+        } else {
+            old_results.push(result);
+        }
         if !same && mismatches_shown < 3 {
             mismatches_shown += 1;
             println!("[STREAM][LECH] buoc {step}: bo {got:?} pred {board_pred:?} | Ubuntu {expected:?} pred {ref_pred}");
@@ -374,6 +466,58 @@ fn main() {
     println!(
         "[STREAM] Gui lai do duong truyen: {resend_down} lan khung xuong bo hong, {resend_up} lan phan hoi len PC hong / {steps} buoc"
     );
+
+    println!("\n[STREAM] ===== CHI SO NHU BANG PC-SIM (ban tham chieu Ubuntu, da doi chieu tung buoc voi bo) =====");
+    println!(
+        "[STREAM] BA N15 trong luong ({} cua so, cham truoc khi co nhan): {:.2}",
+        old_results.len(),
+        balanced_accuracy(old_results.iter())
+    );
+    match before_switch {
+        None => println!("[STREAM] Luong chua toi N09 (can hon {} buoc): khong co BA moi, quen, phuc hoi", old_results.len()),
+        Some((target, ba_old, recalls_before)) => {
+            let r = class_recalls(new_results.iter());
+            println!(
+                "[STREAM] BA moi (N09, {} cua so, cham truoc khi co nhan): {:.2} | do nhay: khoe {:.2} | vong trong {:.2} | vong ngoai {:.2}",
+                new_results.len(),
+                balanced_accuracy(new_results.iter()),
+                r[0],
+                r[1],
+                r[2]
+            );
+            let old_after = heldout_results(&reference.head, &heldout);
+            let ba_after = balanced_accuracy(old_after.iter());
+            let ra = class_recalls(old_after.iter());
+            println!(
+                "[STREAM] BA cu (N15 de rieng, lan do {}-{}, {} cua so): truoc khi doi {:.2} | cuoi luong {:.2} | Quen = {:.2} diem",
+                OLD_HELDOUT_MEASUREMENTS.0,
+                OLD_HELDOUT_MEASUREMENTS.1,
+                heldout.len(),
+                ba_old,
+                ba_after,
+                ba_old - ba_after
+            );
+            println!(
+                "[STREAM] Quen theo lop: khoe {:.2} | vong trong {:.2} | vong ngoai {:.2}",
+                recalls_before[0] - ra[0],
+                recalls_before[1] - ra[1],
+                recalls_before[2] - ra[2]
+            );
+            match recovery {
+                Some(w) => println!("[STREAM] Phuc hoi: {w} cua so N09 (BA truot {SLIDING_WINDOWS} cua so ve muc truoc khi doi {target:.2})"),
+                None => println!(
+                    "[STREAM] Phuc hoi: chua ve muc truoc khi doi ({target:.2}) trong {} cua so N09",
+                    new_results.len()
+                ),
+            }
+        }
+    }
+    if !pending.is_empty() {
+        println!(
+            "[STREAM] Luu y: cuoi luong con {} nhan chua giao (pc-sim giao het roi moi do quen), nen quen co the lech nhe so voi pc-sim",
+            pending.len()
+        );
+    }
     if matched_steps != steps {
         std::process::exit(1);
     }
