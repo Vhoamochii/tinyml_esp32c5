@@ -1,0 +1,18 @@
+[T5][START] case=1 K=100 r=25 lr=0.05
+[T5][CFG] case=1 channel=usb_serial_jtag K=100 r_floor=25 lr=0.05 deadline_us=16000 hist_n=4096 cell_bytes=32 pool_static=3776 fmt_static=264
+READY
+[T5][RUN] case=1 seed=42 sched=roi n_rows=60111
+K
+[T5][BA] ba_new=78.99 ba_truoc=99.72 ba_sau=57.91 ba_sau_lan2=57.91 forget=41.80
+[T5][LABEL] match=100.00 learned=26000 replay=25742 miss=0
+[T5][TIME] p50=219 p95=225 max=633 over=0 over_pct=0.0000 hist_over=0 steps=26000
+[T5][PQR] p=0 q=0 r=100 r_floor=25 pushed=26000 drop_total=25900 dup=0 rec_p=0 rec_r=25900
+[T5][BEAR] K005 cls=0 ok=260 tot=330
+[T5][BEAR] K006 cls=0 ok=267 tot=330
+[T5][BEAR] KA22 cls=2 ok=259 tot=330
+[T5][BEAR] KA30 cls=2 ok=191 tot=330
+[T5][BEAR] KI18 cls=1 ok=299 tot=330
+[T5][BEAR] KI21 cls=1 ok=288 tot=330
+[T5][RUN_DONE] case=1 seed=42 sched=roi
+[T5][RAM] case=1 peak_stack=10500 stack_region=287052 stack_remaining=284904 pool_static=3776
+[T5][DONE] case=1
