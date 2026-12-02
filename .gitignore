@@ -27,3 +27,11 @@ target/
 # OS
 .DS_Store
 Thumbs.db
+# Build artifacts
+target_pc/
+target_local/
+target/
+*.rmeta
+*.rlib
+*.so
+*.d
