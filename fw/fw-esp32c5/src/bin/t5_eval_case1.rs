@@ -1,16 +1,16 @@
 #![no_std]
 #![no_main]
 
-//! Case 1: Rust + Python orchestration qua USB Serial JTAG.
-//! KHONG in log trong vong loop de tranh lan voi du lieu.
+//! Case 1: Rust + Python orchestration qua USB Serial JTAG (CDC-ACM).
+//! Mot kenh duy nhat cho lenh vao, phan hoi ra va log tong ket.
 
 use core::cell::UnsafeCell;
+use core::fmt::Write as _;
 use esp_backtrace as _;
 use esp_hal::clock::CpuClock;
 use esp_hal::main;
 use esp_hal::time::Instant;
 use esp_hal::usb::usb_serial_jtag::UsbSerialJtag;
-use esp_println::println;
 use fw_esp32c5::algo::{LinearHead, MemPool, Quant};
 
 esp_bootloader_esp_idf::esp_app_desc!();
@@ -24,6 +24,7 @@ const NB: usize = 6;
 const HIST_N: usize = 4096;
 const PATTERN: u32 = 0xDEAD_BEEF;
 const LINE_MAX: usize = 128;
+const FMT_MAX: usize = 256;
 
 unsafe extern "C" {
     static _stack_start: u8;
@@ -39,13 +40,60 @@ struct HistBuf(UnsafeCell<[u32; HIST_N]>);
 unsafe impl Sync for HistBuf {}
 static HIST: HistBuf = HistBuf(UnsafeCell::new([0; HIST_N]));
 
+// T1: FmtBuf - bo dem dinh dang khong alloc
+struct FmtBuf {
+    b: [u8; FMT_MAX],
+    n: usize,
+    overflow: bool,
+}
+
+impl FmtBuf {
+    const fn new() -> Self {
+        Self { b: [0; FMT_MAX], n: 0, overflow: false }
+    }
+    fn reset(&mut self) {
+        self.n = 0;
+        self.overflow = false;
+    }
+}
+
+impl core::fmt::Write for FmtBuf {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        for &c in s.as_bytes() {
+            if self.n < self.b.len() {
+                self.b[self.n] = c;
+                self.n += 1;
+            } else {
+                self.overflow = true;
+            }
+        }
+        Ok(())
+    }
+}
+
+struct FmtCell(UnsafeCell<FmtBuf>);
+unsafe impl Sync for FmtCell {}
+static FMT: FmtCell = FmtCell(UnsafeCell::new(FmtBuf::new()));
+
+fn emit(jtag: &mut UsbSerialJtag<'_, esp_hal::Blocking>, fb: &mut FmtBuf) {
+    if fb.overflow {
+        let _ = jtag.write(b"[T5][WARN] fmt_overflow\n");
+    }
+    let _ = jtag.write(&fb.b[..fb.n]);
+    let _ = jtag.flush_tx();
+    fb.reset();
+}
+
 fn read_line(jtag: &mut UsbSerialJtag<'_, esp_hal::Blocking>, buf: &mut [u8; LINE_MAX]) -> usize {
     let mut n = 0usize;
     loop {
         match jtag.read_byte() {
             Ok(b) => {
                 if b == b'\n' || b == b'\r' {
-                    if n > 0 { buf[n] = 0; return n; }
+                    if n > 0 {
+                        if n < LINE_MAX { buf[n] = 0; }
+                        return n;
+                    }
                     continue;
                 }
                 if n < LINE_MAX { buf[n] = b; n += 1; }
@@ -132,16 +180,17 @@ fn main() -> ! {
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let peripherals = esp_hal::init(config);
     let mut jtag = UsbSerialJtag::new(peripherals.USB_DEVICE);
+    let fb = unsafe { &mut *FMT.0.get() };
 
-    // In log 1 lan duy nhat o dau
-    println!("[T5][START] case=1 K={} r={} lr={}", K, R_FLOOR, LR);
-    println!("READY"); // Cho UART on dinh
+    let _ = write!(fb, "[T5][START] case=1 K={} r={} lr={}\n", K, R_FLOOR, LR);
+    emit(&mut jtag, fb);
+    let _ = write!(fb, "READY\n");
+    emit(&mut jtag, fb);
 
     let n_rows = rd_u32(BLOB, 0) as usize;
     let mut off = 8usize;
-    let n_names = rd_u32(BLOB, 4) as usize;
     let mut i = 0;
-    while i < n_names { let l = BLOB[off] as usize; off += 1 + l; i += 1; }
+    while i < 6 { let l = BLOB[off] as usize; off += 1 + l; i += 1; }
     let data_off = off;
 
     let mut bear_cls = [0u8; NB];
@@ -157,7 +206,6 @@ fn main() -> ! {
     }
 
     let stack_start = core::ptr::addr_of!(_stack_start) as usize;
-    let stack_end = core::ptr::addr_of!(_stack_end) as usize;
     let guard = core::ptr::addr_of!(__stack_chk_guard) as usize;
     let bottom = (guard + 64 + 3) & !3usize;
     let sp_now: usize;
@@ -177,8 +225,16 @@ fn main() -> ! {
     let mut hist_over: u32 = 0;
     let mut stream_id: u32 = 0;
 
+    // T7 + T8: trang thai buoc
+    let mut t0 = Instant::now();
+    let mut in_step = false;
+    let mut last_pred: u8 = 0;
+    let mut wait_us: u64 = 0;
+
     loop {
+        let tw = Instant::now();
         let n = read_line(&mut jtag, &mut buf);
+        wait_us += tw.elapsed().as_micros() as u64;
         if n == 0 { continue; }
         match buf[0] {
             b'R' => {
@@ -191,8 +247,11 @@ fn main() -> ! {
                 da_doi = false; ba_before = 0.0;
                 n_step = 0; over = 0; max_us = 0; hist_over = 0;
                 stream_id = 0;
+                in_step = false; last_pred = 0;
                 for e in hist.iter_mut() { *e = 0; }
-                let _ = sched;
+                let sname = if sched == 1 { "dot" } else { "roi" };
+                let _ = write!(fb, "[T5][RUN] case=1 seed={} sched={}\n", seed, sname);
+                emit(&mut jtag, fb);
                 let _ = jtag.write(b"K\n");
                 let _ = jtag.flush_tx();
             }
@@ -208,33 +267,27 @@ fn main() -> ! {
                     i3 = nx;
                     j += 1;
                 }
-                let t0 = Instant::now();
-                let pred = head.predict(z, &q);
+
+                // T6: cham reserve NGOAI vung do
                 if cond == 1 && !da_doi {
                     da_doi = true;
                     let snap = head.snapshot();
                     ba_before = eval_reserve(&snap, &q, data_off, n_rows, &bear_cls);
                 }
+
+                // T7 + T8: mo vung bam gio
+                t0 = Instant::now();
+                wait_us = 0;
+                in_step = true;
+
+                let pred = head.predict(z, &q);
+                last_pred = pred;
                 if cond == 1 {
                     let b = bi as usize;
                     if b < NB { tot[b] += 1; if pred == cls as u8 { ok[b] += 1; } }
                 }
                 let _ = pool.push(z);
-                let us = t0.elapsed().as_micros() as u64;
-                if us > max_us { max_us = us; }
-                if us > DEADLINE_US { over += 1; }
-                if (us as usize) < HIST_N { hist[us as usize] += 1; } else { hist_over += 1; }
-                n_step += 1;
                 stream_id += 1;
-                
-                let mut out = [0u8; 16];
-                let mut len = 0;
-                out[len] = b'P'; len += 1;
-                out[len] = b' '; len += 1;
-                out[len] = b'0' + pred; len += 1;
-                out[len] = b'\n'; len += 1;
-                let _ = jtag.write(&out[..len]);
-                let _ = jtag.flush_tx();
             }
             b'L' => {
                 let (id, i1) = parse_int(&buf, 1);
@@ -248,6 +301,21 @@ fn main() -> ! {
                     }
                 }
             }
+            b'S' => {
+                // T7 + T8: dong vung bam gio, tru thoi gian cho
+                if in_step {
+                    let us = (t0.elapsed().as_micros() as u64).saturating_sub(wait_us);
+                    if us > max_us { max_us = us; }
+                    if us > DEADLINE_US { over += 1; }
+                    if (us as usize) < HIST_N { hist[us as usize] += 1; } else { hist_over += 1; }
+                    n_step += 1;
+                    in_step = false;
+                }
+                let mut out = [0u8; 8];
+                out[0] = b'P'; out[1] = b' '; out[2] = b'0' + last_pred; out[3] = b'\n';
+                let _ = jtag.write(&out[..4]);
+                let _ = jtag.flush_tx();
+            }
             b'E' => {
                 while let Some(c) = pool.pop_ready() {
                     head.sgd_step(c.z, &q, c.label.max(0) as u8, LR);
@@ -259,20 +327,28 @@ fn main() -> ! {
                 let forget = if da_doi { ba_before - ba_after } else { 0.0 };
                 let match_pct = if stream_id > 0 { 100.0 * pool.matched as f64 / stream_id as f64 } else { 0.0 };
                 let over_pct = if n_step > 0 { 100.0 * over as f64 / n_step as f64 } else { 0.0 };
-                // In ket qua luot (KHONG dung println, dung write truc tiep)
-                let mut out = [0u8; 256];
-                let mut len = 0;
-                // [T5][BA] ba_new=XX.XX ba_truoc=XX.XX ba_sau=XX.XX forget=XX.XX
-                let s = b"[T5][BA] ba_new=";
-                for &b in s { out[len] = b; len += 1; }
-                // ... (bo qua phan format float vi phuc tap, chi in so nguyen)
-                out[len] = b'\n'; len += 1;
-                let _ = jtag.write(&out[..len]);
-                let _ = jtag.flush_tx();
-                
-                // In RUN_DONE
-                let _ = jtag.write(b"[T5][RUN_DONE]\n");
-                let _ = jtag.flush_tx();
+
+                // T2: phat du 6 chi so
+                let _ = write!(fb, "[T5][BA] ba_new={:.2} ba_truoc={:.2} ba_sau={:.2} ba_sau_lan2={:.2} forget={:.2}\n",
+                    ba_new, ba_before, ba_after, ba_after2, forget);
+                emit(&mut jtag, fb);
+
+                let _ = write!(fb, "[T5][LABEL] match={:.2} learned={} replay={} miss={}\n",
+                    match_pct, pool.learned_first, pool.replay_learns, pool.miss_labels);
+                emit(&mut jtag, fb);
+
+                let _ = write!(fb, "[T5][TIME] p50={} p95={} max={} over={} over_pct={:.4} hist_over={} steps={}\n",
+                    hist_pct(hist, n_step, 50), hist_pct(hist, n_step, 95),
+                    max_us, over, over_pct, hist_over, n_step);
+                emit(&mut jtag, fb);
+
+                let (np, nq, nr) = pool.snapshot_pqr();
+                let _ = write!(fb, "[T5][PQR] p={} q={} r={} r_floor={} pushed={} drop_total={}\n",
+                    np, nq, nr, pool.r_floor(), pool.pushed, pool.drop_total());
+                emit(&mut jtag, fb);
+
+                let _ = write!(fb, "[T5][RUN_DONE] case=1\n");
+                emit(&mut jtag, fb);
             }
             b'X' => {
                 let mut qa = bottom;
@@ -281,8 +357,11 @@ fn main() -> ! {
                     if v != PATTERN { break; }
                     qa += 4;
                 }
-                println!("[T5][RAM] peak_stack={}", stack_start - qa);
-                println!("[T5][DONE]");
+                let _ = write!(fb, "[T5][RAM] peak_stack={} pool_static={}\n",
+                    stack_start - qa, core::mem::size_of::<MemPool<K>>());
+                emit(&mut jtag, fb);
+                let _ = write!(fb, "[T5][DONE] case=1\n");
+                emit(&mut jtag, fb);
                 loop {}
             }
             _ => {}
