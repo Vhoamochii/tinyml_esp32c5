@@ -8,3 +8,6 @@ results/id_journal_*.csv
 pc/data/backup_20261126_contaminated/
 *.log
 /target_pc/
+target_pc/
+target_local/
+target/
