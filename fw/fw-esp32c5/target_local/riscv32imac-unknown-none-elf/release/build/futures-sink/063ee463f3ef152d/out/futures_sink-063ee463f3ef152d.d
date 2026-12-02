@@ -1,7 +1,0 @@
-/home/adminstrator/Work/Project_ESP32C5/fw/fw-esp32c5/target_local/riscv32imac-unknown-none-elf/release/build/futures-sink/063ee463f3ef152d/out/futures_sink-063ee463f3ef152d.d: /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-sink-0.3.34/src/lib.rs
-
-/home/adminstrator/Work/Project_ESP32C5/fw/fw-esp32c5/target_local/riscv32imac-unknown-none-elf/release/build/futures-sink/063ee463f3ef152d/out/libfutures_sink-063ee463f3ef152d.rlib: /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-sink-0.3.34/src/lib.rs
-
-/home/adminstrator/Work/Project_ESP32C5/fw/fw-esp32c5/target_local/riscv32imac-unknown-none-elf/release/build/futures-sink/063ee463f3ef152d/out/libfutures_sink-063ee463f3ef152d.rmeta: /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-sink-0.3.34/src/lib.rs
-
-/home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-sink-0.3.34/src/lib.rs:

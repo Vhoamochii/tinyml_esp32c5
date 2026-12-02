@@ -11,3 +11,19 @@ pc/data/backup_20261126_contaminated/
 target_pc/
 target_local/
 target/
+
+# Build artifacts
+target_local/
+target_pc/
+target/
+**/target_local/
+**/target_pc/
+**/target/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

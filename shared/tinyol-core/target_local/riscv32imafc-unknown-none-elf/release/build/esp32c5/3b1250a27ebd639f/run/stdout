@@ -1,3 +1,0 @@
-cargo:rustc-link-search=/home/adminstrator/Work/Project_ESP32C5/shared/tinyol-core/target_local/riscv32imafc-unknown-none-elf/release/build/esp32c5/3b1250a27ebd639f/out
-cargo:rerun-if-changed=device.x
-cargo:rerun-if-changed=build.rs

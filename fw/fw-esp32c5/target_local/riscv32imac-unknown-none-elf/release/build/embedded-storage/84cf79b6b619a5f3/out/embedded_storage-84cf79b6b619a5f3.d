@@ -1,9 +1,0 @@
-/home/adminstrator/Work/Project_ESP32C5/fw/fw-esp32c5/target_local/riscv32imac-unknown-none-elf/release/build/embedded-storage/84cf79b6b619a5f3/out/embedded_storage-84cf79b6b619a5f3.d: /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/embedded-storage-0.3.2/src/lib.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/embedded-storage-0.3.2/src/iter.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/embedded-storage-0.3.2/src/nor_flash.rs
-
-/home/adminstrator/Work/Project_ESP32C5/fw/fw-esp32c5/target_local/riscv32imac-unknown-none-elf/release/build/embedded-storage/84cf79b6b619a5f3/out/libembedded_storage-84cf79b6b619a5f3.rlib: /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/embedded-storage-0.3.2/src/lib.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/embedded-storage-0.3.2/src/iter.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/embedded-storage-0.3.2/src/nor_flash.rs
-
-/home/adminstrator/Work/Project_ESP32C5/fw/fw-esp32c5/target_local/riscv32imac-unknown-none-elf/release/build/embedded-storage/84cf79b6b619a5f3/out/libembedded_storage-84cf79b6b619a5f3.rmeta: /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/embedded-storage-0.3.2/src/lib.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/embedded-storage-0.3.2/src/iter.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/embedded-storage-0.3.2/src/nor_flash.rs
-
-/home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/embedded-storage-0.3.2/src/lib.rs:
-/home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/embedded-storage-0.3.2/src/iter.rs:
-/home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/embedded-storage-0.3.2/src/nor_flash.rs:

@@ -1,9 +1,0 @@
-/home/adminstrator/Work/Project_ESP32C5/fw/fw-esp32c5/target_local/riscv32imac-unknown-none-elf/release/build/critical-section/f53ca4366a6fa3db/out/critical_section-f53ca4366a6fa3db.d: /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/critical-section-1.2.0/src/lib.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/critical-section-1.2.0/src/mutex.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/critical-section-1.2.0/src/../README.md
-
-/home/adminstrator/Work/Project_ESP32C5/fw/fw-esp32c5/target_local/riscv32imac-unknown-none-elf/release/build/critical-section/f53ca4366a6fa3db/out/libcritical_section-f53ca4366a6fa3db.rlib: /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/critical-section-1.2.0/src/lib.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/critical-section-1.2.0/src/mutex.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/critical-section-1.2.0/src/../README.md
-
-/home/adminstrator/Work/Project_ESP32C5/fw/fw-esp32c5/target_local/riscv32imac-unknown-none-elf/release/build/critical-section/f53ca4366a6fa3db/out/libcritical_section-f53ca4366a6fa3db.rmeta: /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/critical-section-1.2.0/src/lib.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/critical-section-1.2.0/src/mutex.rs /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/critical-section-1.2.0/src/../README.md
-
-/home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/critical-section-1.2.0/src/lib.rs:
-/home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/critical-section-1.2.0/src/mutex.rs:
-/home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/critical-section-1.2.0/src/../README.md:

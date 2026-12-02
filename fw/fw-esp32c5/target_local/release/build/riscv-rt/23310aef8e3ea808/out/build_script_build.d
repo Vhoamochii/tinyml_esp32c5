@@ -1,5 +1,0 @@
-/home/adminstrator/Work/Project_ESP32C5/fw/fw-esp32c5/target_local/release/build/riscv-rt/23310aef8e3ea808/out/build_script_build.d: /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/riscv-rt-0.16.0/build.rs
-
-/home/adminstrator/Work/Project_ESP32C5/fw/fw-esp32c5/target_local/release/build/riscv-rt/23310aef8e3ea808/out/build_script_build: /home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/riscv-rt-0.16.0/build.rs
-
-/home/adminstrator/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/riscv-rt-0.16.0/build.rs:
