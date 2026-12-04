@@ -1,0 +1,5 @@
+Case,Lich,BA_moi_avg,BA_moi_std,Forget_avg,Forget_std,Match_avg,P50_avg,P95_avg,Max_avg,Over_pct,RAM_bytes
+Case 1 (Rust+Python UART),roi,91.63,0.15,33.37,3.12,100.00,219,227,633,0.0000,14228
+Case 1 (Rust+Python UART),dot,91.97,0.06,32.37,3.26,100.00,66,1448,1838,0.0000,14228
+Case 3 (Rust+Assembly),roi,96.31,0.10,41.62,0.61,100.00,254,259,414102,0.0018,14084
+Case 3 (Rust+Assembly),dot,96.37,0.04,41.75,0.81,100.00,67,1752,415555,0.0018,14084
