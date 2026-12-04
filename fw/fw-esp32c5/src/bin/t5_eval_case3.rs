@@ -278,13 +278,16 @@ fn main() -> ! {
                 idx += 1;
                 if is_reserve(cond, rec) { continue; }
 
-                let t0 = Instant::now();
-                let pred = head.predict(z, &q);
+                // T6: cham tap reserve NGOAI vung bam gio (hoat dong ngoai tuyen).
+                // predict va eval_reserve deu khong doi trong so nen ket qua so y het.
                 if cond == 1 && !da_doi {
                     da_doi = true;
                     let snap = head.snapshot();
                     ba_before = eval_reserve(&snap, &q, data_off, n_rows, &bear_cls);
                 }
+
+                let t0 = Instant::now();
+                let pred = head.predict(z, &q);
                 if cond == 1 {
                     let b = bi as usize;
                     if b < NB {
