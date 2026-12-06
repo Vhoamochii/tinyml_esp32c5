@@ -15,11 +15,11 @@ use fw_esp32c5::algo::{LinearHead, MemPool, Quant};
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
-const BLOB: &[u8] = include_bytes!("../../data/stream_config.bin");
+const BLOB: &[u8] = include_bytes!("../../data/stream.bin");
 const SCALES_CSV: &str = include_str!("../../../../pc/pc-sim/fixtures/feature_scales.csv");
 
 const K: usize = 100;
-const R_FLOOR: usize = 50;
+const R_FLOOR: usize = 0;
 const LR: f32 = 0.05;
 const DEADLINE_US: u64 = 16_000;
 const NB: usize = 6;
@@ -176,7 +176,7 @@ fn load_quant() -> Quant {
             }
         }
     }
-    println!("[T5][QUANT] case=3 cfg-sweep scale_dims_seen={}", seen);
+    println!("[T5][QUANT] case=3 test-set scale_dims_seen={}", seen);
     q
 }
 
@@ -185,7 +185,7 @@ fn main() -> ! {
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let _peripherals = esp_hal::init(config);
 
-    println!("[T5][START] case=3 cfg-sweep K={} r={} lr={} deadline_us={} tv=2", K, R_FLOOR, LR, DEADLINE_US);
+    println!("[T5][START] case=3 test-set K={} r={} lr={} deadline_us={} tv=2", K, R_FLOOR, LR, DEADLINE_US);
     uart_gap();
 
     let n_rows = rd_u32(BLOB, 0) as usize;
@@ -202,7 +202,7 @@ fn main() -> ! {
         i += 1;
     }
     let data_off = off;
-    println!("[T5][BLOB] case=3 cfg-sweep rows={} names={} data_off={}", n_rows, n_names, data_off);
+    println!("[T5][BLOB] case=3 test-set rows={} names={} data_off={}", n_rows, n_names, data_off);
     uart_gap();
 
     if n_rows > MAX_ROWS || n_names > NB {
@@ -226,7 +226,7 @@ fn main() -> ! {
         if is_reserve(cond, rec) { n_reserve += 1; } else { s_cls[n_stream] = cls; n_stream += 1; }
         i += 1;
     }
-    println!("[T5][SPLIT] case=3 cfg-sweep n_stream={} n_reserve={}", n_stream, n_reserve);
+    println!("[T5][SPLIT] case=3 test-set n_stream={} n_reserve={}", n_stream, n_reserve);
     uart_gap();
 
     let stack_start = core::ptr::addr_of!(_stack_start) as usize;
@@ -245,7 +245,7 @@ fn main() -> ! {
         unsafe { core::ptr::write_volatile(p as *mut u32, PATTERN) };
         p += 4;
     }
-    println!("[T5][WM] case=3 cfg-sweep fill bottom={:#x} top={:#x}", bottom, top);
+    println!("[T5][WM] case=3 test-set fill bottom={:#x} top={:#x}", bottom, top);
     uart_gap();
 
     let hist = unsafe { &mut *HIST.0.get() };
@@ -317,7 +317,7 @@ fn main() -> ! {
             let p50 = hist_pct(hist, n_step, 50);
             let p95 = hist_pct(hist, n_step, 95);
 
-            println!("[T5][RUN] case=3 cfg-sweep seed={} sched={} n_stream={} n_reserve={}", seed, sched, n_stream, n_reserve);
+            println!("[T5][RUN] case=3 test-set seed={} sched={} n_stream={} n_reserve={}", seed, sched, n_stream, n_reserve);
             uart_gap();
             println!("[T5][BA] ba_new={:.2} ba_truoc={:.2} ba_sau={:.2} ba_sau_lan2={:.2} forget={:.2}",
                 ba_new, ba_before, ba_after, ba_after2, forget);
@@ -335,7 +335,7 @@ fn main() -> ! {
                 uart_gap();
                 b += 1;
             }
-            println!("[T5][RUN_DONE] case=3 cfg-sweep seed={} sched={}", seed, sched);
+            println!("[T5][RUN_DONE] case=3 test-set seed={} sched={}", seed, sched);
             uart_gap();
         }
     }
@@ -346,9 +346,9 @@ fn main() -> ! {
         if v != PATTERN { break; }
         qa += 4;
     }
-    println!("[T5][RAM] case=3 cfg-sweep peak_stack={} stack_region={} stack_remaining={} pool_static={}",
+    println!("[T5][RAM] case=3 test-set peak_stack={} stack_region={} stack_remaining={} pool_static={}",
         stack_start - qa, stack_start - stack_end, qa - stack_end, core::mem::size_of::<MemPool<K>>());
     uart_gap();
-    println!("[T5][DONE] case=3 cfg-sweep");
+    println!("[T5][DONE] case=3 test-set");
     loop {}
 }
