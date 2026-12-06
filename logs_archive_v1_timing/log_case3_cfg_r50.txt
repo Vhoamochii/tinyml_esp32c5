@@ -1,0 +1,144 @@
+Commands:
+    CTRL+R    Reset chip
+    CTRL+C    Exit
+
+ESP-ROM:esp32c5-eco2-20250121
+Build:Jan 21 2025
+rst:0x1 (POWERON),boot:0x51 (SPI_FAST_FLASH_BOOT)
+SPI mode:DIO, clock div:2
+load:0x408556c0,len:0x1468
+load:0x4084bba0,len:0xd6c
+load:0x4084e5a0,len:0x30a8
+entry 0x4084bbaa
+I (23) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (24) boot: chip revision: v1.0
+I (24) boot.esp32c5: SPI Speed      : 40MHz
+I (25) boot.esp32c5: SPI Mode       : DIO
+I (28) boot.esp32c5: SPI Flash Size : 4MB
+I (32) boot: Partition Table:
+I (35) boot: ## Label            Usage          Type ST Offset   Length
+I (41) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (47) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (54) boot:  2 factory          factory app      00 00 00010000 003f0000
+I (61) esp_image: segment 0: paddr=00010020 vaddr=42000020 size=99514h (627988) map
+I (200) esp_image: segment 1: paddr=000a953c vaddr=40800000 size=00014h (    20) load
+I (201) esp_image: segment 2: paddr=000a9558 vaddr=42099558 size=0edd0h ( 60880) map
+I (217) esp_image: segment 3: paddr=000b8330 vaddr=40800014 size=01fdch (  8156) load
+I (220) boot: Loaded app from partition at offset 0x10000
+[T5][START] case=3 cfg-sweep K=100 r=50 lr=0.05 deadline_us=16000
+[T5][BLOB] case=3 cfg-sweep rows=30046 names=3 data_off=23
+[T5][QUANT] case=3 cfg-sweep scale_dims_seen=16
+[T5][SPLIT] case=3 cfg-sweep n_stream=27020 n_reserve=3026
+[T5][WM] case=3 cfg-sweep fill bottom=0x40814d24 top=0x4084c5c0
+[T5][RUN] case=3 cfg-sweep seed=42 sched=roi n_stream=27020 n_reserve=3026
+[T5][BA] ba_new=99.89 ba_truoc=100.00 ba_sau=82.72 ba_sau_lan2=82.72 forget=17.28
+[T5][LABEL] match=100.00 learned=27020 replay=26750 miss=0
+[T5][TIME] p50=253 p95=258 max=207147 over=1 over_pct=0.0037 hist_over=1 steps=27020
+[T5][BEAR] K004 cls=0 ok=5008 tot=5008
+[T5][BEAR] KA16 cls=2 ok=4990 tot=5005
+[T5][BEAR] KI14 cls=1 ok=5000 tot=5001
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][RUN_DONE] case=3 cfg-sweep seed=42 sched=roi
+[T5][RUN] case=3 cfg-sweep seed=42 sched=dot n_stream=27020 n_reserve=3026
+[T5][BA] ba_new=99.90 ba_truoc=100.00 ba_sau=78.65 ba_sau_lan2=78.65 forget=21.35
+[T5][LABEL] match=100.00 learned=27020 replay=26752 miss=0
+[T5][TIME] p50=66 p95=1741 max=206772 over=1 over_pct=0.0037 hist_over=1 steps=27020
+[T5][BEAR] K004 cls=0 ok=5008 tot=5008
+[T5][BEAR] KA16 cls=2 ok=4991 tot=5005
+[T5][BEAR] KI14 cls=1 ok=5000 tot=5001
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][RUN_DONE] case=3 cfg-sweep seed=42 sched=dot
+[T5][RUN] case=3 cfg-sweep seed=43 sched=roi n_stream=27020 n_reserve=3026
+[T5][BA] ba_new=99.90 ba_truoc=100.00 ba_sau=79.17 ba_sau_lan2=79.17 forget=20.83
+[T5][LABEL] match=100.00 learned=27020 replay=26706 miss=0
+[T5][TIME] p50=253 p95=258 max=206967 over=1 over_pct=0.0037 hist_over=1 steps=27020
+[T5][BEAR] K004 cls=0 ok=5008 tot=5008
+[T5][BEAR] KA16 cls=2 ok=4991 tot=5005
+[T5][BEAR] KI14 cls=1 ok=5000 tot=5001
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][RUN_DONE] case=3 cfg-sweep seed=43 sched=roi
+[T5][RUN] case=3 cfg-sweep seed=43 sched=dot n_stream=27020 n_reserve=3026
+[T5][BA] ba_new=99.88 ba_truoc=100.00 ba_sau=80.02 ba_sau_lan2=80.02 forget=19.98
+[T5][LABEL] match=100.00 learned=27020 replay=26762 miss=0
+[T5][TIME] p50=66 p95=1743 max=206861 over=1 over_pct=0.0037 hist_over=1 steps=27020
+[T5][BEAR] K004 cls=0 ok=5008 tot=5008
+[T5][BEAR] KA16 cls=2 ok=4988 tot=5005
+[T5][BEAR] KI14 cls=1 ok=5000 tot=5001
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][RUN_DONE] case=3 cfg-sweep seed=43 sched=dot
+[T5][RUN] case=3 cfg-sweep seed=44 sched=roi n_stream=27020 n_reserve=3026
+[T5][BA] ba_new=99.89 ba_truoc=100.00 ba_sau=77.42 ba_sau_lan2=77.42 forget=22.58
+[T5][LABEL] match=100.00 learned=27020 replay=26737 miss=0
+[T5][TIME] p50=253 p95=258 max=207082 over=1 over_pct=0.0037 hist_over=1 steps=27020
+[T5][BEAR] K004 cls=0 ok=5008 tot=5008
+[T5][BEAR] KA16 cls=2 ok=4989 tot=5005
+[T5][BEAR] KI14 cls=1 ok=5000 tot=5001
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][RUN_DONE] case=3 cfg-sweep seed=44 sched=roi
+[T5][RUN] case=3 cfg-sweep seed=44 sched=dot n_stream=27020 n_reserve=3026
+[T5][BA] ba_new=99.89 ba_truoc=100.00 ba_sau=80.93 ba_sau_lan2=80.93 forget=19.07
+[T5][LABEL] match=100.00 learned=27020 replay=26741 miss=0
+[T5][TIME] p50=66 p95=1742 max=207052 over=1 over_pct=0.0037 hist_over=1 steps=27020
+[T5][BEAR] K004 cls=0 ok=5008 tot=5008
+[T5][BEAR] KA16 cls=2 ok=4989 tot=5005
+[T5][BEAR] KI14 cls=1 ok=5000 tot=5001
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][RUN_DONE] case=3 cfg-sweep seed=44 sched=dot
+[T5][RUN] case=3 cfg-sweep seed=45 sched=roi n_stream=27020 n_reserve=3026
+[T5][BA] ba_new=99.91 ba_truoc=100.00 ba_sau=80.99 ba_sau_lan2=80.99 forget=19.01
+[T5][LABEL] match=100.00 learned=27020 replay=26711 miss=0
+[T5][TIME] p50=253 p95=258 max=207048 over=1 over_pct=0.0037 hist_over=1 steps=27020
+[T5][BEAR] K004 cls=0 ok=5008 tot=5008
+[T5][BEAR] KA16 cls=2 ok=4992 tot=5005
+[T5][BEAR] KI14 cls=1 ok=5000 tot=5001
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][RUN_DONE] case=3 cfg-sweep seed=45 sched=roi
+[T5][RUN] case=3 cfg-sweep seed=45 sched=dot n_stream=27020 n_reserve=3026
+[T5][BA] ba_new=99.89 ba_truoc=100.00 ba_sau=81.51 ba_sau_lan2=81.51 forget=18.49
+[T5][LABEL] match=100.00 learned=27020 replay=26742 miss=0
+[T5][TIME] p50=66 p95=1742 max=206804 over=1 over_pct=0.0037 hist_over=1 steps=27020
+[T5][BEAR] K004 cls=0 ok=5008 tot=5008
+[T5][BEAR] KA16 cls=2 ok=4989 tot=5005
+[T5][BEAR] KI14 cls=1 ok=5000 tot=5001
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][RUN_DONE] case=3 cfg-sweep seed=45 sched=dot
+[T5][RUN] case=3 cfg-sweep seed=46 sched=roi n_stream=27020 n_reserve=3026
+[T5][BA] ba_new=99.89 ba_truoc=100.00 ba_sau=79.27 ba_sau_lan2=79.27 forget=20.73
+[T5][LABEL] match=100.00 learned=27020 replay=26748 miss=0
+[T5][TIME] p50=253 p95=258 max=207167 over=1 over_pct=0.0037 hist_over=1 steps=27020
+[T5][BEAR] K004 cls=0 ok=5008 tot=5008
+[T5][BEAR] KA16 cls=2 ok=4989 tot=5005
+[T5][BEAR] KI14 cls=1 ok=5000 tot=5001
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][RUN_DONE] case=3 cfg-sweep seed=46 sched=roi
+[T5][RUN] case=3 cfg-sweep seed=46 sched=dot n_stream=27020 n_reserve=3026
+[T5][BA] ba_new=99.89 ba_truoc=100.00 ba_sau=79.47 ba_sau_lan2=79.47 forget=20.53
+[T5][LABEL] match=100.00 learned=27020 replay=26750 miss=0
+[T5][TIME] p50=66 p95=1742 max=206792 over=1 over_pct=0.0037 hist_over=1 steps=27020
+[T5][BEAR] K004 cls=0 ok=5008 tot=5008
+[T5][BEAR] KA16 cls=2 ok=4990 tot=5005
+[T5][BEAR] KI14 cls=1 ok=5000 tot=5001
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][BEAR]  cls=0 ok=0 tot=0
+[T5][RUN_DONE] case=3 cfg-sweep seed=46 sched=dot
+[T5][RAM] case=3 cfg-sweep peak_stack=10308 stack_region=235768 stack_remaining=225460 pool_static=3776
+[T5][DONE] case=3 cfg-sweep

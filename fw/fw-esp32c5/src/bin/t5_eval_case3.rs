@@ -1,11 +1,9 @@
 #![no_std]
 #![no_main]
 
-//! T5 - Case 2 (Pure Rust standalone) tren bo ESP32-C5.
-//! Vong lap viet DOC LAP voi ban Case 1 (t5_eval.rs): tach thanh cac ham
-//! drain_labels / drain_learn thay vi viet lien trong main, de kiem chung
-//! parity tren bo: moi chi so tat dinh phai khop Case 1 tuyet doi (so_lech=0).
-//! Cung thuat toan: predict -> push -> nhan nhan den han -> hoc dau -> hoc lai xen ke.
+//! T5 - Case 3 (Rust + Assembly Replay) tren bo ESP32-C5.
+//! Dung asm_replay::asm_select_index (RISC-V integer asm) de chon mau hoc lai.
+//! Parity bit-exact voi Case 2: cung thuat toan SGD/Softmax/P-Q-R, chi khac o buoc chon mau hoc lai.
 
 use core::cell::UnsafeCell;
 use esp_backtrace as _;
@@ -17,11 +15,11 @@ use fw_esp32c5::algo::{LinearHead, MemPool, Quant};
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
-const BLOB: &[u8] = include_bytes!("../../data/stream.bin");
+const BLOB: &[u8] = include_bytes!("../../data/stream_config.bin");
 const SCALES_CSV: &str = include_str!("../../../../pc/pc-sim/fixtures/feature_scales.csv");
 
 const K: usize = 100;
-const R_FLOOR: usize = 25;
+const R_FLOOR: usize = 50;
 const LR: f32 = 0.05;
 const DEADLINE_US: u64 = 16_000;
 const NB: usize = 6;
@@ -82,7 +80,6 @@ fn arrive(id: usize, burst: bool) -> usize {
     if burst { id + 8 - j } else { id + j }
 }
 
-// Giao nhan den han tai buoc step: arrive(id) in [id, id+8] nen duyet [step-8, step].
 fn drain_labels(pool: &mut MemPool<K>, step: usize, burst: bool, n_stream: usize, s_cls: &[u8; MAX_ROWS]) {
     let lo = step.saturating_sub(8);
     let mut id = lo;
@@ -94,7 +91,6 @@ fn drain_labels(pool: &mut MemPool<K>, step: usize, burst: bool, n_stream: usize
     }
 }
 
-// Hoc lan dau tu Q; replay=true thi xen ke mot mau cu sau moi lan hoc dau.
 fn drain_learn(pool: &mut MemPool<K>, head: &mut LinearHead<3>, q: &Quant, rnd: &mut u32, replay: bool) {
     while let Some(c) = pool.pop_ready() {
         head.sgd_step(c.z, q, c.label.max(0) as u8, LR);
@@ -180,7 +176,7 @@ fn load_quant() -> Quant {
             }
         }
     }
-    println!("[T5][QUANT] case=3 asm-replay scale_dims_seen={}", seen);
+    println!("[T5][QUANT] case=3 cfg-sweep scale_dims_seen={}", seen);
     q
 }
 
@@ -189,7 +185,7 @@ fn main() -> ! {
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let _peripherals = esp_hal::init(config);
 
-    println!("[T5][START] case=3 asm-replay K={} r={} lr={} deadline_us={}", K, R_FLOOR, LR, DEADLINE_US);
+    println!("[T5][START] case=3 cfg-sweep K={} r={} lr={} deadline_us={} tv=2", K, R_FLOOR, LR, DEADLINE_US);
     uart_gap();
 
     let n_rows = rd_u32(BLOB, 0) as usize;
@@ -206,7 +202,7 @@ fn main() -> ! {
         i += 1;
     }
     let data_off = off;
-    println!("[T5][BLOB] case=3 asm-replay rows={} names={} data_off={}", n_rows, n_names, data_off);
+    println!("[T5][BLOB] case=3 cfg-sweep rows={} names={} data_off={}", n_rows, n_names, data_off);
     uart_gap();
 
     if n_rows > MAX_ROWS || n_names > NB {
@@ -230,7 +226,7 @@ fn main() -> ! {
         if is_reserve(cond, rec) { n_reserve += 1; } else { s_cls[n_stream] = cls; n_stream += 1; }
         i += 1;
     }
-    println!("[T5][SPLIT] case=3 asm-replay n_stream={} n_reserve={}", n_stream, n_reserve);
+    println!("[T5][SPLIT] case=3 cfg-sweep n_stream={} n_reserve={}", n_stream, n_reserve);
     uart_gap();
 
     let stack_start = core::ptr::addr_of!(_stack_start) as usize;
@@ -249,7 +245,7 @@ fn main() -> ! {
         unsafe { core::ptr::write_volatile(p as *mut u32, PATTERN) };
         p += 4;
     }
-    println!("[T5][WM] case=3 asm-replay fill bottom={:#x} top={:#x}", bottom, top);
+    println!("[T5][WM] case=3 cfg-sweep fill bottom={:#x} top={:#x}", bottom, top);
     uart_gap();
 
     let hist = unsafe { &mut *HIST.0.get() };
@@ -278,14 +274,12 @@ fn main() -> ! {
                 idx += 1;
                 if is_reserve(cond, rec) { continue; }
 
-                // T6: cham tap reserve NGOAI vung bam gio (hoat dong ngoai tuyen).
-                // predict va eval_reserve deu khong doi trong so nen ket qua so y het.
+                // P3(a): phep cham diem ngoai tuyen nam NGOAI khoang bam gio toan vong.
                 if cond == 1 && !da_doi {
                     da_doi = true;
                     let snap = head.snapshot();
                     ba_before = eval_reserve(&snap, &q, data_off, n_rows, &bear_cls);
                 }
-
                 let t0 = Instant::now();
                 let pred = head.predict(z, &q);
                 if cond == 1 {
@@ -323,7 +317,7 @@ fn main() -> ! {
             let p50 = hist_pct(hist, n_step, 50);
             let p95 = hist_pct(hist, n_step, 95);
 
-            println!("[T5][RUN] case=3 asm-replay seed={} sched={} n_stream={} n_reserve={}", seed, sched, n_stream, n_reserve);
+            println!("[T5][RUN] case=3 cfg-sweep seed={} sched={} n_stream={} n_reserve={}", seed, sched, n_stream, n_reserve);
             uart_gap();
             println!("[T5][BA] ba_new={:.2} ba_truoc={:.2} ba_sau={:.2} ba_sau_lan2={:.2} forget={:.2}",
                 ba_new, ba_before, ba_after, ba_after2, forget);
@@ -341,7 +335,7 @@ fn main() -> ! {
                 uart_gap();
                 b += 1;
             }
-            println!("[T5][RUN_DONE] case=3 asm-replay seed={} sched={}", seed, sched);
+            println!("[T5][RUN_DONE] case=3 cfg-sweep seed={} sched={}", seed, sched);
             uart_gap();
         }
     }
@@ -352,9 +346,9 @@ fn main() -> ! {
         if v != PATTERN { break; }
         qa += 4;
     }
-    println!("[T5][RAM] case=3 asm-replay peak_stack={} stack_region={} stack_remaining={} pool_static={}",
+    println!("[T5][RAM] case=3 cfg-sweep peak_stack={} stack_region={} stack_remaining={} pool_static={}",
         stack_start - qa, stack_start - stack_end, qa - stack_end, core::mem::size_of::<MemPool<K>>());
     uart_gap();
-    println!("[T5][DONE] case=3 asm-replay");
+    println!("[T5][DONE] case=3 cfg-sweep");
     loop {}
 }
