@@ -1,0 +1,32 @@
+[CFG][START] mode=v3 csv=fixtures_folds/V2/features.csv rows=30035 w0_fnv=d3179fca lr=0.05 q_cap=20 budget=4 seeds=[42, 43, 44, 45, 46]
+[V3] fold=V2 method=M0_fifo seed=42 sched=roi ba_new=99.3133 ba_truoc=100.0000 ba_sau=66.1756 forget=33.8244 match=100.0000 replays=27014 r_old=[32, 33, 31] pred_fnv=b91429b0 head_fnv=d613472f
+[V3] fold=V2 method=M0_fifo seed=42 sched=dot ba_new=99.3333 ba_truoc=100.0000 ba_sau=66.2082 forget=33.7918 match=100.0000 replays=27014 r_old=[31, 31, 32] pred_fnv=137c355a head_fnv=db4392e5
+[V3] fold=V2 method=M0_fifo seed=43 sched=roi ba_new=99.3200 ba_truoc=100.0000 ba_sau=66.3715 forget=33.6285 match=100.0000 replays=27014 r_old=[32, 33, 31] pred_fnv=a92fdb2f head_fnv=f33bdb23
+[V3] fold=V2 method=M0_fifo seed=43 sched=dot ba_new=99.3200 ba_truoc=100.0000 ba_sau=66.4041 forget=33.5959 match=100.0000 replays=27014 r_old=[31, 31, 32] pred_fnv=43384c41 head_fnv=158d6568
+[V3] fold=V2 method=M0_fifo seed=44 sched=roi ba_new=99.2800 ba_truoc=100.0000 ba_sau=66.3062 forget=33.6938 match=100.0000 replays=27014 r_old=[32, 33, 31] pred_fnv=96624163 head_fnv=a3af5c27
+[V3] fold=V2 method=M0_fifo seed=44 sched=dot ba_new=99.3400 ba_truoc=100.0000 ba_sau=66.4041 forget=33.5959 match=100.0000 replays=27014 r_old=[31, 31, 32] pred_fnv=74deddd0 head_fnv=a6e91497
+[V3] fold=V2 method=M0_fifo seed=45 sched=roi ba_new=99.2600 ba_truoc=100.0000 ba_sau=66.4368 forget=33.5632 match=100.0000 replays=27014 r_old=[32, 33, 31] pred_fnv=1bfc13ed head_fnv=0fc445cd
+[V3] fold=V2 method=M0_fifo seed=45 sched=dot ba_new=99.2933 ba_truoc=100.0000 ba_sau=66.1103 forget=33.8897 match=100.0000 replays=27014 r_old=[31, 31, 32] pred_fnv=959d7b27 head_fnv=5819acde
+[V3] fold=V2 method=M0_fifo seed=46 sched=roi ba_new=99.3266 ba_truoc=100.0000 ba_sau=66.4041 forget=33.5959 match=100.0000 replays=27014 r_old=[32, 33, 31] pred_fnv=219d0fbf head_fnv=197ab4e0
+[V3] fold=V2 method=M0_fifo seed=46 sched=dot ba_new=99.3266 ba_truoc=100.0000 ba_sau=66.3062 forget=33.6938 match=100.0000 replays=27014 r_old=[31, 31, 32] pred_fnv=990a431b head_fnv=f8e46990
+[V3] fold=V2 method=M1_reservoir seed=42 sched=roi ba_new=87.4131 ba_truoc=100.0000 ba_sau=79.9333 forget=20.0667 match=100.0000 replays=27014 r_old=[29, 22, 29] pred_fnv=488cb3bd head_fnv=e2f8ae9c
+[V3] fold=V2 method=M1_reservoir seed=42 sched=dot ba_new=91.0863 ba_truoc=100.0000 ba_sau=71.4007 forget=28.5993 match=100.0000 replays=27014 r_old=[27, 27, 26] pred_fnv=3c06ed05 head_fnv=d0f0e3be
+[V3] fold=V2 method=M1_reservoir seed=43 sched=roi ba_new=89.7197 ba_truoc=100.0000 ba_sau=67.6000 forget=32.4000 match=100.0000 replays=27014 r_old=[23, 28, 29] pred_fnv=abd5ce8f head_fnv=bbade251
+[V3] fold=V2 method=M1_reservoir seed=43 sched=dot ba_new=90.7931 ba_truoc=100.0000 ba_sau=67.6333 forget=32.3667 match=100.0000 replays=27014 r_old=[26, 29, 25] pred_fnv=b2486e12 head_fnv=c4e4125f
+[V3] fold=V2 method=M1_reservoir seed=44 sched=roi ba_new=89.1198 ba_truoc=100.0000 ba_sau=69.7667 forget=30.2333 match=100.0000 replays=27014 r_old=[24, 30, 26] pred_fnv=e2725504 head_fnv=1c568a4b
+[V3] fold=V2 method=M1_reservoir seed=44 sched=dot ba_new=89.8330 ba_truoc=100.0000 ba_sau=63.4000 forget=36.6000 match=100.0000 replays=27014 r_old=[31, 24, 25] pred_fnv=060d58d6 head_fnv=0e32f39e
+[V3] fold=V2 method=M1_reservoir seed=45 sched=roi ba_new=87.3996 ba_truoc=100.0000 ba_sau=73.0333 forget=26.9667 match=100.0000 replays=27014 r_old=[25, 17, 38] pred_fnv=9fece278 head_fnv=3209d3d4
+[V3] fold=V2 method=M1_reservoir seed=45 sched=dot ba_new=89.9864 ba_truoc=100.0000 ba_sau=72.3000 forget=27.7000 match=100.0000 replays=27014 r_old=[32, 26, 22] pred_fnv=4dd6dffe head_fnv=767c1645
+[V3] fold=V2 method=M1_reservoir seed=46 sched=roi ba_new=89.4664 ba_truoc=100.0000 ba_sau=69.6333 forget=30.3667 match=100.0000 replays=27014 r_old=[29, 26, 25] pred_fnv=122feb2c head_fnv=17ba9fbe
+[V3] fold=V2 method=M1_reservoir seed=46 sched=dot ba_new=89.2263 ba_truoc=100.0000 ba_sau=72.6333 forget=27.3667 match=100.0000 replays=27014 r_old=[21, 33, 26] pred_fnv=8851bd6a head_fnv=109e82cf
+[V3] fold=V2 method=tat_on seed=42 sched=roi ba_new=99.1933 ba_truoc=100.0000 ba_sau=65.9158 forget=34.0842 match=100.0000 replays=0 r_old=[32, 33, 31] pred_fnv=a3facc86 head_fnv=74eae225
+[V3] fold=V2 method=tat_on seed=42 sched=dot ba_new=99.1600 ba_truoc=100.0000 ba_sau=65.8831 forget=34.1169 match=100.0000 replays=0 r_old=[32, 33, 33] pred_fnv=fcaa3a1f head_fnv=8b8a4954
+[V3] fold=V2 method=tat_on seed=43 sched=roi ba_new=99.1933 ba_truoc=100.0000 ba_sau=65.9158 forget=34.0842 match=100.0000 replays=0 r_old=[32, 33, 31] pred_fnv=a3facc86 head_fnv=74eae225
+[V3] fold=V2 method=tat_on seed=43 sched=dot ba_new=99.1600 ba_truoc=100.0000 ba_sau=65.8831 forget=34.1169 match=100.0000 replays=0 r_old=[32, 33, 33] pred_fnv=fcaa3a1f head_fnv=8b8a4954
+[V3] fold=V2 method=tat_on seed=44 sched=roi ba_new=99.1933 ba_truoc=100.0000 ba_sau=65.9158 forget=34.0842 match=100.0000 replays=0 r_old=[32, 33, 31] pred_fnv=a3facc86 head_fnv=74eae225
+[V3] fold=V2 method=tat_on seed=44 sched=dot ba_new=99.1600 ba_truoc=100.0000 ba_sau=65.8831 forget=34.1169 match=100.0000 replays=0 r_old=[32, 33, 33] pred_fnv=fcaa3a1f head_fnv=8b8a4954
+[V3] fold=V2 method=tat_on seed=45 sched=roi ba_new=99.1933 ba_truoc=100.0000 ba_sau=65.9158 forget=34.0842 match=100.0000 replays=0 r_old=[32, 33, 31] pred_fnv=a3facc86 head_fnv=74eae225
+[V3] fold=V2 method=tat_on seed=45 sched=dot ba_new=99.1600 ba_truoc=100.0000 ba_sau=65.8831 forget=34.1169 match=100.0000 replays=0 r_old=[32, 33, 33] pred_fnv=fcaa3a1f head_fnv=8b8a4954
+[V3] fold=V2 method=tat_on seed=46 sched=roi ba_new=99.1933 ba_truoc=100.0000 ba_sau=65.9158 forget=34.0842 match=100.0000 replays=0 r_old=[32, 33, 31] pred_fnv=a3facc86 head_fnv=74eae225
+[V3] fold=V2 method=tat_on seed=46 sched=dot ba_new=99.1600 ba_truoc=100.0000 ba_sau=65.8831 forget=34.1169 match=100.0000 replays=0 r_old=[32, 33, 33] pred_fnv=fcaa3a1f head_fnv=8b8a4954
+[CFG][DONE] mode=v3

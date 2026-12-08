@@ -1,0 +1,23 @@
+[T10][FOLD] theo fold x phuong an (trung binh 5 hat x 2 lich)
+fold phuong_an               BA_moi            quen       BA_cu_sau  r_old_luc_doi
+V1   M0_fifo          98.38 ±  0.05    7.19 ±  0.52   92.47 ±  0.53   [32, 32, 32]
+V1   M1_reservoir     97.88 ±  0.18    2.77 ±  0.65   96.90 ±  0.66   [27, 22, 31]
+V1   tat_on           98.19 ±  0.00    5.67 ±  0.11   94.00 ±  0.11   [32, 32, 32]
+V2   M0_fifo          99.31 ±  0.03   33.69 ±  0.11   66.31 ±  0.11   [32, 33, 31]
+V2   M1_reservoir     89.40 ±  1.22   29.27 ±  4.37   70.73 ±  4.37   [29, 22, 29]
+V2   tat_on           99.18 ±  0.02   34.10 ±  0.02   65.90 ±  0.02   [32, 33, 31]
+V3   M0_fifo          88.91 ±  0.13   36.71 ±  0.41   61.42 ±  0.36   [32, 32, 32]
+V3   M1_reservoir     85.15 ±  0.40   11.17 ±  3.06   87.12 ±  2.98   [21, 30, 29]
+V3   tat_on           88.72 ±  0.33   34.53 ±  0.12   63.33 ±  0.12   [32, 32, 32]
+C    M0_fifo          99.39 ±  0.03   12.47 ±  1.03   87.53 ±  1.03   [32, 32, 32]
+C    M1_reservoir     99.07 ±  0.06    0.11 ±  0.13   99.89 ±  0.13   [26, 28, 26]
+C    tat_on           99.15 ±  0.03   10.60 ±  0.07   89.40 ±  0.07   [32, 32, 32]
+[T10][TONG] 4 fold x 2 lich x 5 hat = 40 luot moi phuong an
+  M0_fifo        n=40 BA_moi=96.50 quen=22.52
+  M1_reservoir   n=40 BA_moi=92.87 quen=10.83
+  tat_on         n=40 BA_moi=96.31 quen=21.22
+[T10][QUY_TAC] quen_M0-M1=11.68 (can >=2) DAT; BA_M0-M1=3.62 (can <=1) KHONG -> GIU v2, khong mo lai tap kiem thu
+  fold V1: quen M0=7.19 M1=2.77 giam=4.42
+  fold V2: quen M0=33.69 M1=29.27 giam=4.42
+  fold V3: quen M0=36.71 M1=11.17 giam=25.54
+  fold C: quen M0=12.47 M1=0.11 giam=12.36
