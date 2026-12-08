@@ -19,7 +19,7 @@ use esp_hal::main;
 use esp_hal::time::Instant;
 use esp_println::println;
 use fw_esp32c5::algo::{extract, quantize, LinearHead, Norm, Quant, Twiddle, WIN};
-use fw_esp32c5::bench::{fnv_byte, Hist};
+use fw_esp32c5::bench::fnv_byte;
 use core::cell::UnsafeCell;
 
 esp_bootloader_esp_idf::esp_app_desc!();
@@ -33,9 +33,14 @@ const REPS: usize = 20;
 const LR: f32 = 0.05;
 const DEADLINE_US: u32 = 16_000;
 
-struct Hists(UnsafeCell<[Hist; 4]>);
-unsafe impl Sync for Hists {}
-static H: Hists = Hists(UnsafeCell::new([Hist::new(), Hist::new(), Hist::new(), Hist::new()]));
+const N_MEAS: usize = N_WIN * REPS;
+/// Luu tho tung lan do (4 dong ho x 240 lan): trich vuot xa 4096 us nen histogram 1 us bi tran.
+struct Raw(UnsafeCell<[[u32; N_MEAS]; 4]>);
+unsafe impl Sync for Raw {}
+static H: Raw = Raw(UnsafeCell::new([[0; N_MEAS]; 4]));
+
+/// Phan tu thu ceil(p*n/100) cua day da sap tang (cung quy tac P95 cua de cuong).
+fn pct(v: &[u32], p: usize) -> u32 { v[((p * v.len() + 99) / 100).max(1) - 1] }
 
 fn window(i: usize, x: &mut [f32; WIN]) -> u8 {
     let base = 8 + i * (4 + 4 * WIN);
@@ -99,7 +104,8 @@ fn main() -> ! {
             let u_us = (t4 - t3).as_micros() as u32;
             let l_us = (t4 - t0).as_micros() as u32;
             let _ = t1;
-            h[0].add(e_us); h[1].add(p_us); h[2].add(u_us); h[3].add(l_us);
+            let m = rep * N_WIN + i;
+            h[0][m] = e_us; h[1][m] = p_us; h[2][m] = u_us; h[3][m] = l_us;
             if l_us > DEADLINE_US { over += 1; }
             if rep == 0 {
                 pred_fnv = fnv_byte(pred_fnv, p);
@@ -119,12 +125,12 @@ fn main() -> ! {
     let names = ["trich", "du_doan", "cap_nhat", "toan_vong"];
     let mut c = 0;
     while c < 4 {
-        println!("[T4B][CLOCK] {} n={} p50={} p95={} p99={} max={} tran={}",
-            names[c], h[c].n, h[c].pct(50), h[c].pct(95), h[c].pct(99), h[c].max, h[c].over_range);
+        h[c].sort_unstable();
+        println!("[T4B][CLOCK] {} n={} p50={} p95={} p99={} max={} tran=0",
+            names[c], N_MEAS, pct(&h[c], 50), pct(&h[c], 95), pct(&h[c], 99), h[c][N_MEAS - 1]);
         c += 1;
     }
-    let tot = h[3].n.max(1);
-    println!("[T4B][DEADLINE] han_us={} qua_han={}/{} ({:.2}%)", DEADLINE_US, over, h[3].n, 100.0 * over as f64 / tot as f64);
+    println!("[T4B][DEADLINE] han_us={} qua_han={}/{} ({:.2}%)", DEADLINE_US, over, N_MEAS, 100.0 * over as f64 / N_MEAS as f64);
     println!("[T4B][DONE]");
     loop {}
 }

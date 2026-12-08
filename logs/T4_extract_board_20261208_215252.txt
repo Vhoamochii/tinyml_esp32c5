@@ -1,0 +1,55 @@
+[2026-12-08T14:52:55Z INFO ] Serial port: '/dev/ttyUSB0'
+[2026-12-08T14:52:55Z INFO ] Connecting...
+[2026-12-08T14:52:57Z INFO ] Using flash stub
+Chip type:         esp32c5 (revision v1.0)
+Crystal frequency: 48 MHz
+Flash size:        4MB
+Features:          WiFi, BLE, IEEE802.15.4, 240MHz
+MAC address:       d0:cf:13:ed:1d:ac
+App/part. size:    128,336/4,128,768 bytes, 3.11%
+[2026-12-08T14:53:04Z INFO ] Resetting device with watchdog
+[2026-12-08T14:53:04Z INFO ] Flashing has completed!
+ESP-ROM:esp32c5-eco2-20250121
+Build:Jan 21 2025
+rst:0x1 (POWERON),boot:0x10 (SPI_FAST_FLASH_BOOT)
+SPI mode:DIO, clock div:2
+load:0x408556c0,len:0x1468
+load:0x4084bba0,len:0xd6c
+load:0x4084e5a0,len:0x30a8
+entry 0x4084bbaa
+I (23) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (24) boot: chip revision: v1.0
+I (24) boot.esp32c5: SPI Speed      : 40MHz
+I (25) boot.esp32c5: SPI Mode       : DIO
+I (28) boot.esp32c5: SPI Flash Size : 4MB
+I (32) boot: Partition Table:
+I (35) boot: ## Label            Usage          Type ST Offset   Length
+I (41) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (47) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (54) boot:  2 factory          factory app      00 00 00010000 003f0000
+I (61) esp_image: segment 0: paddr=00010020 vaddr=42000020 size=0f9c0h ( 63936) map
+I (82) esp_image: segment 1: paddr=0001f9e8 vaddr=40800000 size=00014h (    20) load
+I (83) esp_image: segment 2: paddr=0001fa04 vaddr=4200fa04 size=0e9c8h ( 59848) map
+I (98) esp_image: segment 3: paddr=0002e3d4 vaddr=40800014 size=0114ch (  4428) load
+I (100) boot: Loaded app from partition at offset 0x10000
+[T4B][START] cua_so=12 lap=20 han_us=16000 (buoc truot 1024 / 64 kHz)
+[T4B][INIT] twiddle_us=12043 w0_fnv=b11653c5
+[T4B][WIN] idx=0 cls=0 pred=0 code_ok=true z=[-35, -77, -78, -54, -53, -2, 18, 13, -25, -16, -52, -38, 0, 11, 127, -30]
+[T4B][WIN] idx=1 cls=0 pred=0 code_ok=true z=[-32, -73, -74, -43, -43, -15, 70, 42, -26, -16, -53, -39, 0, 49, 127, -30]
+[T4B][WIN] idx=2 cls=0 pred=0 code_ok=true z=[-34, -71, -71, -41, -39, -15, 42, 39, -24, -15, -53, -39, 0, 38, 127, -27]
+[T4B][WIN] idx=3 cls=0 pred=0 code_ok=true z=[-34, -81, -81, -54, -57, -5, 16, 23, -25, -16, -53, -39, 0, 18, 127, -32]
+[T4B][WIN] idx=4 cls=1 pred=2 code_ok=true z=[23, -72, -71, -45, -46, -70, 30, 24, -13, -16, -53, -38, 1, 15, 127, -24]
+[T4B][WIN] idx=5 cls=1 pred=2 code_ok=true z=[25, -63, -62, -38, -35, -65, 61, 22, -12, -15, -53, -36, 1, 21, 105, -21]
+[T4B][WIN] idx=6 cls=1 pred=2 code_ok=true z=[27, -78, -77, -46, -52, 42, 1, 41, -9, -13, -53, -37, 1, 20, 127, -26]
+[T4B][WIN] idx=7 cls=1 pred=0 code_ok=true z=[27, -67, -66, -33, -31, -67, 105, 46, -10, -15, -52, -37, 1, 54, 127, -27]
+[T4B][WIN] idx=8 cls=2 pred=2 code_ok=true z=[33, -32, -32, -38, -39, -14, -19, -27, 39, 18, -37, -25, 1, -24, -3, 11]
+[T4B][WIN] idx=9 cls=2 pred=2 code_ok=true z=[29, -17, -17, -32, -34, -31, -22, -30, 75, 38, -30, -23, 1, -28, -16, 23]
+[T4B][WIN] idx=10 cls=2 pred=2 code_ok=true z=[35, -33, -32, -35, -39, -48, -12, -22, 52, 19, -20, -29, 1, -19, 1, 7]
+[T4B][WIN] idx=11 cls=2 pred=1 code_ok=true z=[16, -47, -47, -42, -41, -51, -10, -18, 6, -3, -30, -31, 1, -17, 21, -3]
+[T4B][PARITY] code_lech=0/12 cua_so_chet=0 pred_fnv=932aefc2 head_fnv=87a344d1 (PC: head_fnv=87a344d1)
+[T4B][CLOCK] trich n=240 p50=4096 p95=4096 p99=4096 max=35480 tran=240
+[T4B][CLOCK] du_doan n=240 p50=46 p95=76 p99=76 max=110 tran=0
+[T4B][CLOCK] cap_nhat n=240 p50=90 p95=202 p99=204 max=225 tran=0
+[T4B][CLOCK] toan_vong n=240 p50=4096 p95=4096 p99=4096 max=35815 tran=240
+[T4B][DEADLINE] han_us=16000 qua_han=240/240 (100.00%)
+[T4B][DONE]
