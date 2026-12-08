@@ -1,0 +1,27 @@
+{
+  "tag": "config",
+  "rule": "cond(N15->N09) > record > win > bearing; reserve = N15 record>=17",
+  "csv": "/home/adminstrator/Work/Project_ESP32C5/pc/pc-sim/fixtures_val/features_val.csv",
+  "csv_sha256": "925a15eb679d844d36e40f6a397504f0e5b1a157675b95b7ac0ab6bfe32c70fb",
+  "blob": "/home/adminstrator/Work/Project_ESP32C5/fw/fw-esp32c5/data/stream_config.bin",
+  "blob_sha256": "b2cdcfb3e1b0a4195c4e925afe0b355094363250dea67a197dd9cc87e9175a6b",
+  "blob_same_as_previous": true,
+  "stream_ids_sha256": "273c057dcada5c78e1e18a80f856129fcb4e997d522787643837106e9a763aa3",
+  "reserve_ids_sha256": "ce351b8f6919bdfec45eaaa221739ee6017ea1d9aeb6ce54d4ba77624aedc1bc",
+  "n_rows": 30046,
+  "n_stream": 27020,
+  "n_reserve": 3026,
+  "n15_stream": 12006,
+  "first_n09_id": 12006,
+  "groups9_full": 3002,
+  "tail_not_in_group9": 2,
+  "bearings": [
+    "K004",
+    "KA16",
+    "KI14"
+  ],
+  "class_full_blocks": [
+    8999,
+    9021
+  ]
+}
