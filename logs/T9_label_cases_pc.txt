@@ -1,3 +1,4 @@
+[T9][PASS0] step=0 seq=0 id=0 ev=predict val=0
 [T9][PASS0] step=1 seq=0 id=1 ev=predict val=0
 [T9][PASS0] step=2 seq=0 id=2 ev=predict val=0
 [T9][PASS0] step=2 seq=1 id=0 ev=label_ok val=0
@@ -30,6 +31,7 @@
 [T9][PASS0] step=11 seq=0 id=9 ev=label_ok val=0
 [T9][PASS0] step=11 seq=1 id=9 ev=learn_first val=-1
 [T9][PASS0][SUM] firsts=10 dup=2 q_drops=0 matched=10 head_fnv=07c05544
+[T9][PASS1] step=0 seq=0 id=0 ev=predict val=0
 [T9][PASS1] step=1 seq=0 id=1 ev=predict val=0
 [T9][PASS1] step=2 seq=0 id=2 ev=predict val=0
 [T9][PASS1] step=3 seq=0 id=3 ev=predict val=0
