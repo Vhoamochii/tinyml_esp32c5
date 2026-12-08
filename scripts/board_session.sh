@@ -95,7 +95,8 @@ main() {
             flash_capture t7_case3 "$LOGS/T7_case3_test_board_$TS.txt" "T7\]\[DONE" 7200 || return 1
             python3 "$ROOT/scripts/compare_board_pc.py" --board "$LOGS/T7_case3_test_board_$TS.txt" \
                 --expect "$LOGS/T7_expect_test_pc.txt" --case 3 \
-                --case1-csv "$PCS/results/t7_case1_test_runs.csv" --tables "$ROOT/docs/T7_bang4_bang5.md"
+                --case1-csv "$PCS/results/t7_case1_test_runs.csv" --tables "$ROOT/docs/T7_bang4_bang5.md" \
+                --elf3 "$ELF_DIR/t7_case3" --elf1 "$ELF_DIR/t7_case1"
             git -C "$ROOT" tag -a t7-done -m "T7: hoan tat luot duy nhat tren 6 o kiem thu" && echo "[BOARD][T7] tag t7-done" ;;
         *) echo "[BOARD][STOP] lenh khong ho tro: $1"; return 1 ;;
     esac
