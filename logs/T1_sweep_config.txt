@@ -1,0 +1,101 @@
+[CFG][START] mode=t1 csv=fixtures_val/features_val.csv rows=30046 w0_fnv=b11653c5 lr=0.05 q_cap=20 budget=4 seeds=[42, 43, 44, 45, 46]
+[T1][AGG] K=100 san_mem        r= 0% b= 0 roi ba_new=99.41+-0.03 forget=12.48+-1.30 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26920 reclaimP=0 peakP/Q/R=5/1/99 wait_p95=0 R_old@switch=[32, 32, 32]
+[T1][AGG] K=100 san_mem        r= 0% b= 0 dot ba_new=99.38+-0.03 forget=12.46+-0.85 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=26920 reclaimP=0 peakP/Q/R=9/9/98 wait_p95=4 R_old@switch=[31, 31, 31]
+[T1][AGG] K=100 san_mem        r=25% b=25 roi ba_new=99.41+-0.03 forget=12.48+-1.30 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26920 reclaimP=0 peakP/Q/R=5/1/99 wait_p95=0 R_old@switch=[32, 32, 32]
+[T1][AGG] K=100 san_mem        r=25% b=25 dot ba_new=99.38+-0.03 forget=12.46+-0.85 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=26920 reclaimP=0 peakP/Q/R=9/9/98 wait_p95=4 R_old@switch=[31, 31, 31]
+[T1][AGG] K=100 san_mem        r=50% b=50 roi ba_new=99.41+-0.03 forget=12.48+-1.30 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26920 reclaimP=0 peakP/Q/R=5/1/99 wait_p95=0 R_old@switch=[32, 32, 32]
+[T1][AGG] K=100 san_mem        r=50% b=50 dot ba_new=99.38+-0.03 forget=12.46+-0.85 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=26920 reclaimP=0 peakP/Q/R=9/9/98 wait_p95=4 R_old@switch=[31, 31, 31]
+[T1][AGG] K=100 chia_cung      r=25% b=25 roi ba_new=99.43+-0.01 forget=12.66+-1.15 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26995 reclaimP=0 peakP/Q/R=5/1/25 wait_p95=0 R_old@switch=[9, 8, 8]
+[T1][AGG] K=100 chia_cung      r=25% b=25 dot ba_new=99.42+-0.03 forget=11.40+-0.61 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=26995 reclaimP=0 peakP/Q/R=9/9/25 wait_p95=4 R_old@switch=[9, 8, 8]
+[T1][AGG] K=100 chia_cung      r=50% b=50 roi ba_new=99.42+-0.02 forget=11.73+-1.09 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26970 reclaimP=0 peakP/Q/R=5/1/50 wait_p95=0 R_old@switch=[17, 16, 17]
+[T1][AGG] K=100 chia_cung      r=50% b=50 dot ba_new=99.42+-0.02 forget=10.84+-0.70 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=26970 reclaimP=0 peakP/Q/R=9/9/50 wait_p95=4 R_old@switch=[17, 17, 16]
+[T1][AGG] K=100 tat_hoc_lai    r= 0% b= 0 roi ba_new=99.18+-0.00 forget=10.53+-0.00 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26920 reclaimP=0 peakP/Q/R=5/1/99 wait_p95=0 R_old@switch=[32, 32, 32]
+[T1][AGG] K=100 tat_hoc_lai    r= 0% b= 0 dot ba_new=99.13+-0.00 forget=10.66+-0.00 match=100.00 firsts=27018 q_drops=0 miss=0 floor_blocks=0 reclaimR=26920 reclaimP=0 peakP/Q/R=9/9/98 wait_p95=2 R_old@switch=[31, 32, 32]
+[T1][AGG] K=100 giu_nguyen     r= 0% b= 0 roi ba_new=62.85+-0.00 forget=0.00+-0.00 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26920 reclaimP=0 peakP/Q/R=5/1/99 wait_p95=0 R_old@switch=[32, 32, 32]
+[T1][AGG] K=100 giu_nguyen     r= 0% b= 0 dot ba_new=62.85+-0.00 forget=0.00+-0.00 match=100.00 firsts=27018 q_drops=0 miss=0 floor_blocks=0 reclaimR=26920 reclaimP=0 peakP/Q/R=9/9/98 wait_p95=2 R_old@switch=[31, 32, 32]
+[T1][AGG] K= 48 san_mem        r= 0% b= 0 roi ba_new=99.42+-0.02 forget=11.81+-1.09 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26972 reclaimP=0 peakP/Q/R=5/1/47 wait_p95=0 R_old@switch=[15, 14, 15]
+[T1][AGG] K= 48 san_mem        r= 0% b= 0 dot ba_new=99.39+-0.03 forget=12.14+-1.12 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=26972 reclaimP=0 peakP/Q/R=9/9/46 wait_p95=4 R_old@switch=[14, 14, 13]
+[T1][AGG] K= 48 san_mem        r=25% b=12 roi ba_new=99.42+-0.02 forget=11.81+-1.09 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26972 reclaimP=0 peakP/Q/R=5/1/47 wait_p95=0 R_old@switch=[15, 14, 15]
+[T1][AGG] K= 48 san_mem        r=25% b=12 dot ba_new=99.39+-0.03 forget=12.14+-1.12 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=26972 reclaimP=0 peakP/Q/R=9/9/46 wait_p95=4 R_old@switch=[14, 14, 13]
+[T1][AGG] K= 48 san_mem        r=50% b=24 roi ba_new=99.42+-0.02 forget=11.81+-1.09 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26972 reclaimP=0 peakP/Q/R=5/1/47 wait_p95=0 R_old@switch=[15, 14, 15]
+[T1][AGG] K= 48 san_mem        r=50% b=24 dot ba_new=99.39+-0.03 forget=12.14+-1.12 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=26972 reclaimP=0 peakP/Q/R=9/9/46 wait_p95=4 R_old@switch=[14, 14, 13]
+[T1][AGG] K= 48 chia_cung      r=25% b=12 roi ba_new=99.44+-0.01 forget=11.46+-0.66 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=27008 reclaimP=0 peakP/Q/R=5/1/12 wait_p95=0 R_old@switch=[4, 4, 4]
+[T1][AGG] K= 48 chia_cung      r=25% b=12 dot ba_new=99.41+-0.03 forget=11.35+-0.65 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=27008 reclaimP=0 peakP/Q/R=9/9/12 wait_p95=4 R_old@switch=[4, 4, 4]
+[T1][AGG] K= 48 chia_cung      r=50% b=24 roi ba_new=99.44+-0.02 forget=12.06+-0.81 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26996 reclaimP=0 peakP/Q/R=5/1/24 wait_p95=0 R_old@switch=[8, 8, 8]
+[T1][AGG] K= 48 chia_cung      r=50% b=24 dot ba_new=99.39+-0.04 forget=11.95+-0.88 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=26996 reclaimP=0 peakP/Q/R=9/9/24 wait_p95=4 R_old@switch=[8, 8, 8]
+[T1][AGG] K= 48 tat_hoc_lai    r= 0% b= 0 roi ba_new=99.18+-0.00 forget=10.53+-0.00 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26972 reclaimP=0 peakP/Q/R=5/1/47 wait_p95=0 R_old@switch=[15, 14, 15]
+[T1][AGG] K= 48 tat_hoc_lai    r= 0% b= 0 dot ba_new=99.13+-0.00 forget=10.66+-0.00 match=100.00 firsts=27018 q_drops=0 miss=0 floor_blocks=0 reclaimR=26972 reclaimP=0 peakP/Q/R=9/9/46 wait_p95=2 R_old@switch=[14, 15, 14]
+[T1][AGG] K= 48 giu_nguyen     r= 0% b= 0 roi ba_new=62.85+-0.00 forget=0.00+-0.00 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26972 reclaimP=0 peakP/Q/R=5/1/47 wait_p95=0 R_old@switch=[15, 14, 15]
+[T1][AGG] K= 48 giu_nguyen     r= 0% b= 0 dot ba_new=62.85+-0.00 forget=0.00+-0.00 match=100.00 firsts=27018 q_drops=0 miss=0 floor_blocks=0 reclaimR=26972 reclaimP=0 peakP/Q/R=9/9/46 wait_p95=2 R_old@switch=[14, 15, 14]
+[T1][AGG] K= 24 san_mem        r= 0% b= 0 roi ba_new=99.46+-0.04 forget=11.92+-1.10 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26996 reclaimP=0 peakP/Q/R=5/1/23 wait_p95=0 R_old@switch=[7, 6, 7]
+[T1][AGG] K= 24 san_mem        r= 0% b= 0 dot ba_new=99.42+-0.02 forget=11.57+-0.45 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=26996 reclaimP=0 peakP/Q/R=9/9/22 wait_p95=4 R_old@switch=[6, 6, 5]
+[T1][AGG] K= 24 san_mem        r=25% b= 6 roi ba_new=99.46+-0.04 forget=11.92+-1.10 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26996 reclaimP=0 peakP/Q/R=5/1/23 wait_p95=0 R_old@switch=[7, 6, 7]
+[T1][AGG] K= 24 san_mem        r=25% b= 6 dot ba_new=99.42+-0.02 forget=11.57+-0.45 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=26996 reclaimP=0 peakP/Q/R=9/9/22 wait_p95=4 R_old@switch=[6, 6, 5]
+[T1][AGG] K= 24 san_mem        r=50% b=12 roi ba_new=99.46+-0.04 forget=11.92+-1.10 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26996 reclaimP=0 peakP/Q/R=5/1/23 wait_p95=0 R_old@switch=[7, 6, 7]
+[T1][AGG] K= 24 san_mem        r=50% b=12 dot ba_new=99.42+-0.02 forget=11.57+-0.45 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=26996 reclaimP=0 peakP/Q/R=9/9/22 wait_p95=4 R_old@switch=[6, 6, 5]
+[T1][SKIP] K=24 chia_cung roi: vi pham C <= K-b
+[T1][SKIP] K=24 chia_cung dot: vi pham C <= K-b
+[T1][SKIP] K=24 chia_cung roi: vi pham C <= K-b
+[T1][SKIP] K=24 chia_cung dot: vi pham C <= K-b
+[T1][AGG] K= 24 tat_hoc_lai    r= 0% b= 0 roi ba_new=99.18+-0.00 forget=10.53+-0.00 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26996 reclaimP=0 peakP/Q/R=5/1/23 wait_p95=0 R_old@switch=[7, 6, 7]
+[T1][AGG] K= 24 tat_hoc_lai    r= 0% b= 0 dot ba_new=99.13+-0.00 forget=10.66+-0.00 match=100.00 firsts=27018 q_drops=0 miss=0 floor_blocks=0 reclaimR=26996 reclaimP=0 peakP/Q/R=9/9/22 wait_p95=2 R_old@switch=[6, 7, 6]
+[T1][AGG] K= 24 giu_nguyen     r= 0% b= 0 roi ba_new=62.85+-0.00 forget=0.00+-0.00 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26996 reclaimP=0 peakP/Q/R=5/1/23 wait_p95=0 R_old@switch=[7, 6, 7]
+[T1][AGG] K= 24 giu_nguyen     r= 0% b= 0 dot ba_new=62.85+-0.00 forget=0.00+-0.00 match=100.00 firsts=27018 q_drops=0 miss=0 floor_blocks=0 reclaimR=26996 reclaimP=0 peakP/Q/R=9/9/22 wait_p95=2 R_old@switch=[6, 7, 6]
+[T1][AGG] K= 16 san_mem        r= 0% b= 0 roi ba_new=99.42+-0.02 forget=11.61+-0.91 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=27004 reclaimP=0 peakP/Q/R=5/1/15 wait_p95=0 R_old@switch=[4, 4, 4]
+[T1][AGG] K= 16 san_mem        r= 0% b= 0 dot ba_new=99.44+-0.03 forget=11.13+-1.18 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=27004 reclaimP=0 peakP/Q/R=9/9/14 wait_p95=4 R_old@switch=[3, 3, 3]
+[T1][AGG] K= 16 san_mem        r=25% b= 4 roi ba_new=99.42+-0.02 forget=11.61+-0.91 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=27004 reclaimP=0 peakP/Q/R=5/1/15 wait_p95=0 R_old@switch=[4, 4, 4]
+[T1][AGG] K= 16 san_mem        r=25% b= 4 dot ba_new=99.44+-0.03 forget=11.13+-1.18 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=27004 reclaimP=0 peakP/Q/R=9/9/14 wait_p95=4 R_old@switch=[3, 3, 3]
+[T1][AGG] K= 16 san_mem        r=50% b= 8 roi ba_new=99.42+-0.02 forget=11.61+-0.91 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=27004 reclaimP=0 peakP/Q/R=5/1/15 wait_p95=0 R_old@switch=[4, 4, 4]
+[T1][AGG] K= 16 san_mem        r=50% b= 8 dot ba_new=99.41+-0.02 forget=11.83+-1.17 match=88.89 firsts=24015 q_drops=0 miss=3001 floor_blocks=3001 reclaimR=24003 reclaimP=3001 peakP/Q/R=9/9/14 wait_p95=3 R_old@switch=[4, 2, 4]
+[T1][SKIP] K=16 chia_cung roi: vi pham C <= K-b
+[T1][SKIP] K=16 chia_cung dot: vi pham C <= K-b
+[T1][SKIP] K=16 chia_cung roi: vi pham C <= K-b
+[T1][SKIP] K=16 chia_cung dot: vi pham C <= K-b
+[T1][AGG] K= 16 tat_hoc_lai    r= 0% b= 0 roi ba_new=99.18+-0.00 forget=10.53+-0.00 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=27004 reclaimP=0 peakP/Q/R=5/1/15 wait_p95=0 R_old@switch=[4, 4, 4]
+[T1][AGG] K= 16 tat_hoc_lai    r= 0% b= 0 dot ba_new=99.13+-0.00 forget=10.66+-0.00 match=100.00 firsts=27018 q_drops=0 miss=0 floor_blocks=0 reclaimR=27004 reclaimP=0 peakP/Q/R=9/9/14 wait_p95=2 R_old@switch=[3, 4, 4]
+[T1][AGG] K= 16 giu_nguyen     r= 0% b= 0 roi ba_new=62.85+-0.00 forget=0.00+-0.00 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=27004 reclaimP=0 peakP/Q/R=5/1/15 wait_p95=0 R_old@switch=[4, 4, 4]
+[T1][AGG] K= 16 giu_nguyen     r= 0% b= 0 dot ba_new=62.85+-0.00 forget=0.00+-0.00 match=100.00 firsts=27018 q_drops=0 miss=0 floor_blocks=0 reclaimR=27004 reclaimP=0 peakP/Q/R=9/9/14 wait_p95=2 R_old@switch=[3, 4, 4]
+[T1][AGG] K= 12 san_mem        r= 0% b= 0 roi ba_new=99.44+-0.01 forget=11.71+-0.44 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=27008 reclaimP=0 peakP/Q/R=5/1/11 wait_p95=0 R_old@switch=[3, 2, 3]
+[T1][AGG] K= 12 san_mem        r= 0% b= 0 dot ba_new=99.44+-0.03 forget=10.77+-0.36 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=27008 reclaimP=0 peakP/Q/R=9/9/10 wait_p95=4 R_old@switch=[2, 2, 1]
+[T1][AGG] K= 12 san_mem        r=25% b= 3 roi ba_new=99.44+-0.01 forget=11.71+-0.44 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=27008 reclaimP=0 peakP/Q/R=5/1/11 wait_p95=0 R_old@switch=[3, 2, 3]
+[T1][AGG] K= 12 san_mem        r=25% b= 3 dot ba_new=99.44+-0.03 forget=10.77+-0.36 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=27008 reclaimP=0 peakP/Q/R=9/9/10 wait_p95=4 R_old@switch=[2, 2, 1]
+[T1][AGG] K= 12 san_mem        r=50% b= 6 roi ba_new=99.44+-0.01 forget=11.71+-0.44 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=27008 reclaimP=0 peakP/Q/R=5/1/11 wait_p95=0 R_old@switch=[3, 2, 3]
+[T1][AGG] K= 12 san_mem        r=50% b= 6 dot ba_new=99.17+-0.03 forget=11.48+-0.66 match=66.68 firsts=18015 q_drops=0 miss=9003 floor_blocks=9003 reclaimR=18005 reclaimP=9003 peakP/Q/R=9/9/10 wait_p95=2 R_old@switch=[3, 3, 2]
+[T1][SKIP] K=12 chia_cung roi: vi pham C <= K-b
+[T1][SKIP] K=12 chia_cung dot: vi pham C <= K-b
+[T1][SKIP] K=12 chia_cung roi: vi pham C <= K-b
+[T1][SKIP] K=12 chia_cung dot: vi pham C <= K-b
+[T1][AGG] K= 12 tat_hoc_lai    r= 0% b= 0 roi ba_new=99.18+-0.00 forget=10.53+-0.00 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=27008 reclaimP=0 peakP/Q/R=5/1/11 wait_p95=0 R_old@switch=[3, 2, 3]
+[T1][AGG] K= 12 tat_hoc_lai    r= 0% b= 0 dot ba_new=99.13+-0.00 forget=10.66+-0.00 match=100.00 firsts=27018 q_drops=0 miss=0 floor_blocks=0 reclaimR=27008 reclaimP=0 peakP/Q/R=9/9/10 wait_p95=2 R_old@switch=[2, 3, 2]
+[T1][AGG] K= 12 giu_nguyen     r= 0% b= 0 roi ba_new=62.85+-0.00 forget=0.00+-0.00 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=27008 reclaimP=0 peakP/Q/R=5/1/11 wait_p95=0 R_old@switch=[3, 2, 3]
+[T1][AGG] K= 12 giu_nguyen     r= 0% b= 0 dot ba_new=62.85+-0.00 forget=0.00+-0.00 match=100.00 firsts=27018 q_drops=0 miss=0 floor_blocks=0 reclaimR=27008 reclaimP=0 peakP/Q/R=9/9/10 wait_p95=2 R_old@switch=[2, 3, 2]
+[T1][RULE] K=100 san_mem r=0% ba_mean2=99.39 forget_mean2=12.47 quen<=moc_r0(roi 12.48/dot 12.46)=true
+[T1][RULE] K=100 san_mem r=25% ba_mean2=99.39 forget_mean2=12.47 quen<=moc_r0(roi 12.48/dot 12.46)=true
+[T1][RULE] K=100 san_mem r=50% ba_mean2=99.39 forget_mean2=12.47 quen<=moc_r0(roi 12.48/dot 12.46)=true
+[T1][SELECT] K=100 san_mem chon r=0% (ba_mean2=99.39, forget_mean2=12.47)
+[T1][RULE] K=100 chia_cung r=25% ba_mean2=99.43 forget_mean2=12.03 quen<=moc_r0(roi 12.48/dot 12.46)=false
+[T1][RULE] K=100 chia_cung r=50% ba_mean2=99.42 forget_mean2=11.28 quen<=moc_r0(roi 12.48/dot 12.46)=true
+[T1][SELECT] K=100 chia_cung chon r=50% (ba_mean2=99.42, forget_mean2=11.28)
+[T1][RULE] K=48 san_mem r=0% ba_mean2=99.40 forget_mean2=11.98 quen<=moc_r0(roi 11.81/dot 12.14)=true
+[T1][RULE] K=48 san_mem r=25% ba_mean2=99.40 forget_mean2=11.98 quen<=moc_r0(roi 11.81/dot 12.14)=true
+[T1][RULE] K=48 san_mem r=50% ba_mean2=99.40 forget_mean2=11.98 quen<=moc_r0(roi 11.81/dot 12.14)=true
+[T1][SELECT] K=48 san_mem chon r=0% (ba_mean2=99.40, forget_mean2=11.98)
+[T1][RULE] K=48 chia_cung r=25% ba_mean2=99.43 forget_mean2=11.41 quen<=moc_r0(roi 11.81/dot 12.14)=true
+[T1][RULE] K=48 chia_cung r=50% ba_mean2=99.42 forget_mean2=12.00 quen<=moc_r0(roi 11.81/dot 12.14)=false
+[T1][SELECT] K=48 chia_cung chon r=25% (ba_mean2=99.43, forget_mean2=11.41)
+[T1][RULE] K=24 san_mem r=0% ba_mean2=99.44 forget_mean2=11.75 quen<=moc_r0(roi 11.92/dot 11.57)=true
+[T1][RULE] K=24 san_mem r=25% ba_mean2=99.44 forget_mean2=11.75 quen<=moc_r0(roi 11.92/dot 11.57)=true
+[T1][RULE] K=24 san_mem r=50% ba_mean2=99.44 forget_mean2=11.75 quen<=moc_r0(roi 11.92/dot 11.57)=true
+[T1][SELECT] K=24 san_mem chon r=0% (ba_mean2=99.44, forget_mean2=11.75)
+[T1][SELECT] K=24 chia_cung khong muc nao dat quy tac
+[T1][RULE] K=16 san_mem r=0% ba_mean2=99.43 forget_mean2=11.37 quen<=moc_r0(roi 11.61/dot 11.13)=true
+[T1][RULE] K=16 san_mem r=25% ba_mean2=99.43 forget_mean2=11.37 quen<=moc_r0(roi 11.61/dot 11.13)=true
+[T1][RULE] K=16 san_mem r=50% ba_mean2=99.42 forget_mean2=11.72 quen<=moc_r0(roi 11.61/dot 11.13)=false
+[T1][SELECT] K=16 san_mem chon r=0% (ba_mean2=99.43, forget_mean2=11.37)
+[T1][SELECT] K=16 chia_cung khong muc nao dat quy tac
+[T1][RULE] K=12 san_mem r=0% ba_mean2=99.44 forget_mean2=11.24 quen<=moc_r0(roi 11.71/dot 10.77)=true
+[T1][RULE] K=12 san_mem r=25% ba_mean2=99.44 forget_mean2=11.24 quen<=moc_r0(roi 11.71/dot 10.77)=true
+[T1][RULE] K=12 san_mem r=50% ba_mean2=99.30 forget_mean2=11.59 quen<=moc_r0(roi 11.71/dot 10.77)=false
+[T1][SELECT] K=12 san_mem chon r=0% (ba_mean2=99.44, forget_mean2=11.24)
+[T1][SELECT] K=12 chia_cung khong muc nao dat quy tac
+[CFG][DONE] mode=t1
