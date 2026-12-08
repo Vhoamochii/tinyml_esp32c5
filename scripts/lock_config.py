@@ -49,7 +49,8 @@ def sh(cmd):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--approve", action="store_true")
-    ap.add_argument("--ram-limit", type=int, default=393216, help="byte; mac dinh 384 KiB SRAM ESP32-C5")
+    ap.add_argument("--ram-limit", type=int, default=320928,
+                    help="byte; vung RAM ung dung trong esp-hal 1.2.2 ld/esp32c5/memory.x (LENGTH 0x4E5A0)")
     ap.add_argument("--max-overdue-pct", type=float, default=1.0)
     a = ap.parse_args()
     missing = [p for p in ART if not os.path.exists(os.path.join(ROOT, p))]
@@ -84,7 +85,9 @@ def main():
                       "khac_biet": "bo tu phat luong tu blob; asm_select_index (xorshift32 + remu)"},
             "dung_chung": ["shared/tinyol-core (mem_pool, learner, head_linear)", "W0", "blob luong", "cau hinh tren"],
         },
-        "acceptance": {"ram_limit_bytes": a.ram_limit, "deadline_us": 16000, "max_overdue_pct": a.max_overdue_pct,
+        "acceptance": {"ram_limit_bytes": a.ram_limit, "ram_limit_source": "esp-hal 1.2.2 ld/esp32c5/memory.x RAM LENGTH 0x4E5A0",
+                       "ram_report": "tach: vung mau (pool_bytes), do dac (histogram, bang nhan), con lai", "deadline_us": 16000, "max_overdue_pct": a.max_overdue_pct,
+                       "overdue_report": "bao them so buoc qua han, P99, max; khong loai diem nao",
                        "forget_rule": "khong vuot moc r=0 cua ban tham chieu o cung lich (tap cau hinh)",
                        "rank_rule": "BA 900 rpm o lich bat loi; chenh < 2 diem -> quen max, P95 vong, RAM",
                        "approved": bool(a.approve)},
