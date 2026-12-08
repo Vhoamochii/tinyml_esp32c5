@@ -133,6 +133,35 @@ def load_expect(path):
     return out
 
 
+SUMM_KEYS = ("match", "pred_fnv", "head_fnv", "forget")
+TIME_KEYS = ("qua_han_pct", "vong_p95")  # chi bo that co dong TIME; bo gia host khong do thoi gian
+
+
+def read_summary(link, seed, tries=6):
+    """Lenh F chi doc trang thai (khong doi bo) nen gui lai duoc. Lay khi hai ban
+    lien tiep du khoa va trung nhau: UART qua USB cua VM co the mat byte giua dong."""
+    prev = None
+    for att in range(tries):
+        link.write("F\n")
+        summ, lines = {}, []
+        for _ in range(50):
+            ln = link.readline()
+            if ln.startswith("[T7]"):
+                lines.append(ln)
+                summ.update(re.findall(r"(\w+)=([-\w.]+)", ln))
+            if ln.startswith("[T7][RUN_DONE]"):
+                break
+        need = SUMM_KEYS + (TIME_KEYS if isinstance(link, SerialLink) else ())
+        ok = all(k in summ for k in need) and all(ln.count("[T7]") == 1 for ln in lines)
+        if ok and summ == prev:
+            for ln in lines:
+                log("BOARD", ln)
+            return summ
+        log("SUMM", f"seed={seed} lan={att + 1} du_khoa={ok} trung_ban_truoc={summ == prev}")
+        prev = summ if ok else None
+    raise SystemExit(f"[C1][FATAL] seed={seed}: khong lay duoc tong ket on dinh sau {tries} lan F")
+
+
 def run_one(link, stream, seed, burst, pace_s, limit):
     n = len(stream) if limit <= 0 else min(limit, len(stream))
     link.write(f"R {seed}\n")
@@ -189,18 +218,7 @@ def run_one(link, stream, seed, burst, pace_s, limit):
         q_left = int(rep.split()[1])
         s += 1
         guard += 1
-    link.write("F\n")
-    summ = {}
-    for _ in range(50):
-        ln = link.readline()
-        if not ln:
-            continue
-        if ln.startswith("[T7]"):
-            log("BOARD", ln)
-            for k, v in re.findall(r"(\w+)=([-\w.]+)", ln):
-                summ[k] = v
-        if ln.startswith("[T7][RUN_DONE]"):
-            break
+    summ = read_summary(link, seed)
     rts.sort()
     pct = lambda p: rts[max(1, (p * len(rts) + 99) // 100) - 1] if rts else 0.0  # noqa: E731
     return {"seed": seed, "sched": "dot" if burst else "roi", "n_steps": n, "ba_new_pc": ba_bearing(stats),
