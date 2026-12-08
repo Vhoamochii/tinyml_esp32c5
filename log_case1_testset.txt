@@ -1,0 +1,16 @@
+[C1] so mau stream: 54089
+Traceback (most recent call last):
+  File "/home/adminstrator/miniconda3/envs/tinyml_pc/lib/python3.10/site-packages/serial/serialposix.py", line 322, in open
+    self.fd = os.open(self.portstr, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+OSError: [Errno 5] Input/output error: '/dev/ttyUSB0'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/adminstrator/Work/Project_ESP32C5/pc/pc_uart_case1.py", line 162, in <module>
+    main()
+  File "/home/adminstrator/Work/Project_ESP32C5/pc/pc_uart_case1.py", line 78, in main
+    ser.open()
+  File "/home/adminstrator/miniconda3/envs/tinyml_pc/lib/python3.10/site-packages/serial/serialposix.py", line 325, in open
+    raise SerialException(msg.errno, "could not open port {}: {}".format(self._port, msg))
+serial.serialutil.SerialException: [Errno 5] could not open port /dev/ttyUSB0: [Errno 5] Input/output error: '/dev/ttyUSB0'
