@@ -9,7 +9,7 @@ use esp_backtrace as _;
 use esp_hal::clock::CpuClock;
 use esp_hal::main;
 use esp_hal::time::Instant;
-use esp_hal::usb::usb_serial_jtag::UsbSerialJtag;
+use esp_hal::uart::{Uart, Config};
 use esp_println::println;
 use fw_esp32c5::algo::{LinearHead, MemPool, Quant};
 
@@ -17,7 +17,7 @@ esp_bootloader_esp_idf::esp_app_desc!();
 
 const BLOB: &[u8] = include_bytes!("../../data/stream.bin");
 const K: usize = 100;
-const R_FLOOR: usize = 25;
+const R_FLOOR: usize = 0;
 const LR: f32 = 0.05;
 const DEADLINE_US: u64 = 16_000;
 const NB: usize = 6;
@@ -39,19 +39,21 @@ struct HistBuf(UnsafeCell<[u32; HIST_N]>);
 unsafe impl Sync for HistBuf {}
 static HIST: HistBuf = HistBuf(UnsafeCell::new([0; HIST_N]));
 
-fn read_line(jtag: &mut UsbSerialJtag<'_, esp_hal::Blocking>, buf: &mut [u8; LINE_MAX]) -> usize {
+fn read_line(uart: &mut Uart<'_, esp_hal::Blocking>, buf: &mut [u8; LINE_MAX]) -> usize {
     let mut n = 0usize;
     loop {
-        match jtag.read_byte() {
-            Ok(b) => {
+        let mut byte = [0u8; 1];
+        match uart.read(&mut byte) {
+            Ok(k) => {
+                if k != 1 { continue; }
+                let b = byte[0];
                 if b == b'\n' || b == b'\r' {
                     if n > 0 { buf[n] = 0; return n; }
                     continue;
                 }
                 if n < LINE_MAX { buf[n] = b; n += 1; }
             }
-            Err(nb::Error::WouldBlock) => { core::hint::spin_loop(); }
-            Err(nb::Error::Other(_)) => {}
+            Err(_) => { /* RxError: bo qua loi phan cung va doc tiep */ }
         }
     }
 }
@@ -131,7 +133,11 @@ fn hist_pct(hist: &[u32; HIST_N], total: u32, p: u32) -> u32 {
 fn main() -> ! {
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let peripherals = esp_hal::init(config);
-    let mut jtag = UsbSerialJtag::new(peripherals.USB_DEVICE);
+    let config = Config::default();
+    let mut uart = Uart::new(peripherals.UART0, config)
+        .unwrap()
+        .with_rx(peripherals.GPIO16)
+        .with_tx(peripherals.GPIO17);
 
     // In log 1 lan duy nhat o dau
     println!("[T5][START] case=1 K={} r={} lr={}", K, R_FLOOR, LR);
@@ -178,7 +184,7 @@ fn main() -> ! {
     let mut stream_id: u32 = 0;
 
     loop {
-        let n = read_line(&mut jtag, &mut buf);
+        let n = read_line(&mut uart, &mut buf);
         if n == 0 { continue; }
         match buf[0] {
             b'R' => {
@@ -193,8 +199,8 @@ fn main() -> ! {
                 stream_id = 0;
                 for e in hist.iter_mut() { *e = 0; }
                 let _ = sched;
-                let _ = jtag.write(b"K\n");
-                let _ = jtag.flush_tx();
+                let _ = uart.write(b"K\n");
+                let _ = uart.flush();
             }
             b'W' => {
                 let (cond, i1) = parse_int(&buf, 1);
@@ -233,8 +239,8 @@ fn main() -> ! {
                 out[len] = b' '; len += 1;
                 out[len] = b'0' + pred; len += 1;
                 out[len] = b'\n'; len += 1;
-                let _ = jtag.write(&out[..len]);
-                let _ = jtag.flush_tx();
+                let _ = uart.write(&out[..len]);
+                let _ = uart.flush();
             }
             b'L' => {
                 let (id, i1) = parse_int(&buf, 1);
@@ -267,12 +273,12 @@ fn main() -> ! {
                 for &b in s { out[len] = b; len += 1; }
                 // ... (bo qua phan format float vi phuc tap, chi in so nguyen)
                 out[len] = b'\n'; len += 1;
-                let _ = jtag.write(&out[..len]);
-                let _ = jtag.flush_tx();
+                let _ = uart.write(&out[..len]);
+                let _ = uart.flush();
                 
                 // In RUN_DONE
-                let _ = jtag.write(b"[T5][RUN_DONE]\n");
-                let _ = jtag.flush_tx();
+                let _ = uart.write(b"[T5][RUN_DONE]\n");
+                let _ = uart.flush();
             }
             b'X' => {
                 let mut qa = bottom;

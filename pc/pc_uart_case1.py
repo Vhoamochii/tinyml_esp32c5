@@ -3,7 +3,7 @@ import csv, sys, time
 import serial
 
 CSV = "pc/pc-sim/fixtures/features_paderborn.csv"
-PORT = "/dev/ttyACM0"
+PORT = "/dev/ttyUSB0"
 BAUD = 115200
 SEEDS = [42, 43, 44, 45, 46]
 
@@ -75,7 +75,17 @@ def main():
     ser.baudrate = BAUD
     ser.timeout = 2  # Set timeout ngan de readline khong block qua lau
     ser.write_timeout = 2
-    ser.open()
+    # Mo cong kem thu lai: CH340 tren VM doi khi bao EIO ngay sau phien flash
+    for _att in range(6):
+        try:
+            ser.open()
+            break
+        except Exception as _e:
+            print("[C1] mo cong lan %d loi: %s; cho 5s" % (_att + 1, _e))
+            ser.close()
+            time.sleep(5)
+    else:
+        raise SystemExit("[C1][FATAL] khong mo duoc cong sau 6 lan")
     ser.dtr = False
     ser.rts = False
     print("[C1] Da mo cong serial (DTR/RTS = False)")
