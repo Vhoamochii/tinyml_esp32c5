@@ -127,7 +127,7 @@
     "pc/pc-sim/Cargo.lock": "6154d946a34e72b5268f689c534d3e1c2467c1d1d3ef22404873ab12e6febadc",
     "fw/fw-esp32c5/rust-toolchain.toml": "2acc274968a2be2e7de8e7d9c7693cbe6ea34647d7a27681b7640c051cc91c0a"
   },
-  "git_commit": "0aa1b4862db5323cec2a66b0e9888e9ab0d4d2fc",
+  "git_commit": "b37359c1ed5eeeaabbe1e4e37e92ad01ed6a8045",
   "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
   "espflash": "espflash 4.7.0",
   "build": "cargo build --release --target riscv32imac-unknown-none-elf (opt-level s, lto fat, CpuClock::max)"
