@@ -1,6 +1,6 @@
 # T8 - Sổ độ lệch, câu phạm vi và Limitations
 
-Trạng thái: **đã duyệt (2026-12-08)**. Mỗi mục ghi căn cứ (commit, log) để người duyệt kiểm lại.
+Trạng thái: **đã duyệt (2026-12-08)**; bổ sung số đo T4 trên bo cùng ngày. Mỗi mục ghi căn cứ (commit, log) để người duyệt kiểm lại.
 
 ## 1. Sổ độ lệch so với đề cương
 
@@ -25,7 +25,7 @@ Trạng thái: **đã duyệt (2026-12-08)**. Mỗi mục ghi căn cứ (commit,
 
 ## 2. Câu phạm vi (đường b của T4)
 
-Trong luồng chính, bo phát lại 16 đặc trưng INT8 đã trích sẵn trên PC. Phép trích đặc trưng trên bo chỉ chạy trên một đoạn rung ngắn: 12 cửa sổ 1.024 mẫu của ba ổ chọn cấu hình, ở N09_M07_F10, bản ghi 1. Vì vậy các số BA mới, mức quên, nhãn khớp, P95 vòng và tỷ lệ quá hạn trong Bảng 5 chỉ thuộc phần phân loại và học. Chi phí trích đặc trưng được báo riêng bằng đồng hồ trích ở T4 và phải cộng thêm khi suy ra tải của toàn hệ thống. Với Case 1, thời gian khứ hồi có UART do PC đo và được báo tách khỏi P95 vòng đo trên bo.
+Trong luồng chính, bo phát lại 16 đặc trưng INT8 đã trích sẵn trên PC. Phép trích đặc trưng trên bo chỉ chạy trên một đoạn rung ngắn: 12 cửa sổ 1.024 mẫu của ba ổ chọn cấu hình, ở N09_M07_F10, bản ghi 1. Vì vậy các số BA mới, mức quên, nhãn khớp, P95 vòng và tỷ lệ quá hạn trong Bảng 5 chỉ thuộc phần phân loại và học. Chi phí trích đặc trưng được báo riêng bằng đồng hồ trích ở T4 và phải cộng thêm khi suy ra tải của toàn hệ thống. Đo trên bo (240 lần, 12 cửa sổ × 20 lặp, `logs/T4_extract_board_*.txt`): trích P95 = 35.131 µs, dự đoán P95 = 73 µs, cập nhật P95 = 161 µs, cả vòng P95 = 35.299 µs; cả 240/240 lần vượt hạn 16 ms. Vì vậy với bộ trích f32 hiện tại, bo không xử lý kịp luồng 64 kHz nếu tự trích đặc trưng; đây là lý do chọn đường b. Với Case 1, thời gian khứ hồi có UART do PC đo và được báo tách khỏi P95 vòng đo trên bo.
 
 Kết luận chỉ áp dụng cho bo ESP32-C5 rev v1.0 chạy ở xung nhịp tối đa (`CpuClock::max`), các phiên bản ghi trong `pc/config_lock.json`, nhịp phát khai báo 16 ms mỗi cửa sổ (bước trượt 1.024 / 64.000 Hz) và sáu ổ kiểm thử. Độ trễ phản hồi trong thí nghiệm do phần mềm tạo theo hai lịch nhóm 9 (rải và đợt, trung bình 4 bước). Để ước lượng thời gian xác nhận của kỹ thuật viên tại nhà máy, cần có nhật ký hiện trường.
 
@@ -38,4 +38,4 @@ Kết luận chỉ áp dụng cho bo ESP32-C5 rev v1.0 chạy ở xung nhịp t�
 5. RAM đỉnh gồm cả bộ đệm đo đạc: ba histogram thời gian (3 × 16 KiB) ở cả hai case, và bảng nhãn của luồng (60 KiB) ở Case 3, vốn tự phát luồng trên bo. So RAM giữa hai case cần đọc cùng phần bóc tách này. Vùng nhớ mẫu chỉ chiếm `pool_bytes` (khoảng 3,8 KB).
 6. Đồng hồ trên bo có độ phân giải 1 µs (`esp_hal::time::Instant`). Phép đo được lặp trong một phiên khởi động, không phải ba phiên độc lập như đề xuất.
 7. Chưa đo năng lượng và chưa đo dưới các trạng thái Wi-Fi.
-8. ESP32-C5 dùng target `riscv32imac`, không có FPU, nên mọi phép tính thực đều chạy bằng phần mềm. Số đo thời gian không chuyển sang được các vi điều khiển có FPU.
+8. ESP32-C5 dùng target `riscv32imac`, không có FPU, nên mọi phép tính thực đều chạy bằng phần mềm. Số đo thời gian không chuyển sang được các vi điều khiển có FPU. Riêng phép trích (FFT f32 1.024 điểm và thống kê f64) mất khoảng 35 ms mỗi cửa sổ, gấp 2,2 lần hạn; chưa thử FFT điểm cố định, giảm số điểm hay cửa sổ chồng thưa hơn.
