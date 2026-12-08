@@ -1,6 +1,6 @@
 # T8 - Sổ độ lệch, câu phạm vi và Limitations
 
-Trạng thái: **bản nháp chờ duyệt**. Mỗi mục ghi căn cứ (commit, log) để người duyệt kiểm lại.
+Trạng thái: **đã duyệt (2026-12-08)**. Mỗi mục ghi căn cứ (commit, log) để người duyệt kiểm lại.
 
 ## 1. Sổ độ lệch so với đề cương
 
