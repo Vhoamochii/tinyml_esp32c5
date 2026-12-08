@@ -7,3 +7,4 @@ pub mod mem_pool;
 pub mod head_linear;
 pub mod epoch_fixture;
 pub mod asm_replay;
+pub mod learner;
