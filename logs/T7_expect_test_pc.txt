@@ -1,0 +1,12 @@
+[CFG][START] mode=expect csv=fixtures/features_paderborn.csv rows=60111 w0_fnv=b11653c5 lr=0.05 q_cap=20 budget=4 seeds=[42, 43, 44, 45, 46]
+[EXPECT] seed=42 sched=roi ba_new=96.0349 ba_truoc=99.6180 ba_sau=58.7828 forget=40.8352 match=100.0000 firsts=54085 tail_firsts=4 replays=54089 q_drops=0 miss=0 wait_p50=0 wait_p95=0 pred_fnv=a4b2c8e9 head_fnv=5270b769
+[EXPECT] seed=42 sched=dot ba_new=96.1780 ba_truoc=99.5850 ba_sau=58.4244 forget=41.1606 match=100.0000 firsts=54081 tail_firsts=8 replays=54089 q_drops=0 miss=0 wait_p50=2 wait_p95=4 pred_fnv=84e32b58 head_fnv=9d0c77f3
+[EXPECT] seed=43 sched=roi ba_new=95.9390 ba_truoc=99.5676 ba_sau=58.5065 forget=41.0612 match=100.0000 firsts=54085 tail_firsts=4 replays=54089 q_drops=0 miss=0 wait_p50=0 wait_p95=0 pred_fnv=be184f0e head_fnv=5228619c
+[EXPECT] seed=43 sched=dot ba_new=96.2515 ba_truoc=99.6343 ba_sau=57.8494 forget=41.7849 match=100.0000 firsts=54081 tail_firsts=8 replays=54089 q_drops=0 miss=0 wait_p50=2 wait_p95=4 pred_fnv=e448a3e5 head_fnv=25edb713
+[EXPECT] seed=44 sched=roi ba_new=96.0085 ba_truoc=99.5507 ba_sau=57.1707 forget=42.3800 match=100.0000 firsts=54085 tail_firsts=4 replays=54089 q_drops=0 miss=0 wait_p50=0 wait_p95=0 pred_fnv=5228022c head_fnv=ac1c644b
+[EXPECT] seed=44 sched=dot ba_new=96.2177 ba_truoc=99.5340 ba_sau=57.8458 forget=41.6881 match=100.0000 firsts=54081 tail_firsts=8 replays=54089 q_drops=0 miss=0 wait_p50=2 wait_p95=4 pred_fnv=5a805166 head_fnv=24e38209
+[EXPECT] seed=45 sched=roi ba_new=96.0151 ba_truoc=99.5850 ba_sau=57.4417 forget=42.1433 match=100.0000 firsts=54085 tail_firsts=4 replays=54089 q_drops=0 miss=0 wait_p50=0 wait_p95=0 pred_fnv=6893a0a7 head_fnv=1f30549c
+[EXPECT] seed=45 sched=dot ba_new=96.1216 ba_truoc=99.6176 ba_sau=59.6046 forget=40.0131 match=100.0000 firsts=54081 tail_firsts=8 replays=54089 q_drops=0 miss=0 wait_p50=2 wait_p95=4 pred_fnv=8eae6c0d head_fnv=8737022d
+[EXPECT] seed=46 sched=roi ba_new=95.9587 ba_truoc=99.5846 ba_sau=59.0779 forget=40.5067 match=100.0000 firsts=54085 tail_firsts=4 replays=54089 q_drops=0 miss=0 wait_p50=0 wait_p95=0 pred_fnv=73e9f721 head_fnv=5eae193e
+[EXPECT] seed=46 sched=dot ba_new=96.1580 ba_truoc=99.6013 ba_sau=58.7022 forget=40.8991 match=100.0000 firsts=54081 tail_firsts=8 replays=54089 q_drops=0 miss=0 wait_p50=2 wait_p95=4 pred_fnv=2ac03ec9 head_fnv=55eb9f10
+[CFG][DONE] mode=expect

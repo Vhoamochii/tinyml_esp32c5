@@ -1,0 +1,194 @@
+[C1][START] csv=/home/adminstrator/Work/Project_ESP32C5/pc/pc-sim/fixtures/features_paderborn.csv n_stream=54089 pace_ms=16.0 limit=0 lien_ket=/dev/ttyUSB0 expect=10 muc
+[C1][WARN] khong thay READY (bo co the da khoi dong truoc khi mo cong); tiep tuc
+[C1][PROGRESS] seed=42 buoc=0/54089 rt_us=9972
+[C1][PROGRESS] seed=42 buoc=5000/54089 rt_us=8954
+[C1][PROGRESS] seed=42 buoc=10000/54089 rt_us=10380
+[C1][PROGRESS] seed=42 buoc=15000/54089 rt_us=9568
+[C1][PROGRESS] seed=42 buoc=20000/54089 rt_us=9947
+[C1][PROGRESS] seed=42 buoc=25000/54089 rt_us=9965
+[C1][PROGRESS] seed=42 buoc=30000/54089 rt_us=9143
+[C1][PROGRESS] seed=42 buoc=35000/54089 rt_us=9712
+[C1][PROGRESS] seed=42 buoc=40000/54089 rt_us=10038
+[C1][PROGRESS] seed=42 buoc=45000/54089 rt_us=9611
+[C1][PROGRESS] seed=42 buoc=50000/54089 rt_us=10939
+[C1][SUMM] seed=42 lan=1 du_khoa=True trung_ban_truoc=False
+[C1][BOARD] [T7][BA] ba_truoc=99.6180 ba_sau=58.7828 ba_sau_lan2=58.7828 forget=40.8352
+[C1][BOARD] [T7][LABEL] match=100.0000 firsts=54085 tail_firsts=4 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=0 wait_p50=0 wait_p95=0
+[C1][BOARD] [T7][MEM] floor_blocks=0 reclaim_r=53989 reclaim_p=0 peak_p=5 peak_q=1 peak_r=99 r_old_switch=[33, 31, 32]
+[C1][BOARD] [T7][TIME] du_doan_p50=43 du_doan_p95=44 cap_nhat_p50=215 cap_nhat_p95=233 vong_p50=312 vong_p95=330 vong_p99=334 vong_max=850 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[C1][BOARD] [T7][PARITY] pred_fnv=a4b2c8e9 head_fnv=5270b769
+[C1][BOARD] [T7][RUN_DONE] case=1 seed=42
+[C1][RUN] seed=42 sched=roi ba_new_pc=96.0349 forget=40.8352 pred_fnv pc/bo=a4b2c8e9/a4b2c8e9 tham_chieu=('a4b2c8e9', '5270b769') rt_p95_us=10499 qua_han_pc=11
+[C1][PROGRESS] seed=42 buoc=0/54089 rt_us=8940
+[C1][PROGRESS] seed=42 buoc=5000/54089 rt_us=8887
+[C1][PROGRESS] seed=42 buoc=10000/54089 rt_us=8552
+[C1][PROGRESS] seed=42 buoc=15000/54089 rt_us=8561
+[C1][PROGRESS] seed=42 buoc=20000/54089 rt_us=9678
+[C1][PROGRESS] seed=42 buoc=25000/54089 rt_us=8493
+[C1][PROGRESS] seed=42 buoc=30000/54089 rt_us=9350
+[C1][PROGRESS] seed=42 buoc=35000/54089 rt_us=15704
+[C1][PROGRESS] seed=42 buoc=40000/54089 rt_us=9073
+[C1][PROGRESS] seed=42 buoc=45000/54089 rt_us=8638
+[C1][PROGRESS] seed=42 buoc=50000/54089 rt_us=9273
+[C1][SUMM] seed=42 lan=1 du_khoa=True trung_ban_truoc=False
+[C1][BOARD] [T7][BA] ba_truoc=99.5850 ba_sau=58.4244 ba_sau_lan2=58.4244 forget=41.1606
+[C1][BOARD] [T7][LABEL] match=100.0000 firsts=54081 tail_firsts=8 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=24039 wait_p50=2 wait_p95=4
+[C1][BOARD] [T7][MEM] floor_blocks=0 reclaim_r=53989 reclaim_p=0 peak_p=9 peak_q=9 peak_r=95 r_old_switch=[30, 30, 32]
+[C1][BOARD] [T7][TIME] du_doan_p50=43 du_doan_p95=44 cap_nhat_p50=214 cap_nhat_p95=441 vong_p50=294 vong_p95=656 vong_p99=678 vong_max=1164 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[C1][BOARD] [T7][PARITY] pred_fnv=84e32b58 head_fnv=9d0c77f3
+[C1][BOARD] [T7][RUN_DONE] case=1 seed=42
+[C1][RUN] seed=42 sched=dot ba_new_pc=96.1780 forget=41.1606 pred_fnv pc/bo=84e32b58/84e32b58 tham_chieu=('84e32b58', '9d0c77f3') rt_p95_us=15565 qua_han_pc=1273
+[C1][PROGRESS] seed=43 buoc=0/54089 rt_us=9545
+[C1][PROGRESS] seed=43 buoc=5000/54089 rt_us=9100
+[C1][PROGRESS] seed=43 buoc=10000/54089 rt_us=9669
+[C1][PROGRESS] seed=43 buoc=15000/54089 rt_us=8920
+[C1][PROGRESS] seed=43 buoc=20000/54089 rt_us=9353
+[C1][PROGRESS] seed=43 buoc=25000/54089 rt_us=9219
+[C1][PROGRESS] seed=43 buoc=30000/54089 rt_us=8987
+[C1][PROGRESS] seed=43 buoc=35000/54089 rt_us=8873
+[C1][PROGRESS] seed=43 buoc=40000/54089 rt_us=8976
+[C1][PROGRESS] seed=43 buoc=45000/54089 rt_us=9190
+[C1][PROGRESS] seed=43 buoc=50000/54089 rt_us=9966
+[C1][SUMM] seed=43 lan=1 du_khoa=True trung_ban_truoc=False
+[C1][BOARD] [T7][BA] ba_truoc=99.5676 ba_sau=58.5065 ba_sau_lan2=58.5065 forget=41.0612
+[C1][BOARD] [T7][LABEL] match=100.0000 firsts=54085 tail_firsts=4 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=0 wait_p50=0 wait_p95=0
+[C1][BOARD] [T7][MEM] floor_blocks=0 reclaim_r=53989 reclaim_p=0 peak_p=5 peak_q=1 peak_r=99 r_old_switch=[33, 31, 32]
+[C1][BOARD] [T7][TIME] du_doan_p50=43 du_doan_p95=44 cap_nhat_p50=215 cap_nhat_p95=233 vong_p50=312 vong_p95=330 vong_p99=334 vong_max=846 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[C1][BOARD] [T7][PARITY] pred_fnv=be184f0e head_fnv=5228619c
+[C1][BOARD] [T7][RUN_DONE] case=1 seed=43
+[C1][RUN] seed=43 sched=roi ba_new_pc=95.9390 forget=41.0612 pred_fnv pc/bo=be184f0e/be184f0e tham_chieu=('be184f0e', '5228619c') rt_p95_us=10457 qua_han_pc=42
+[C1][PROGRESS] seed=43 buoc=0/54089 rt_us=9503
+[C1][PROGRESS] seed=43 buoc=5000/54089 rt_us=8970
+[C1][PROGRESS] seed=43 buoc=10000/54089 rt_us=8495
+[C1][PROGRESS] seed=43 buoc=15000/54089 rt_us=8564
+[C1][PROGRESS] seed=43 buoc=20000/54089 rt_us=8821
+[C1][PROGRESS] seed=43 buoc=25000/54089 rt_us=8203
+[C1][PROGRESS] seed=43 buoc=30000/54089 rt_us=8869
+[C1][PROGRESS] seed=43 buoc=35000/54089 rt_us=15998
+[C1][PROGRESS] seed=43 buoc=40000/54089 rt_us=9301
+[C1][PROGRESS] seed=43 buoc=45000/54089 rt_us=8367
+[C1][PROGRESS] seed=43 buoc=50000/54089 rt_us=9198
+[C1][SUMM] seed=43 lan=1 du_khoa=True trung_ban_truoc=False
+[C1][BOARD] [T7][BA] ba_truoc=99.6343 ba_sau=57.8494 ba_sau_lan2=57.8494 forget=41.7849
+[C1][BOARD] [T7][LABEL] match=100.0000 firsts=54081 tail_firsts=8 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=24039 wait_p50=2 wait_p95=4
+[C1][BOARD] [T7][MEM] floor_blocks=0 reclaim_r=53989 reclaim_p=0 peak_p=9 peak_q=9 peak_r=95 r_old_switch=[30, 30, 32]
+[C1][BOARD] [T7][TIME] du_doan_p50=43 du_doan_p95=44 cap_nhat_p50=215 cap_nhat_p95=441 vong_p50=294 vong_p95=656 vong_p99=678 vong_max=1139 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[C1][BOARD] [T7][PARITY] pred_fnv=e448a3e5 head_fnv=25edb713
+[C1][BOARD] [T7][RUN_DONE] case=1 seed=43
+[C1][RUN] seed=43 sched=dot ba_new_pc=96.2515 forget=41.7849 pred_fnv pc/bo=e448a3e5/e448a3e5 tham_chieu=('e448a3e5', '25edb713') rt_p95_us=15569 qua_han_pc=1311
+[C1][PROGRESS] seed=44 buoc=0/54089 rt_us=9585
+[C1][PROGRESS] seed=44 buoc=5000/54089 rt_us=9831
+[C1][PROGRESS] seed=44 buoc=10000/54089 rt_us=9394
+[C1][PROGRESS] seed=44 buoc=15000/54089 rt_us=9567
+[C1][PROGRESS] seed=44 buoc=20000/54089 rt_us=10023
+[C1][PROGRESS] seed=44 buoc=25000/54089 rt_us=9440
+[C1][PROGRESS] seed=44 buoc=30000/54089 rt_us=9722
+[C1][PROGRESS] seed=44 buoc=35000/54089 rt_us=9718
+[C1][PROGRESS] seed=44 buoc=40000/54089 rt_us=9517
+[C1][PROGRESS] seed=44 buoc=45000/54089 rt_us=9715
+[C1][PROGRESS] seed=44 buoc=50000/54089 rt_us=11455
+[C1][SUMM] seed=44 lan=1 du_khoa=True trung_ban_truoc=False
+[C1][BOARD] [T7][BA] ba_truoc=99.5507 ba_sau=57.1707 ba_sau_lan2=57.1707 forget=42.3800
+[C1][BOARD] [T7][LABEL] match=100.0000 firsts=54085 tail_firsts=4 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=0 wait_p50=0 wait_p95=0
+[C1][BOARD] [T7][MEM] floor_blocks=0 reclaim_r=53989 reclaim_p=0 peak_p=5 peak_q=1 peak_r=99 r_old_switch=[33, 31, 32]
+[C1][BOARD] [T7][TIME] du_doan_p50=43 du_doan_p95=44 cap_nhat_p50=215 cap_nhat_p95=233 vong_p50=311 vong_p95=330 vong_p99=334 vong_max=836 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[C1][BOARD] [T7][PARITY] pred_fnv=5228022c head_fnv=ac1c644b
+[C1][BOARD] [T7][RUN_DONE] case=1 seed=44
+[C1][RUN] seed=44 sched=roi ba_new_pc=96.0085 forget=42.3800 pred_fnv pc/bo=5228022c/5228022c tham_chieu=('5228022c', 'ac1c644b') rt_p95_us=10493 qua_han_pc=97
+[C1][PROGRESS] seed=44 buoc=0/54089 rt_us=9111
+[C1][PROGRESS] seed=44 buoc=5000/54089 rt_us=8258
+[C1][PROGRESS] seed=44 buoc=10000/54089 rt_us=9008
+[C1][PROGRESS] seed=44 buoc=15000/54089 rt_us=9060
+[C1][PROGRESS] seed=44 buoc=20000/54089 rt_us=8989
+[C1][PROGRESS] seed=44 buoc=25000/54089 rt_us=9274
+[C1][PROGRESS] seed=44 buoc=30000/54089 rt_us=9475
+[C1][PROGRESS] seed=44 buoc=35000/54089 rt_us=16168
+[C1][PROGRESS] seed=44 buoc=40000/54089 rt_us=8743
+[C1][PROGRESS] seed=44 buoc=45000/54089 rt_us=8583
+[C1][PROGRESS] seed=44 buoc=50000/54089 rt_us=9782
+[C1][SUMM] seed=44 lan=1 du_khoa=True trung_ban_truoc=False
+[C1][BOARD] [T7][BA] ba_truoc=99.5340 ba_sau=57.8458 ba_sau_lan2=57.8458 forget=41.6881
+[C1][BOARD] [T7][LABEL] match=100.0000 firsts=54081 tail_firsts=8 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=24039 wait_p50=2 wait_p95=4
+[C1][BOARD] [T7][MEM] floor_blocks=0 reclaim_r=53989 reclaim_p=0 peak_p=9 peak_q=9 peak_r=95 r_old_switch=[30, 30, 32]
+[C1][BOARD] [T7][TIME] du_doan_p50=43 du_doan_p95=44 cap_nhat_p50=215 cap_nhat_p95=441 vong_p50=294 vong_p95=656 vong_p99=678 vong_max=1179 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[C1][BOARD] [T7][PARITY] pred_fnv=5a805166 head_fnv=24e38209
+[C1][BOARD] [T7][RUN_DONE] case=1 seed=44
+[C1][RUN] seed=44 sched=dot ba_new_pc=96.2177 forget=41.6881 pred_fnv pc/bo=5a805166/5a805166 tham_chieu=('5a805166', '24e38209') rt_p95_us=15551 qua_han_pc=1283
+[C1][PROGRESS] seed=45 buoc=0/54089 rt_us=10018
+[C1][PROGRESS] seed=45 buoc=5000/54089 rt_us=10359
+[C1][PROGRESS] seed=45 buoc=10000/54089 rt_us=9080
+[C1][PROGRESS] seed=45 buoc=15000/54089 rt_us=9922
+[C1][PROGRESS] seed=45 buoc=20000/54089 rt_us=10284
+[C1][PROGRESS] seed=45 buoc=25000/54089 rt_us=10401
+[C1][PROGRESS] seed=45 buoc=30000/54089 rt_us=9303
+[C1][PROGRESS] seed=45 buoc=35000/54089 rt_us=9504
+[C1][PROGRESS] seed=45 buoc=40000/54089 rt_us=10082
+[C1][PROGRESS] seed=45 buoc=45000/54089 rt_us=9699
+[C1][PROGRESS] seed=45 buoc=50000/54089 rt_us=9518
+[C1][SUMM] seed=45 lan=1 du_khoa=True trung_ban_truoc=False
+[C1][BOARD] [T7][BA] ba_truoc=99.5850 ba_sau=57.4417 ba_sau_lan2=57.4417 forget=42.1433
+[C1][BOARD] [T7][LABEL] match=100.0000 firsts=54085 tail_firsts=4 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=0 wait_p50=0 wait_p95=0
+[C1][BOARD] [T7][MEM] floor_blocks=0 reclaim_r=53989 reclaim_p=0 peak_p=5 peak_q=1 peak_r=99 r_old_switch=[33, 31, 32]
+[C1][BOARD] [T7][TIME] du_doan_p50=43 du_doan_p95=44 cap_nhat_p50=215 cap_nhat_p95=233 vong_p50=312 vong_p95=330 vong_p99=334 vong_max=822 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[C1][BOARD] [T7][PARITY] pred_fnv=6893a0a7 head_fnv=1f30549c
+[C1][BOARD] [T7][RUN_DONE] case=1 seed=45
+[C1][RUN] seed=45 sched=roi ba_new_pc=96.0151 forget=42.1433 pred_fnv pc/bo=6893a0a7/6893a0a7 tham_chieu=('6893a0a7', '1f30549c') rt_p95_us=10535 qua_han_pc=16
+[C1][PROGRESS] seed=45 buoc=0/54089 rt_us=9183
+[C1][PROGRESS] seed=45 buoc=5000/54089 rt_us=9322
+[C1][PROGRESS] seed=45 buoc=10000/54089 rt_us=8932
+[C1][PROGRESS] seed=45 buoc=15000/54089 rt_us=8495
+[C1][PROGRESS] seed=45 buoc=20000/54089 rt_us=9417
+[C1][PROGRESS] seed=45 buoc=25000/54089 rt_us=9141
+[C1][PROGRESS] seed=45 buoc=30000/54089 rt_us=9114
+[C1][PROGRESS] seed=45 buoc=35000/54089 rt_us=16480
+[C1][PROGRESS] seed=45 buoc=40000/54089 rt_us=8631
+[C1][PROGRESS] seed=45 buoc=45000/54089 rt_us=9021
+[C1][PROGRESS] seed=45 buoc=50000/54089 rt_us=9824
+[C1][SUMM] seed=45 lan=1 du_khoa=True trung_ban_truoc=False
+[C1][BOARD] [T7][BA] ba_truoc=99.6176 ba_sau=59.6046 ba_sau_lan2=59.6046 forget=40.0131
+[C1][BOARD] [T7][LABEL] match=100.0000 firsts=54081 tail_firsts=8 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=24039 wait_p50=2 wait_p95=4
+[C1][BOARD] [T7][MEM] floor_blocks=0 reclaim_r=53989 reclaim_p=0 peak_p=9 peak_q=9 peak_r=95 r_old_switch=[30, 30, 32]
+[C1][BOARD] [T7][TIME] du_doan_p50=43 du_doan_p95=44 cap_nhat_p50=215 cap_nhat_p95=441 vong_p50=294 vong_p95=656 vong_p99=678 vong_max=1147 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[C1][BOARD] [T7][PARITY] pred_fnv=8eae6c0d head_fnv=8737022d
+[C1][BOARD] [T7][RUN_DONE] case=1 seed=45
+[C1][RUN] seed=45 sched=dot ba_new_pc=96.1216 forget=40.0131 pred_fnv pc/bo=8eae6c0d/8eae6c0d tham_chieu=('8eae6c0d', '8737022d') rt_p95_us=15590 qua_han_pc=1384
+[C1][PROGRESS] seed=46 buoc=0/54089 rt_us=9985
+[C1][PROGRESS] seed=46 buoc=5000/54089 rt_us=9792
+[C1][PROGRESS] seed=46 buoc=10000/54089 rt_us=9941
+[C1][PROGRESS] seed=46 buoc=15000/54089 rt_us=9962
+[C1][PROGRESS] seed=46 buoc=20000/54089 rt_us=10190
+[C1][PROGRESS] seed=46 buoc=25000/54089 rt_us=9567
+[C1][PROGRESS] seed=46 buoc=30000/54089 rt_us=10144
+[C1][PROGRESS] seed=46 buoc=35000/54089 rt_us=9604
+[C1][PROGRESS] seed=46 buoc=40000/54089 rt_us=9740
+[C1][PROGRESS] seed=46 buoc=45000/54089 rt_us=8511
+[C1][PROGRESS] seed=46 buoc=50000/54089 rt_us=10034
+[C1][SUMM] seed=46 lan=1 du_khoa=True trung_ban_truoc=False
+[C1][BOARD] [T7][BA] ba_truoc=99.5846 ba_sau=59.0779 ba_sau_lan2=59.0779 forget=40.5067
+[C1][BOARD] [T7][LABEL] match=100.0000 firsts=54085 tail_firsts=4 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=0 wait_p50=0 wait_p95=0
+[C1][BOARD] [T7][MEM] floor_blocks=0 reclaim_r=53989 reclaim_p=0 peak_p=5 peak_q=1 peak_r=99 r_old_switch=[33, 31, 32]
+[C1][BOARD] [T7][TIME] du_doan_p50=43 du_doan_p95=44 cap_nhat_p50=215 cap_nhat_p95=233 vong_p50=312 vong_p95=330 vong_p99=333 vong_max=818 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[C1][BOARD] [T7][PARITY] pred_fnv=73e9f721 head_fnv=5eae193e
+[C1][BOARD] [T7][RUN_DONE] case=1 seed=46
+[C1][RUN] seed=46 sched=roi ba_new_pc=95.9587 forget=40.5067 pred_fnv pc/bo=73e9f721/73e9f721 tham_chieu=('73e9f721', '5eae193e') rt_p95_us=10494 qua_han_pc=57
+[C1][PROGRESS] seed=46 buoc=0/54089 rt_us=8713
+[C1][PROGRESS] seed=46 buoc=5000/54089 rt_us=9351
+[C1][PROGRESS] seed=46 buoc=10000/54089 rt_us=8631
+[C1][PROGRESS] seed=46 buoc=15000/54089 rt_us=8651
+[C1][PROGRESS] seed=46 buoc=20000/54089 rt_us=9425
+[C1][PROGRESS] seed=46 buoc=25000/54089 rt_us=9523
+[C1][PROGRESS] seed=46 buoc=30000/54089 rt_us=9077
+[C1][PROGRESS] seed=46 buoc=35000/54089 rt_us=14860
+[C1][PROGRESS] seed=46 buoc=40000/54089 rt_us=9059
+[C1][PROGRESS] seed=46 buoc=45000/54089 rt_us=9013
+[C1][PROGRESS] seed=46 buoc=50000/54089 rt_us=8970
+[C1][SUMM] seed=46 lan=1 du_khoa=True trung_ban_truoc=False
+[C1][BOARD] [T7][BA] ba_truoc=99.6013 ba_sau=58.7022 ba_sau_lan2=58.7022 forget=40.8991
+[C1][BOARD] [T7][LABEL] match=100.0000 firsts=54081 tail_firsts=8 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=24039 wait_p50=2 wait_p95=4
+[C1][BOARD] [T7][MEM] floor_blocks=0 reclaim_r=53989 reclaim_p=0 peak_p=9 peak_q=9 peak_r=95 r_old_switch=[30, 30, 32]
+[C1][BOARD] [T7][TIME] du_doan_p50=43 du_doan_p95=44 cap_nhat_p50=215 cap_nhat_p95=441 vong_p50=295 vong_p95=656 vong_p99=678 vong_max=1169 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[C1][BOARD] [T7][PARITY] pred_fnv=2ac03ec9 head_fnv=55eb9f10
+[C1][BOARD] [T7][RUN_DONE] case=1 seed=46
+[C1][RUN] seed=46 sched=dot ba_new_pc=96.1580 forget=40.8991 pred_fnv pc/bo=2ac03ec9/2ac03ec9 tham_chieu=('2ac03ec9', '55eb9f10') rt_p95_us=15594 qua_han_pc=1416
+[C1][BOARD] [T7][RAM] case=1 peak_stack=13188 stack_region=262928 static_pool=3808 static_hist=49188
+[C1][DONE] luot=10 lech=0 csv=/home/adminstrator/Work/Project_ESP32C5/pc/pc-sim/results/t7_case1_test_runs.csv done=True
