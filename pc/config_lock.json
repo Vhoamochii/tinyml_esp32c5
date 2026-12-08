@@ -106,6 +106,7 @@
     "deadline_us": 16000,
     "max_overdue_pct": 1.0,
     "overdue_report": "bao them so buoc qua han, P99, max; khong loai diem nao",
+    "overdue_scope": "nguong ap cho vong do tren bo; Case 1 bao rieng qua han khu hoi UART do PC (115200 baud), khong dung de loai phuong an",
     "forget_rule": "khong vuot moc r=0 cua ban tham chieu o cung lich (tap cau hinh)",
     "rank_rule": "BA 900 rpm o lich bat loi; chenh < 2 diem -> quen max, P95 vong, RAM",
     "approved": true
@@ -127,7 +128,7 @@
     "pc/pc-sim/Cargo.lock": "6154d946a34e72b5268f689c534d3e1c2467c1d1d3ef22404873ab12e6febadc",
     "fw/fw-esp32c5/rust-toolchain.toml": "2acc274968a2be2e7de8e7d9c7693cbe6ea34647d7a27681b7640c051cc91c0a"
   },
-  "git_commit": "55e9962ee1955c5b98e205e14282c8c7a94d79fa",
+  "git_commit": "2d4efbfc48a259089f4dfe64ea8ae165fa8c251e",
   "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
   "espflash": "espflash 4.7.0",
   "build": "cargo build --release --target riscv32imac-unknown-none-elf (opt-level s, lto fat, CpuClock::max)"
