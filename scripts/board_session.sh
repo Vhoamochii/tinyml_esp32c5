@@ -71,6 +71,7 @@ main() {
             [ -z "$(git -C "$ROOT" status --porcelain -- shared pc/pc-sim/src fw/fw-esp32c5/src pc/config_lock.json)" ] \
                 || { echo "[BOARD][STOP] cay git chua sach o ma nguon/cau hinh"; return 1; }
             ( cd "$ROOT/pc" && sha256sum -c config_lock.sha256 ) || { echo "[BOARD][STOP] config_lock.json bi doi"; return 1; }
+            grep -q '"approved": true' "$ROOT/pc/config_lock.json" || { echo "[BOARD][STOP] nguong chon phuong an chua duoc duyet (lock_config.py --approve)"; return 1; }
             git -C "$ROOT" tag -l | grep -q '^t7-lock$' && { echo "[BOARD][STOP] tag t7-lock da ton tai: T7 da chay"; return 1; }
             git -C "$ROOT" tag -a t7-lock -m "T7: khoa cau hinh truoc khi mo tap kiem thu" || return 1
             build_sims || return 1

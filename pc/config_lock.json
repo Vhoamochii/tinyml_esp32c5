@@ -1,35 +1,131 @@
 {
-    "version": "v1.0.0",
-    "dataset": "Paderborn",
-    "operating_conditions": [
-        "N15_M07_F10",
-        "N09_M07_F10"
+  "version": "v2.0.0",
+  "dataset": "Paderborn (kenh vibration_1, 64 kHz)",
+  "operating_conditions": [
+    "N15_M07_F10 (1500 rpm)",
+    "N09_M07_F10 (900 rpm)"
+  ],
+  "splits": {
+    "train": [
+      "K001",
+      "K002",
+      "K003",
+      "KI04",
+      "KI16",
+      "KI17",
+      "KA04",
+      "KA15"
     ],
-    "features": 16,
-    "classes": 3,
-    "architecture": "LastLayer_Softmax",
-    "learning_rate": 0.05,
-    "K_capacity": 100,
-    "Q_capacity": 20,
-    "r_selected_pct": 25,
-    "strategy": "interleaved",
-    "store_type": "INT8",
-    "stride": 1024,
-    "window_size": 1024,
-    "deadline_T_ms": 16,
-    "seeds": [
-        42,
-        43,
-        44,
-        45,
-        46
+    "config": [
+      "K004",
+      "KI14",
+      "KA16"
     ],
-    "test_bearings": [
-        "K005",
-        "K006",
-        "KI18",
-        "KI21",
-        "KA22",
-        "KA30"
+    "test": [
+      "K005",
+      "K006",
+      "KI18",
+      "KI21",
+      "KA22",
+      "KA30"
     ]
+  },
+  "reserve_for_forgetting": "N15 ban ghi 17-20, ngoai luong va ngoai P/Q/R",
+  "stream_order": "N15 -> N09; trong moi toc do: ban ghi > vi tri cua so > ma o (T2)",
+  "window": 1024,
+  "stride": 1024,
+  "fs_hz": 64000,
+  "deadline_us": 16000,
+  "features": 16,
+  "classes": 3,
+  "store_type": "INT8 thang 4/127, giai luong tu truoc SGD",
+  "head": "Wz+b FP32, softmax + entropy cheo, SGD 1 buoc",
+  "learning_rate": 0.05,
+  "w0": {
+    "file": "fw/fw-esp32c5/data/head_w0.bin",
+    "source": "8 o train, N15 ban ghi 1-16 (T3)"
+  },
+  "memory": {
+    "K": 100,
+    "policy": "san mem (R muon o trong)",
+    "r_pct": 0,
+    "b": 0,
+    "Q_capacity": 20,
+    "reclaim": "o trong -> R cu nhat khi R > b -> P cho lau nhat; Q bao ve; Q day -> loai + ghi ID"
+  },
+  "learning": {
+    "schedule": "xen ke",
+    "budget_sgd_per_step": 4,
+    "credit_cap": "K",
+    "replay_pick": "deu trong R du dieu kien, bo ID vua on"
+  },
+  "label_schedules": [
+    "rai: tre j",
+    "dot: tre 8-j"
+  ],
+  "group": 9,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "selection_evidence": {
+    "T1": "docs/T1_T5_bang_chon_cau_hinh.md",
+    "T5": "docs/T1_T5_bang_chon_cau_hinh.md"
+  },
+  "cases": {
+    "case1": {
+      "ten": "Rust tren bo + Python phat luong qua UART0 (115200 baud)",
+      "ma_rieng": [
+        "fw/fw-esp32c5/src/bin/t7_case1.rs",
+        "pc/pc_case1_v2.py"
+      ],
+      "khac_biet": "PC phat cua so va nhan theo lich; chon mau on bang Rust (use_asm=false)"
+    },
+    "case3": {
+      "ten": "Rust doc lap tren bo + hop ngu RISC-V chon mau on",
+      "ma_rieng": [
+        "fw/fw-esp32c5/src/bin/t7_case3.rs",
+        "shared/tinyol-core/src/asm_replay.rs"
+      ],
+      "khac_biet": "bo tu phat luong tu blob; asm_select_index (xorshift32 + remu)"
+    },
+    "dung_chung": [
+      "shared/tinyol-core (mem_pool, learner, head_linear)",
+      "W0",
+      "blob luong",
+      "cau hinh tren"
+    ]
+  },
+  "acceptance": {
+    "ram_limit_bytes": 393216,
+    "deadline_us": 16000,
+    "max_overdue_pct": 1.0,
+    "forget_rule": "khong vuot moc r=0 cua ban tham chieu o cung lich (tap cau hinh)",
+    "rank_rule": "BA 900 rpm o lich bat loi; chenh < 2 diem -> quen max, P95 vong, RAM",
+    "approved": false
+  },
+  "artifacts_sha256": {
+    "fw/fw-esp32c5/data/stream.bin": "2c0ce465f993ff46176d27e25995f95a99f2866e509a0c16efff891b57bbd2aa",
+    "fw/fw-esp32c5/data/stream_config.bin": "b2cdcfb3e1b0a4195c4e925afe0b355094363250dea67a197dd9cc87e9175a6b",
+    "fw/fw-esp32c5/data/head_w0.bin": "8c59fadc2408d88fc628fcd94b71ef0f047ce9d79621a233027268c7617c6661",
+    "fw/fw-esp32c5/data/raw_seg.bin": "ceecb2821dc08312f6949ee58df253eafef38ca0fa8585c3360cf9ed84f8643e",
+    "fw/fw-esp32c5/data/feat_norm.bin": "11b0774b3f645074a46bf8f02f07b642bb1e69333c1834da169734cf2aa085b7",
+    "fw/fw-esp32c5/data/raw_seg_expect.bin": "d680d969a0b963dcd2d0c2bb15aa44411a789eaf495257074a1ec82ec4e3fe6a",
+    "pc/pc-sim/manifest/test_manifest.json": "eda81a29fbc94e15d317e34fde57b4d27fb776e3e9253ede3796fb2635510ea4",
+    "pc/pc-sim/manifest/config_manifest.json": "c373a6c439bdaf32f4bd0ab18ecd3b3738cc8078d5203bc0b754b9ecaa188edf",
+    "pc/pc-sim/manifest/test_stream_ids.csv": "2a9827887d51a93264dc2234ff12d8e0dba232b6ddb94fb9c0ad3f5be1259748",
+    "pc/pc-sim/manifest/config_stream_ids.csv": "273c057dcada5c78e1e18a80f856129fcb4e997d522787643837106e9a763aa3",
+    "pc/pc-sim/fixtures/feature_norm.csv": "97f6b9036497144d29648c4e05111b3a9d790315e86535f43caa399c2ca1ad86",
+    "pc/pc-sim/fixtures/feature_scales.csv": "724a2b9d07205c1209313b71a718e9013250ea2d8295caae1418f36a333f814f",
+    "fw/fw-esp32c5/Cargo.lock": "391ca4ad9fe686c2e3676dfe932d1ec3bfb8041b466a912cae1a44cda18f9841",
+    "pc/pc-sim/Cargo.lock": "6154d946a34e72b5268f689c534d3e1c2467c1d1d3ef22404873ab12e6febadc",
+    "fw/fw-esp32c5/rust-toolchain.toml": "2acc274968a2be2e7de8e7d9c7693cbe6ea34647d7a27681b7640c051cc91c0a"
+  },
+  "git_commit": "a296b20e3dbe4392728b3621196028570fdb4e24",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "espflash": "espflash 4.7.0",
+  "build": "cargo build --release --target riscv32imac-unknown-none-elf (opt-level s, lto fat, CpuClock::max)"
 }

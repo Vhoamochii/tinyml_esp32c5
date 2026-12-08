@@ -66,3 +66,27 @@ Giao thuc thuc nghiem (theo de cuong muc 5):
 Xoa fw/fw-esp32c5/src/bin/t5_eval_case3.rs va ham replay_draw_asm trong
 mem_pool.rs la ve nguyen trang thai Case 2. Nhanh feature/rust-asm-case3
 tach biet khoi feature/rust-python-xor nen khong anh huong code dang chay.
+
+## 7. Giao thuc v2 (T1-T9, nhanh feature/rust-asm-case3)
+Thay the giao thuc t5_eval_case*; cac bin cu giu nguyen de truy lai log cu.
+### 7.1 Thanh phan
+- shared/tinyol-core: mem_pool (san mem/chia cung, tran Q -> QFull, dem floor_blocks,
+  dinh P/Q/R, replay_draw_elig), learner (xen ke / uu tien Q, quyen on <= K, ngan sach
+  SGD/buoc, dem deferred), label_cases (T9), feature_extract (16 dac trung, FFT f32).
+- pc/pc-sim: protocol_v2 (ban tham chieu), bin cfg_sweep (t1 / t5 / expect),
+  case1_board_sim (bo gia giao thuc Case 1), make_stream_manifest.py (T2),
+  pretrain_head.py (T3), make_raw_segment.py (T4).
+- fw/fw-esp32c5/src/bin: t9_label_cases, t4_extract_probe, t7_case3 (feature cfgset =
+  tap chon cau hinh), t7_case1 (UART0 115200, lenh R/C/W/E/T/F/X).
+- pc/pc_case1_v2.py: PC phat luong + nhan theo lich cho Case 1.
+- scripts/lock_config.py -> pc/config_lock.json v2 + .sha256; scripts/board_session.sh;
+  scripts/compare_board_pc.py (parity PC-bo, RAM ELF, Bang 4/5).
+### 7.2 Cau hinh khoa (tren tap chon cau hinh, xem docs/T1_T5_bang_chon_cau_hinh.md)
+K=100, san mem r=0%, Q=20, ngan sach 4 SGD/buoc, lich xen ke, lr 0.05, W0 tu T3,
+hat giong 42-46, hai lich nhan rai/dot nhom 9, han 16 ms.
+### 7.3 Quy tac tap kiem thu
+Khong chay cfg_sweep expect hay danh gia nao tren fixtures/features_paderborn.csv
+truoc T7. T7 chi chay qua `CONFIRM_T7=yes bash scripts/board_session.sh t7`, can cay git
+sach, config_lock.sha256 khop, approved=true va chua co tag t7-lock.
+### 7.4 Do lech va pham vi
+docs/T8_so_do_lech_pham_vi_limitations.md.
