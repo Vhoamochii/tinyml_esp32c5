@@ -7,6 +7,7 @@ pub mod stream_runner;
 pub mod head_linear;
 pub mod mem_pool;
 pub mod last_layer;
+pub mod protocol_v2;
 
 pub use tinyol_core::sample_queue;
 pub mod xor_tanh;

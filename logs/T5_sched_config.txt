@@ -1,0 +1,18 @@
+[CFG][START] mode=t5 csv=fixtures_val/features_val.csv rows=30046 w0_fnv=b11653c5 lr=0.05 q_cap=20 budget=4 seeds=[42, 43, 44, 45, 46]
+[T5][AGG] K=100 xen_ke_Q20     r= 0% b= 0 roi ba_new=99.41+-0.03 forget=12.48+-1.30 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26920 reclaimP=0 peakP/Q/R=5/1/99 wait_p95=0 R_old@switch=[32, 32, 32]
+[T5][AGG] K=100 xen_ke_Q20     r= 0% b= 0 dot ba_new=99.38+-0.03 forget=12.46+-0.85 match=100.00 firsts=27015 q_drops=0 miss=0 floor_blocks=0 reclaimR=26920 reclaimP=0 peakP/Q/R=9/9/98 wait_p95=4 R_old@switch=[31, 31, 31]
+[T5][AGG] K=100 uu_tien_Q_Q20  r= 0% b= 0 roi ba_new=99.41+-0.03 forget=12.48+-1.30 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26920 reclaimP=0 peakP/Q/R=5/1/99 wait_p95=0 R_old@switch=[32, 32, 32]
+[T5][AGG] K=100 uu_tien_Q_Q20  r= 0% b= 0 dot ba_new=99.37+-0.02 forget=12.62+-0.48 match=100.00 firsts=27018 q_drops=0 miss=0 floor_blocks=0 reclaimR=26920 reclaimP=0 peakP/Q/R=9/9/98 wait_p95=2 R_old@switch=[31, 32, 32]
+[T5][AGG] K=100 xen_ke_Q6      r= 0% b= 0 roi ba_new=99.41+-0.03 forget=12.48+-1.30 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26920 reclaimP=0 peakP/Q/R=5/1/99 wait_p95=0 R_old@switch=[32, 32, 32]
+[T5][AGG] K=100 xen_ke_Q6      r= 0% b= 0 dot ba_new=99.15+-0.04 forget=12.43+-1.16 match=100.00 firsts=18012 q_drops=9006 miss=0 floor_blocks=0 reclaimR=17915 reclaimP=0 peakP/Q/R=9/6/97 wait_p95=2 R_old@switch=[31, 31, 31]
+[T5][AGG] K=100 uu_tien_Q_Q6   r= 0% b= 0 roi ba_new=99.41+-0.03 forget=12.48+-1.30 match=100.00 firsts=27016 q_drops=0 miss=0 floor_blocks=0 reclaimR=26920 reclaimP=0 peakP/Q/R=5/1/99 wait_p95=0 R_old@switch=[32, 32, 32]
+[T5][AGG] K=100 uu_tien_Q_Q6   r= 0% b= 0 dot ba_new=99.16+-0.03 forget=12.33+-0.74 match=100.00 firsts=18012 q_drops=9006 miss=0 floor_blocks=0 reclaimR=17915 reclaimP=0 peakP/Q/R=9/6/97 wait_p95=1 R_old@switch=[31, 32, 32]
+[T5][TABLE] xen_ke_Q20     roi ba=99.41+-0.03 forget=12.48+-1.30 firsts=27016 q_drops=0 replays=27020 credits_left=0 deferred=0 wait_p50=0.0 wait_p95=0.0
+[T5][TABLE] xen_ke_Q20     dot ba=99.38+-0.03 forget=12.46+-0.85 firsts=27015 q_drops=0 replays=27020 credits_left=0 deferred=0 wait_p50=2.0 wait_p95=4.0
+[T5][TABLE] uu_tien_Q_Q20  roi ba=99.41+-0.03 forget=12.48+-1.30 firsts=27016 q_drops=0 replays=27020 credits_left=0 deferred=0 wait_p50=0.0 wait_p95=0.0
+[T5][TABLE] uu_tien_Q_Q20  dot ba=99.37+-0.02 forget=12.62+-0.48 firsts=27018 q_drops=0 replays=27020 credits_left=0 deferred=27018 wait_p50=1.0 wait_p95=2.0
+[T5][TABLE] xen_ke_Q6      roi ba=99.41+-0.03 forget=12.48+-1.30 firsts=27016 q_drops=0 replays=27020 credits_left=0 deferred=0 wait_p50=0.0 wait_p95=0.0
+[T5][TABLE] xen_ke_Q6      dot ba=99.15+-0.04 forget=12.43+-1.16 firsts=18012 q_drops=9006 replays=18014 credits_left=0 deferred=0 wait_p50=1.0 wait_p95=2.0
+[T5][TABLE] uu_tien_Q_Q6   roi ba=99.41+-0.03 forget=12.48+-1.30 firsts=27016 q_drops=0 replays=27020 credits_left=0 deferred=0 wait_p50=0.0 wait_p95=0.0
+[T5][TABLE] uu_tien_Q_Q6   dot ba=99.16+-0.03 forget=12.33+-0.74 firsts=18012 q_drops=9006 replays=18014 credits_left=0 deferred=18012 wait_p50=0.0 wait_p95=1.0
+[CFG][DONE] mode=t5
