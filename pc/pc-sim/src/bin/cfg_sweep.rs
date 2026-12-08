@@ -122,6 +122,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mode = args.get(1).map(|s| s.as_str()).unwrap_or("t1");
     let (csv, r_sel) = match mode {
+        "expect" => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
         "t5" => (args.get(3).cloned().unwrap_or("fixtures_val/features_val.csv".into()),
                  args.get(2).and_then(|s| s.parse::<u32>().ok()).expect("t5 can r_pct")),
         _ => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
@@ -176,7 +177,21 @@ fn main() {
             }
             std::fs::write("results/t5_summary.csv", t).unwrap();
         }
-        _ => { eprintln!("[CFG][ERROR] mode phai la t1 hoac t5"); std::process::exit(2); }
+        "expect" => {
+            // Gia tri ky vong cho firmware t7_case1/t7_case3 tren cung tap (cau hinh khoa T1/T5).
+            // CHU Y: chi chay tren tap kiem thu trong luot T7 duy nhat (khoa truoc khi mo).
+            for &seed in SEEDS.iter() {
+                for (lab, sname) in [(LabelSched::Spread, "roi"), (LabelSched::Burst, "dot")] {
+                    let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed,
+                        learn: LearnCfg { sched: LearnSched::Interleaved, replay_on: true, frozen: false, budget: BUDGET, lr: LR, use_asm: false } };
+                    let r = run_v2::<100>(&rows, &q, &w0, &cfg, None);
+                    println!("[EXPECT] seed={} sched={} ba_new={:.4} ba_truoc={:.4} ba_sau={:.4} forget={:.4} match={:.4} firsts={} tail_firsts={} replays={} q_drops={} miss={} wait_p50={} wait_p95={} pred_fnv={:08x} head_fnv={:08x}",
+                        seed, sname, r.ba_new, r.ba_before, r.ba_after, r.forget, r.match_pct, r.firsts, r.tail_firsts, r.replays,
+                        r.q_drops, r.miss, r.wait_p50, r.wait_p95, r.pred_fnv, r.head_fnv);
+                }
+            }
+        }
+        _ => { eprintln!("[CFG][ERROR] mode phai la t1, t5 hoac expect"); std::process::exit(2); }
     }
     println!("[CFG][DONE] mode={mode}");
 }
