@@ -9,7 +9,7 @@ pub enum DropReason { PoolFull }
 
 /// Ly do mat mau, ghi kem ID vao nhat ky (de cuong muc 3).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum EvictReason { ReclaimR, ReclaimP, PushFull, PromoteNoSlot, QFull }
+pub enum EvictReason { ReclaimR, ReclaimP, PushFull, PromoteNoSlot, QFull, ResReject, ResReplace }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum LabelError { NotFound, AlreadyLabeled, AlreadyLearned, EvictedMiss, QFull }
@@ -54,6 +54,11 @@ pub struct MemPool<const K: usize> {
     pub peak_p: u32,
     pub peak_q: u32,
     pub peak_r: u32,
+    // T10 (v3): R kieu reservoir (Vitter Algorithm R). res_cap = 0 -> tat (hanh vi v2).
+    res_cap: usize,          // suc chua R = K - q_cap
+    res_rng: u32,            // xorshift32 rieng cua vung nho (PC va bo cung chuoi)
+    pub r_seen: u32,         // so mau da hoc dau va duoc de nghi vao R
+    pub res_rejects: u32,    // so mau khong duoc nhan vao R (xac suat res_cap / r_seen)
 }
 
 impl<const K: usize> MemPool<K> {
@@ -66,6 +71,7 @@ impl<const K: usize> MemPool<K> {
             drop_log: [(0, EvictReason::PushFull); 64], drop_len: 0, drop_total: 0,
             q_cap: K, hard: false, floor_blocks: 0, q_drops: 0, push_full: 0,
             peak_p: 0, peak_q: 0, peak_r: 0,
+            res_cap: 0, res_rng: 0, r_seen: 0, res_rejects: 0,
         }
     }
 
@@ -88,6 +94,16 @@ impl<const K: usize> MemPool<K> {
         s.hard = hard;
         Some(s)
     }
+
+    /// T10: bat reservoir cho R. Chi cho san mem va q_cap < K (can cho cho R);
+    /// sai dieu kien -> false, khong doi trang thai. Hat 0 duoc doi de xorshift khong ket.
+    pub fn set_reservoir(&mut self, seed: u32) -> bool {
+        if self.hard || self.q_cap >= K { return false; }
+        self.res_cap = K - self.q_cap;
+        self.res_rng = if seed == 0 { 0x9E37_79B9 } else { seed };
+        true
+    }
+    pub fn reservoir_cap(&self) -> usize { self.res_cap }
 
     pub fn q_cap(&self) -> usize { self.q_cap }
     pub fn is_hard(&self) -> bool { self.hard }
@@ -266,11 +282,45 @@ impl<const K: usize> MemPool<K> {
     pub fn promote_to_replay(&mut self, c: Cell) -> bool {
         self.clock += 1;
         if self.hard { return self.promote_hard(c); }
+        if self.res_cap > 0 { return self.promote_reservoir(c); }
         let mut i = 0;
         while i < K {
             if self.cells[i].state == CellState::Free {
                 self.cells[i] = Cell { state: CellState::Replay, age: self.clock, ..c };
                 return true;
+            }
+            i += 1;
+        }
+        self.note_drop(c.id, EvictReason::PromoteNoSlot);
+        false
+    }
+
+    /// T10: Algorithm R. R chua day -> vao o trong; day -> j = rnd % r_seen,
+    /// j < res_cap thi thay o R thu j (theo chi so o), nguoc lai bo mau.
+    fn promote_reservoir(&mut self, c: Cell) -> bool {
+        self.r_seen += 1;
+        let n_r = self.count(CellState::Replay);
+        let (want, slot) = if n_r < self.res_cap { (CellState::Free, 0) } else {
+            let mut x = self.res_rng;
+            x ^= x << 13; x ^= x >> 17; x ^= x << 5;
+            self.res_rng = x;
+            let j = (x % self.r_seen) as usize;
+            if j >= self.res_cap {
+                self.res_rejects += 1;
+                self.note_drop(c.id, EvictReason::ResReject);
+                return false;
+            }
+            (CellState::Replay, j)
+        };
+        let (mut i, mut k) = (0, 0);
+        while i < K {
+            if self.cells[i].state == want {
+                if k == slot {
+                    if want == CellState::Replay { self.note_drop(self.cells[i].id, EvictReason::ResReplace); }
+                    self.cells[i] = Cell { state: CellState::Replay, age: self.clock, ..c };
+                    return true;
+                }
+                k += 1;
             }
             i += 1;
         }
