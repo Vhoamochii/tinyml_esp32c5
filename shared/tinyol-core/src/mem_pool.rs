@@ -9,10 +9,10 @@ pub enum DropReason { PoolFull }
 
 /// Ly do mat mau, ghi kem ID vao nhat ky (de cuong muc 3).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum EvictReason { ReclaimR, ReclaimP, PushFull, PromoteNoSlot }
+pub enum EvictReason { ReclaimR, ReclaimP, PushFull, PromoteNoSlot, QFull }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum LabelError { NotFound, AlreadyLabeled, AlreadyLearned, EvictedMiss }
+pub enum LabelError { NotFound, AlreadyLabeled, AlreadyLearned, EvictedMiss, QFull }
 
 #[derive(Clone, Copy)]
 pub struct Cell {
@@ -44,6 +44,16 @@ pub struct MemPool<const K: usize> {
     drop_log: [(u32, EvictReason); 64],
     drop_len: usize,
     drop_total: u32,
+    // T1/T5/T9: chinh sach va bo dem tham do. new() dat gia tri trung hanh vi cu
+    // (q_cap = K, sàn mem) nen cac oracle cu giu nguyen bit-for-bit.
+    q_cap: usize,            // suc chua Q; Q day -> loai ID, giai phong o
+    hard: bool,              // chia cung: R <= b, P+Q <= K-b, khong muon o
+    pub floor_blocks: u32,   // so lan thu hoi muon lay R nhung R <= b (san co tac dung)
+    pub q_drops: u32,        // so mau da ghep nhung bi loai vi Q day
+    pub push_full: u32,      // so lan push bi tu choi (het o cho P)
+    pub peak_p: u32,
+    pub peak_q: u32,
+    pub peak_r: u32,
 }
 
 impl<const K: usize> MemPool<K> {
@@ -54,8 +64,33 @@ impl<const K: usize> MemPool<K> {
             replay_learns: 0, recovered_p: 0, recovered_r: 0, dup_labels: 0,
             last_replayed: u32::MAX,
             drop_log: [(0, EvictReason::PushFull); 64], drop_len: 0, drop_total: 0,
+            q_cap: K, hard: false, floor_blocks: 0, q_drops: 0, push_full: 0,
+            peak_p: 0, peak_q: 0, peak_r: 0,
         }
     }
+
+    /// T1: b = floor(r% * K / 100). Tinh bang so nguyen de PC va bo cho cung b.
+    /// Edge case: r > 100 bi chan ve 100 (b = K).
+    pub const fn floor_from_pct(r_pct: u32) -> usize {
+        let r = if r_pct > 100 { 100 } else { r_pct as usize };
+        (r * K) / 100
+    }
+
+    /// T1/T5: tao vung nho voi san b, suc chua Q va che do chia.
+    /// q_cap = 0 hoac > K duoc chan ve K. Che do cung yeu cau q_cap <= K - b
+    /// (de cuong: C <= K - b); vi pham -> tra None de tang tren bao loi.
+    pub const fn with_policy(b: usize, q_cap: usize, hard: bool) -> Option<Self> {
+        if b > K { return None; }
+        let qc = if q_cap == 0 || q_cap > K { K } else { q_cap };
+        if hard && qc > K - b { return None; }
+        let mut s = Self::new(b);
+        s.q_cap = qc;
+        s.hard = hard;
+        Some(s)
+    }
+
+    pub fn q_cap(&self) -> usize { self.q_cap }
+    pub fn is_hard(&self) -> bool { self.hard }
 
     fn note_drop(&mut self, id: u32, r: EvictReason) {
         self.drop_total += 1;
@@ -103,7 +138,12 @@ impl<const K: usize> MemPool<K> {
             }
             i += 1;
         }
+        if self.hard { return self.reclaim_hard(free, old_p); }
         if let Some(j) = free { return Some(j); }
+        if old_r.is_some() && self.count(CellState::Replay) <= self.r_floor {
+            // San bao ve R co tac dung: phai lay P (hoac het o) thay vi R
+            self.floor_blocks += 1;
+        }
         if self.count(CellState::Replay) > self.r_floor {
             if let Some(j) = old_r {
                 self.recovered_r += 1;
@@ -121,6 +161,30 @@ impl<const K: usize> MemPool<K> {
         None // chi con Q day -> PoolFull
     }
 
+    /// Chia cung: vung P+Q toi da K-b o. Con cho trong vung -> o trong;
+    /// het cho -> thay P cho lau nhat; chi con Q -> PoolFull. Khong bao gio lay R.
+    fn reclaim_hard(&mut self, free: Option<usize>, old_p: Option<usize>) -> Option<usize> {
+        let pq = self.count(CellState::Pending) + self.count(CellState::Ready);
+        if pq < K - self.r_floor {
+            if let Some(j) = free { return Some(j); }
+        }
+        if let Some(j) = old_p {
+            self.recovered_p += 1;
+            self.note_drop(self.cells[j].id, EvictReason::ReclaimP);
+            self.cells[j] = EMPTY;
+            return Some(j);
+        }
+        None
+    }
+
+    /// Cap nhat dinh P/Q/R (de cuong 4.3: anh chup bo nho). O(K), goi sau moi thay doi.
+    fn note_peaks(&mut self) {
+        let (p, q, r) = self.snapshot_pqr();
+        if p as u32 > self.peak_p { self.peak_p = p as u32; }
+        if q as u32 > self.peak_q { self.peak_q = q as u32; }
+        if r as u32 > self.peak_r { self.peak_r = r as u32; }
+    }
+
     pub fn push(&mut self, z: [i8; 16]) -> Result<u32, DropReason> {
         self.clock += 1;
         let id = self.next_id;
@@ -128,12 +192,17 @@ impl<const K: usize> MemPool<K> {
             Some(j) => j,
             None => {
                 self.note_drop(id, EvictReason::PushFull);
+                self.push_full += 1;
+                // ID van tang: ID luong khop thu tu phat tren PC du mau bi tu choi
+                // (chi ap dung che do moi; che do cu giu next_id de oracle khong doi)
+                if self.q_cap != K || self.hard { self.next_id += 1; }
                 return Err(DropReason::PoolFull);
             }
         };
         self.cells[slot] = Cell { id, label: -1, z, state: CellState::Pending, age: self.clock };
         self.next_id += 1;
         self.pushed += 1;
+        self.note_peaks();
         Ok(id)
     }
 
@@ -154,9 +223,17 @@ impl<const K: usize> MemPool<K> {
             }
             Some(j) => match self.cells[j].state {
                 CellState::Pending => {
+                    self.matched += 1;
+                    if self.count(CellState::Ready) >= self.q_cap {
+                        // Q day: nhan da ghep dung nhung mau bi loai truoc khi hoc
+                        self.q_drops += 1;
+                        self.note_drop(id, EvictReason::QFull);
+                        self.cells[j] = EMPTY;
+                        return Err(LabelError::QFull);
+                    }
                     self.cells[j].label = label as i16;
                     self.cells[j].state = CellState::Ready;
-                    self.matched += 1;
+                    self.note_peaks();
                     Ok(())
                 }
                 CellState::Ready => { self.dup_labels += 1; Err(LabelError::AlreadyLabeled) }
@@ -188,6 +265,7 @@ impl<const K: usize> MemPool<K> {
     /// Sau lan hoc dau: chuyen o sang R. Khong con o trong -> mat lan hoc lai, van tinh da hoc dau.
     pub fn promote_to_replay(&mut self, c: Cell) -> bool {
         self.clock += 1;
+        if self.hard { return self.promote_hard(c); }
         let mut i = 0;
         while i < K {
             if self.cells[i].state == CellState::Free {
@@ -198,6 +276,46 @@ impl<const K: usize> MemPool<K> {
         }
         self.note_drop(c.id, EvictReason::PromoteNoSlot);
         false
+    }
+
+    /// Chia cung: R toi da b o. R day -> thay mau R cu nhat (FIFO); b = 0 -> khong giu.
+    fn promote_hard(&mut self, c: Cell) -> bool {
+        if self.r_floor == 0 {
+            self.note_drop(c.id, EvictReason::PromoteNoSlot);
+            return false;
+        }
+        let mut free: Option<usize> = None;
+        let mut old_r: Option<usize> = None;
+        let mut n_r = 0usize;
+        let mut i = 0;
+        while i < K {
+            match self.cells[i].state {
+                CellState::Free => { if free.is_none() { free = Some(i); } }
+                CellState::Replay => {
+                    n_r += 1;
+                    if let Some(j) = old_r {
+                        if self.cells[i].age < self.cells[j].age { old_r = Some(i); }
+                    } else { old_r = Some(i); }
+                }
+                _ => {}
+            }
+            i += 1;
+        }
+        let slot = if n_r < self.r_floor { free } else {
+            old_r.map(|j| {
+                self.recovered_r += 1;
+                self.note_drop(self.cells[j].id, EvictReason::ReclaimR);
+                j
+            })
+        };
+        match slot {
+            Some(j) => {
+                self.cells[j] = Cell { state: CellState::Replay, age: self.clock, ..c };
+                self.note_peaks();
+                true
+            }
+            None => { self.note_drop(c.id, EvictReason::PromoteNoSlot); false }
+        }
     }
 
     /// Quay so deu trong R, bo qua ID vua hoc luot lien truoc (de cuong muc 5).
@@ -246,6 +364,49 @@ impl<const K: usize> MemPool<K> {
 }
 
 impl<const K: usize> MemPool<K> {
+    /// T5: chon deu trong cac mau DU DIEU KIEN o R (bo ID vua on o luot lien truoc
+    /// ra khoi tap ung vien, de cuong muc 5). Khac replay_draw cu: ban cu co the
+    /// tra None khi trung ID vua on (mat luot); ban nay chi tra None khi tap rong,
+    /// nen quyen on duoc giu lai cho lan sau. use_asm: dung asm_select_index (Case 3),
+    /// cho cung chuoi so voi ban Rust (xorshift32 + remu) nen ket qua trung bit.
+    pub fn replay_draw_elig(&mut self, rnd: &mut u32, use_asm: bool) -> Option<Cell> {
+        let mut n = 0u32;
+        let mut has_last = false;
+        let mut i = 0;
+        while i < K {
+            if self.cells[i].state == CellState::Replay {
+                n += 1;
+                if self.cells[i].id == self.last_replayed { has_last = true; }
+            }
+            i += 1;
+        }
+        let e = n - if has_last { 1 } else { 0 };
+        if e == 0 { return None; }
+        let pick = if use_asm {
+            crate::asm_replay::asm_select_index(e, rnd)
+        } else {
+            let mut k = *rnd;
+            k ^= k << 13; k ^= k >> 17; k ^= k << 5;
+            *rnd = k;
+            k % e
+        };
+        let mut seen = 0u32;
+        i = 0;
+        while i < K {
+            let c = self.cells[i];
+            if c.state == CellState::Replay && c.id != self.last_replayed {
+                if seen == pick {
+                    self.replay_learns += 1;
+                    self.last_replayed = c.id;
+                    return Some(c);
+                }
+                seen += 1;
+            }
+            i += 1;
+        }
+        None
+    }
+
     /// Doc chi doc: duyet moi o dang giu mau (bo qua o trong).
     /// Dung cho nhat ky P-Q-R, chan doan va test; khong doi trang thai.
     pub fn for_each_cell(&self, mut f: impl FnMut(&Cell)) {

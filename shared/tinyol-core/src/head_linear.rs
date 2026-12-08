@@ -122,7 +122,7 @@ impl<const C: usize> LinearHead<C> {
         }
         let mut h = Self::zeros();
         let mut k = 0usize;
-        let mut rd = |k: usize| -> f32 {
+        let rd = |k: usize| -> f32 {
             f32::from_le_bytes([bytes[4 * k], bytes[4 * k + 1], bytes[4 * k + 2], bytes[4 * k + 3]])
         };
         let mut c = 0;
