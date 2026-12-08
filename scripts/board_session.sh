@@ -30,8 +30,16 @@ main() {
     }
     flash_capture() { # $1 bin, $2 log, $3 token ket thuc, $4 timeout giay
         echo "[BOARD][FLASH] $1 -> $2 (cho '$3', toi da $4 s)"
-        timeout "$4" espflash flash --chip esp32c5 -p "$PORT" $ESPFLASH_RESET -M --non-interactive "$ELF_DIR/$1" 2>&1 \
-            | tee "$2" | grep -m1 -q "$3"
+        # Chay nen + doi token: bo im lang sau DONE nen ong tee|grep cu treo toi het timeout.
+        timeout "$4" espflash flash --chip esp32c5 -p "$PORT" $ESPFLASH_RESET -M --non-interactive "$ELF_DIR/$1" \
+            > "$2" 2>&1 &
+        local pid=$! n=0
+        while kill -0 "$pid" 2>/dev/null; do
+            if grep -q "$3" "$2"; then sleep 2; kill "$pid" 2>/dev/null; break; fi
+            n=$((n + 1)); [ $((n % 30)) -eq 0 ] && echo "[BOARD][WAIT] $((n * 2)) s, $(grep -c 'RUN_DONE' "$2") luot xong"
+            sleep 2
+        done
+        wait "$pid" 2>/dev/null
         grep -q "$3" "$2" && echo "[BOARD][OK] thay $3" || { echo "[BOARD][FAIL] khong thay $3 trong $2"; return 1; }
     }
     build_sims() {
