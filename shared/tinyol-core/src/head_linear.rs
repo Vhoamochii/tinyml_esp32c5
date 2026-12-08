@@ -113,6 +113,68 @@ impl<const C: usize> LinearHead<C> {
         loss
     }
 
+    /// T3: nap W0/b0 tu blob f32 little-endian: W[C][16] theo hang roi b[C].
+    /// Edge case: sai do dai hoac co gia tri khong huu han -> None (khong panic),
+    /// tang tren tu quyet dinh dung hay bao loi.
+    pub fn from_le_bytes(bytes: &[u8]) -> Option<Self> {
+        if bytes.len() != (C * N_FEATURES + C) * 4 {
+            return None;
+        }
+        let mut h = Self::zeros();
+        let mut k = 0usize;
+        let mut rd = |k: usize| -> f32 {
+            f32::from_le_bytes([bytes[4 * k], bytes[4 * k + 1], bytes[4 * k + 2], bytes[4 * k + 3]])
+        };
+        let mut c = 0;
+        while c < C {
+            let mut i = 0;
+            while i < N_FEATURES {
+                h.w[c][i] = rd(k);
+                k += 1;
+                i += 1;
+            }
+            c += 1;
+        }
+        c = 0;
+        while c < C {
+            h.b[c] = rd(k);
+            k += 1;
+            c += 1;
+        }
+        let mut c = 0;
+        while c < C {
+            if !h.b[c].is_finite() { return None; }
+            let mut i = 0;
+            while i < N_FEATURES {
+                if !h.w[c][i].is_finite() { return None; }
+                i += 1;
+            }
+            c += 1;
+        }
+        Some(h)
+    }
+
+    /// Ma kiem tra FNV-1a 32 bit tren bit FP32 cua W roi b: doi chieu PC-bo
+    /// gon trong mot dong log thay vi in 51 so.
+    pub fn fnv32(&self) -> u32 {
+        let mut hsh: u32 = 0x811C_9DC5;
+        let mut eat = |v: f32| {
+            for byte in v.to_bits().to_le_bytes() {
+                hsh ^= byte as u32;
+                hsh = hsh.wrapping_mul(0x0100_0193);
+            }
+        };
+        let mut c = 0;
+        while c < C {
+            let mut i = 0;
+            while i < N_FEATURES { eat(self.w[c][i]); i += 1; }
+            c += 1;
+        }
+        c = 0;
+        while c < C { eat(self.b[c]); c += 1; }
+        hsh
+    }
+
     /// Sao chep trang thai phuc vu do quen (snapshot truoc/sau doi toc do).
     pub fn snapshot(&self) -> Self {
         Self { w: self.w, b: self.b }

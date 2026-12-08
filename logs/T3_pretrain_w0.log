@@ -1,0 +1,13 @@
+[T3][SOURCE] o_train=['K001', 'K002', 'K003', 'KA04', 'KA15', 'KI04', 'KI16', 'KI17'] trung_val_test=khong
+[CSVGEN][NORM] source=n15 rows=40061 mean_range=[-14.7629,14954.6] std_range=[0.0289445,11877.3]
+[T3][NORM_CHECK] max|mean-ref|=0.000e+00 max|std-ref|=0.000e+00 PASS
+[T3][SPLIT] train_N15_rec1-16=32034 monitor_N15_rec17-20=8027 N09_khong_dung=40056
+[T3][EPOCH] ep=1 loss_tb=0.0829 ba_train=98.03 ba_monitor=97.38
+[T3][EPOCH] ep=2 loss_tb=0.0599 ba_train=98.33 ba_monitor=97.56
+[T3][EPOCH] ep=3 loss_tb=0.0556 ba_train=98.27 ba_monitor=97.78
+[T3][EPOCH] ep=4 loss_tb=0.0534 ba_train=97.88 ba_monitor=97.51
+[T3][EPOCH] ep=5 loss_tb=0.0518 ba_train=98.19 ba_monitor=97.63
+[T3][INFO] ba_train_N09 (chi tham khao, khong dung chon)=64.37
+[T3][PARITY12] ghi fixtures/w0_parity12.csv (12 cua so, 4/lop)
+[T3][W0] sha256=8c59fadc2408d88fc628fcd94b71ef0f047ce9d79621a233027268c7617c6661 bytes=204 out=../../fw/fw-esp32c5/data/head_w0.bin
+[T3][DONE] json=fixtures/head_w0.json
