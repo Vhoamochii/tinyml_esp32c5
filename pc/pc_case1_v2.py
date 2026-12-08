@@ -58,6 +58,9 @@ class SerialLink:
         import serial
         self.s = serial.Serial()
         self.s.port, self.s.baudrate, self.s.timeout, self.s.write_timeout = port, baud, timeout, timeout
+        # Dat DTR/RTS truoc khi mo: khong dao duong dieu khien (CH340 trong VM treo khi bi dao)
+        self.s.dtr = False
+        self.s.rts = False
         for att in range(6):
             try:
                 self.s.open()
@@ -68,8 +71,6 @@ class SerialLink:
                 time.sleep(5)
         else:
             raise SystemExit("[C1][FATAL] khong mo duoc cong sau 6 lan")
-        self.s.dtr = False
-        self.s.rts = False
         time.sleep(1.5)
         self.s.reset_input_buffer()
 

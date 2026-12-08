@@ -7,7 +7,9 @@
 #   bash scripts/board_session.sh case1-config  # Case 1 (PC phat qua UART) tren tap chon cau hinh
 #   CONFIRM_T7=yes bash scripts/board_session.sh t7   # LUOT DUY NHAT tren 6 o kiem thu + tag
 #
-# Bien moi truong: PORT (mac dinh /dev/ttyUSB0), BAUD (115200).
+# Bien moi truong: PORT (mac dinh /dev/ttyUSB0), BAUD (115200),
+#   ESPFLASH_RESET (vd "--before no-reset --after watchdog-reset" khi bo da o che do BOOT thu cong;
+#   tranh dao DTR/RTS lam treo CH340 trong VM).
 # Dung main() + return de khong dong terminal khi loi (giu cach cua run_t4.sh).
 
 main() {
@@ -28,7 +30,7 @@ main() {
     }
     flash_capture() { # $1 bin, $2 log, $3 token ket thuc, $4 timeout giay
         echo "[BOARD][FLASH] $1 -> $2 (cho '$3', toi da $4 s)"
-        timeout "$4" espflash flash --chip esp32c5 -p "$PORT" -M --non-interactive "$ELF_DIR/$1" 2>&1 \
+        timeout "$4" espflash flash --chip esp32c5 -p "$PORT" $ESPFLASH_RESET -M --non-interactive "$ELF_DIR/$1" 2>&1 \
             | tee "$2" | grep -m1 -q "$3"
         grep -q "$3" "$2" && echo "[BOARD][OK] thay $3" || { echo "[BOARD][FAIL] khong thay $3 trong $2"; return 1; }
     }
@@ -62,7 +64,7 @@ main() {
         case1-config)
             build_sims || return 1
             build t7_case1 cfgset || return 1
-            espflash flash --chip esp32c5 -p "$PORT" "$ELF_DIR/t7_case1" || return 1
+            espflash flash --chip esp32c5 -p "$PORT" $ESPFLASH_RESET "$ELF_DIR/t7_case1" || return 1
             python3 "$ROOT/pc/pc_case1_v2.py" --port "$PORT" --baud "$BAUD" --pace-ms 16 \
                 --csv "$PCS/fixtures_val/features_val.csv" --expect "$LOGS/T7_expect_config_pc.txt" \
                 --out-csv "$PCS/results/t7_case1_config_runs.csv" 2>&1 | tee "$LOGS/T7_case1_config_board_$TS.txt" ;;
@@ -77,7 +79,7 @@ main() {
             build_sims || return 1
             ( cd "$PCS" && ./target/release/cfg_sweep expect fixtures/features_paderborn.csv ) > "$LOGS/T7_expect_test_pc.txt"
             build t7_case1 "" || return 1
-            espflash flash --chip esp32c5 -p "$PORT" "$ELF_DIR/t7_case1" || return 1
+            espflash flash --chip esp32c5 -p "$PORT" $ESPFLASH_RESET "$ELF_DIR/t7_case1" || return 1
             python3 "$ROOT/pc/pc_case1_v2.py" --port "$PORT" --baud "$BAUD" --pace-ms 16 \
                 --csv "$PCS/fixtures/features_paderborn.csv" --expect "$LOGS/T7_expect_test_pc.txt" \
                 --out-csv "$PCS/results/t7_case1_test_runs.csv" 2>&1 | tee "$LOGS/T7_case1_test_board_$TS.txt"
