@@ -18,7 +18,7 @@ fn setup() -> (Vec<Row>, Quant, LinearHead<3>) {
 }
 
 fn cfg(q_cap: usize, budget: u32, lab: LabelSched, asm: bool, sched: LearnSched) -> V2Cfg {
-    V2Cfg { b: 0, q_cap, hard: false, lab, seed: 42,
+    V2Cfg { b: 0, q_cap, hard: false, lab, seed: 42, reservoir: false,
         learn: LearnCfg { sched, replay_on: true, frozen: false, budget, lr: 0.05, use_asm: asm } }
 }
 

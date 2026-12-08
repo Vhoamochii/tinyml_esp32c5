@@ -32,7 +32,7 @@ fn run_k<const K: usize>(rows: &[Row], q: &Quant, w0: &LinearHead<3>, v: &Varian
     let b = MemPool::<K>::floor_from_pct(v.r_pct);
     let qc = v.q_cap.min(K);
     if v.hard && qc > K - b { return None; } // de cuong: C <= K - b, bo qua neu vi pham
-    let cfg = V2Cfg { b, q_cap: qc, hard: v.hard, learn: lcfg(v), lab, seed };
+    let cfg = V2Cfg { b, q_cap: qc, hard: v.hard, learn: lcfg(v), lab, seed, reservoir: false };
     Some(run_v2::<K>(rows, q, w0, &cfg, None))
 }
 
@@ -122,14 +122,17 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mode = args.get(1).map(|s| s.as_str()).unwrap_or("t1");
     let (csv, r_sel) = match mode {
-        "expect" => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
+        "expect" | "v3" => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
         "t5" => (args.get(3).cloned().unwrap_or("fixtures_val/features_val.csv".into()),
                  args.get(2).and_then(|s| s.parse::<u32>().ok()).expect("t5 can r_pct")),
         _ => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
     };
     let rows = load_csv(&csv);
     let q = load_quant("fixtures/feature_scales.csv");
-    let w0b = std::fs::read(W0).expect("thieu head_w0.bin (T3)");
+    // T10: W0_PATH de doi W0 theo fold; RESERVOIR=1 cho expect cua firmware v3
+    let w0_path = std::env::var("W0_PATH").unwrap_or_else(|_| W0.to_string());
+    let res_on = std::env::var("RESERVOIR").map(|v| v == "1").unwrap_or(false);
+    let w0b = std::fs::read(&w0_path).expect("thieu W0 (T3 hoac fold)");
     let w0 = LinearHead::<3>::from_le_bytes(&w0b).expect("W0 hong");
     println!("[CFG][START] mode={mode} csv={csv} rows={} w0_fnv={:08x} lr={LR} q_cap={Q_CAP} budget={BUDGET} seeds={:?}",
         rows.len(), w0.fnv32(), SEEDS);
@@ -182,7 +185,7 @@ fn main() {
             // CHU Y: chi chay tren tap kiem thu trong luot T7 duy nhat (khoa truoc khi mo).
             for &seed in SEEDS.iter() {
                 for (lab, sname) in [(LabelSched::Spread, "roi"), (LabelSched::Burst, "dot")] {
-                    let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed,
+                    let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res_on,
                         learn: LearnCfg { sched: LearnSched::Interleaved, replay_on: true, frozen: false, budget: BUDGET, lr: LR, use_asm: false } };
                     let r = run_v2::<100>(&rows, &q, &w0, &cfg, None);
                     println!("[EXPECT] seed={} sched={} ba_new={:.4} ba_truoc={:.4} ba_sau={:.4} forget={:.4} match={:.4} firsts={} tail_firsts={} replays={} q_drops={} miss={} wait_p50={} wait_p95={} pred_fnv={:08x} head_fnv={:08x}",
@@ -191,7 +194,23 @@ fn main() {
                 }
             }
         }
-        _ => { eprintln!("[CFG][ERROR] mode phai la t1, t5 hoac expect"); std::process::exit(2); }
+        "v3" => {
+            // T10: M0 (FIFO, v2) / M1 (reservoir) / tat hoc lai tren mot fold kiem dinh
+            let fold = args.get(3).cloned().unwrap_or("?".into());
+            for (meth, res, rep_on) in [("M0_fifo", false, true), ("M1_reservoir", true, true), ("tat_on", false, false)] {
+                for &seed in SEEDS.iter() {
+                    for (lab, sname) in [(LabelSched::Spread, "roi"), (LabelSched::Burst, "dot")] {
+                        let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res,
+                            learn: LearnCfg { sched: LearnSched::Interleaved, replay_on: rep_on, frozen: false, budget: BUDGET, lr: LR, use_asm: false } };
+                        let r = run_v2::<100>(&rows, &q, &w0, &cfg, None);
+                        println!("[V3] fold={} method={} seed={} sched={} ba_new={:.4} ba_truoc={:.4} ba_sau={:.4} forget={:.4} match={:.4} replays={} r_old={:?} pred_fnv={:08x} head_fnv={:08x}",
+                            fold, meth, seed, sname, r.ba_new, r.ba_before, r.ba_after, r.forget, r.match_pct, r.replays,
+                            r.r_old_at_switch, r.pred_fnv, r.head_fnv);
+                    }
+                }
+            }
+        }
+        _ => { eprintln!("[CFG][ERROR] mode phai la t1, t5, expect hoac v3"); std::process::exit(2); }
     }
     println!("[CFG][DONE] mode={mode}");
 }

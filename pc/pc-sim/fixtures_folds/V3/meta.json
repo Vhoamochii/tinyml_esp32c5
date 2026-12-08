@@ -1,0 +1,20 @@
+{
+  "fold": "V3",
+  "stream_bearings": [
+    "K003",
+    "KI17",
+    "KA15"
+  ],
+  "w0_bearings": [
+    "K001",
+    "K002",
+    "KI04",
+    "KI16",
+    "KA04"
+  ],
+  "n_w0_train": 20025,
+  "n_rows": 30051,
+  "w0_sha256": "c502eaacd96891957b3c5b9a3d5cb208f4cc65800dca3b2d9698068fad267ee1",
+  "w0_ba_old_rec17_20": 65.2667,
+  "w0_ba_n09_frozen": 33.3333
+}
