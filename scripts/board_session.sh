@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Phien chay tren bo ESP32-C5 cho T4/T6/T7/T9. Moi buoc: build -> flash -> chup log -> so PC.
+#
+#   bash scripts/board_session.sh t9            # T9: hai luot nhan trung / Q day, diff voi log PC
+#   bash scripts/board_session.sh t4            # T4: trich dac trung tren bo + 4 dong ho
+#   bash scripts/board_session.sh case3-config  # Case 3 tren tap chon cau hinh, so voi cfg_sweep expect
+#   bash scripts/board_session.sh case1-config  # Case 1 (PC phat qua UART) tren tap chon cau hinh
+#   CONFIRM_T7=yes bash scripts/board_session.sh t7   # LUOT DUY NHAT tren 6 o kiem thu + tag
+#
+# Bien moi truong: PORT (mac dinh /dev/ttyUSB0), BAUD (115200).
+# Dung main() + return de khong dong terminal khi loi (giu cach cua run_t4.sh).
+
+main() {
+    local ROOT; ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+    local FW="$ROOT/fw/fw-esp32c5" PCS="$ROOT/pc/pc-sim" LOGS="$ROOT/logs"
+    local PORT="${PORT:-/dev/ttyUSB0}" BAUD="${BAUD:-115200}"
+    local TS; TS="$(date +%Y%m%d_%H%M%S)"
+    local ELF_DIR="$FW/target_local/riscv32imac-unknown-none-elf/release"
+    mkdir -p "$LOGS"
+    echo "[BOARD][START] lenh=$1 port=$PORT commit=$(git -C "$ROOT" rev-parse --short HEAD) ts=$TS"
+    [ -e "$PORT" ] || { echo "[BOARD][STOP] khong thay $PORT - cam bo truoc"; return 1; }
+
+    build() { # $1 bin, $2 features (co the rong)
+        echo "[BOARD][BUILD] bin=$1 features=${2:-none}"
+        ( cd "$FW" && CARGO_TARGET_DIR="$FW/target_local" cargo build --release \
+            --target riscv32imac-unknown-none-elf --bin "$1" ${2:+--features "$2"} ) || return 1
+        sha256sum "$ELF_DIR/$1" | tee -a "$LOGS/firmware_sha256.txt"
+    }
+    flash_capture() { # $1 bin, $2 log, $3 token ket thuc, $4 timeout giay
+        echo "[BOARD][FLASH] $1 -> $2 (cho '$3', toi da $4 s)"
+        timeout "$4" espflash flash --chip esp32c5 -p "$PORT" -M --non-interactive "$ELF_DIR/$1" 2>&1 \
+            | tee "$2" | grep -m1 -q "$3"
+        grep -q "$3" "$2" && echo "[BOARD][OK] thay $3" || { echo "[BOARD][FAIL] khong thay $3 trong $2"; return 1; }
+    }
+    build_sims() {
+        ( cd "$PCS" && CARGO_TARGET_DIR="$PCS/target" cargo build --release --bin cfg_sweep --bin case1_board_sim ) || return 1
+    }
+
+    case "$1" in
+        t9)
+            build t9_label_cases "" || return 1
+            flash_capture t9_label_cases "$LOGS/T9_label_cases_board_$TS.txt" "T9B\]\[DONE" 120 || return 1
+            grep '^\[T9\]' "$LOGS/T9_label_cases_board_$TS.txt" | tr -d '\r' > "$LOGS/T9_board_only_$TS.txt"
+            if diff -q "$LOGS/T9_board_only_$TS.txt" "$LOGS/T9_label_cases_pc.txt" >/dev/null; then
+                echo "[BOARD][T9] PASS: log bo trung tung dong voi PC ($(wc -l < "$LOGS/T9_label_cases_pc.txt") dong)"
+            else
+                echo "[BOARD][T9] FAIL: lech PC-bo"; diff "$LOGS/T9_board_only_$TS.txt" "$LOGS/T9_label_cases_pc.txt" | head -20; return 1
+            fi ;;
+        t4)
+            build t4_extract_probe "" || return 1
+            flash_capture t4_extract_probe "$LOGS/T4_extract_board_$TS.txt" "T4B\]\[DONE" 300 || return 1
+            grep -E "T4B\]\[(PARITY|CLOCK|DEADLINE)" "$LOGS/T4_extract_board_$TS.txt"
+            grep -q "code_lech=0/12.*head_fnv=87a344d1" "$LOGS/T4_extract_board_$TS.txt" \
+                && echo "[BOARD][T4] PASS: ma INT8 12/12 va trong so trung PC" || { echo "[BOARD][T4] FAIL doi chieu"; return 1; } ;;
+        case3-config)
+            build_sims || return 1
+            ( cd "$PCS" && ./target/release/cfg_sweep expect fixtures_val/features_val.csv ) > "$LOGS/T7_expect_config_pc.txt"
+            build t7_case3 cfgset || return 1
+            flash_capture t7_case3 "$LOGS/T7_case3_config_board_$TS.txt" "T7\]\[DONE" 3600 || return 1
+            python3 "$ROOT/scripts/compare_board_pc.py" --board "$LOGS/T7_case3_config_board_$TS.txt" \
+                --expect "$LOGS/T7_expect_config_pc.txt" --case 3 ;;
+        case1-config)
+            build_sims || return 1
+            build t7_case1 cfgset || return 1
+            espflash flash --chip esp32c5 -p "$PORT" "$ELF_DIR/t7_case1" || return 1
+            python3 "$ROOT/pc/pc_case1_v2.py" --port "$PORT" --baud "$BAUD" --pace-ms 16 \
+                --csv "$PCS/fixtures_val/features_val.csv" --expect "$LOGS/T7_expect_config_pc.txt" \
+                --out-csv "$PCS/results/t7_case1_config_runs.csv" 2>&1 | tee "$LOGS/T7_case1_config_board_$TS.txt" ;;
+        t7)
+            [ "$CONFIRM_T7" = "yes" ] || { echo "[BOARD][STOP] T7 la luot duy nhat tren tap kiem thu: dat CONFIRM_T7=yes"; return 1; }
+            [ -z "$(git -C "$ROOT" status --porcelain -- shared pc/pc-sim/src fw/fw-esp32c5/src pc/config_lock.json)" ] \
+                || { echo "[BOARD][STOP] cay git chua sach o ma nguon/cau hinh"; return 1; }
+            ( cd "$ROOT/pc" && sha256sum -c config_lock.sha256 ) || { echo "[BOARD][STOP] config_lock.json bi doi"; return 1; }
+            git -C "$ROOT" tag -l | grep -q '^t7-lock$' && { echo "[BOARD][STOP] tag t7-lock da ton tai: T7 da chay"; return 1; }
+            git -C "$ROOT" tag -a t7-lock -m "T7: khoa cau hinh truoc khi mo tap kiem thu" || return 1
+            build_sims || return 1
+            ( cd "$PCS" && ./target/release/cfg_sweep expect fixtures/features_paderborn.csv ) > "$LOGS/T7_expect_test_pc.txt"
+            build t7_case1 "" || return 1
+            espflash flash --chip esp32c5 -p "$PORT" "$ELF_DIR/t7_case1" || return 1
+            python3 "$ROOT/pc/pc_case1_v2.py" --port "$PORT" --baud "$BAUD" --pace-ms 16 \
+                --csv "$PCS/fixtures/features_paderborn.csv" --expect "$LOGS/T7_expect_test_pc.txt" \
+                --out-csv "$PCS/results/t7_case1_test_runs.csv" 2>&1 | tee "$LOGS/T7_case1_test_board_$TS.txt"
+            build t7_case3 "" || return 1
+            flash_capture t7_case3 "$LOGS/T7_case3_test_board_$TS.txt" "T7\]\[DONE" 7200 || return 1
+            python3 "$ROOT/scripts/compare_board_pc.py" --board "$LOGS/T7_case3_test_board_$TS.txt" \
+                --expect "$LOGS/T7_expect_test_pc.txt" --case 3 \
+                --case1-csv "$PCS/results/t7_case1_test_runs.csv" --tables "$ROOT/docs/T7_bang4_bang5.md"
+            git -C "$ROOT" tag -a t7-done -m "T7: hoan tat luot duy nhat tren 6 o kiem thu" && echo "[BOARD][T7] tag t7-done" ;;
+        *) echo "[BOARD][STOP] lenh khong ho tro: $1"; return 1 ;;
+    esac
+    echo "[BOARD][DONE] lenh=$1"
+}
+
+main "$@"

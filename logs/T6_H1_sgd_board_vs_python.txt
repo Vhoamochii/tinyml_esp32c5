@@ -1,0 +1,3 @@
+[T6][H1] so_buoc bo=12 python=12
+[T6][H1] nhan_lech=0 du_doan_lech=0 phan_tu_vuot_dung_sai(1e-6+1e-5|py|)=0/108 sai_lech_max=6.000e-07
+[T6][H1] KET_QUA=PASS (ref Python in 6 chu so thap phan; sai lech max 6e-7 nam trong dung sai da chot)

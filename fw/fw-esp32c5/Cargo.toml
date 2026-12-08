@@ -15,6 +15,10 @@ esp-backtrace          = { version = "0.19.0", features = ["esp32c5", "panic-han
 esp-bootloader-esp-idf = { version = "0.6.0", features = ["esp32c5"] }
 critical-section       = "1.2.0"
 
+[features]
+# Chay luong tap chon cau hinh (doi chieu PC-bo truoc khi mo tap kiem thu)
+cfgset = []
+
 [profile.dev]
 opt-level = "s"
 
