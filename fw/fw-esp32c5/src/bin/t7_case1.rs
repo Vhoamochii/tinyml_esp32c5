@@ -63,8 +63,15 @@ static HL: Stat<Hist> = Stat(UnsafeCell::new(Hist::new()));
 
 type U<'a> = Uart<'a, esp_hal::Blocking>;
 
-fn send(u: &mut U, b: &[u8]) {
-    let _ = u.write(b);
+/// Ghi het b: Uart::write chi day vao FIFO TX (128 byte) va tra so byte da ghi,
+/// nen phai lap toi khi het; loi phan cung thi dung de khong treo vong.
+fn send(u: &mut U, mut b: &[u8]) {
+    while !b.is_empty() {
+        match u.write(b) {
+            Ok(n) => b = &b[n..],
+            Err(_) => break,
+        }
+    }
     let _ = u.flush();
 }
 
