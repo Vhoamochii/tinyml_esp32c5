@@ -88,6 +88,7 @@ def main():
         "acceptance": {"ram_limit_bytes": a.ram_limit, "ram_limit_source": "esp-hal 1.2.2 ld/esp32c5/memory.x RAM LENGTH 0x4E5A0",
                        "ram_report": "tach: vung mau (pool_bytes), do dac (histogram, bang nhan), con lai", "deadline_us": 16000, "max_overdue_pct": a.max_overdue_pct,
                        "overdue_report": "bao them so buoc qua han, P99, max; khong loai diem nao",
+                       "overdue_scope": "nguong ap cho vong do tren bo; Case 1 bao rieng qua han khu hoi UART do PC (115200 baud), khong dung de loai phuong an",
                        "forget_rule": "khong vuot moc r=0 cua ban tham chieu o cung lich (tap cau hinh)",
                        "rank_rule": "BA 900 rpm o lich bat loi; chenh < 2 diem -> quen max, P95 vong, RAM",
                        "approved": bool(a.approve)},
