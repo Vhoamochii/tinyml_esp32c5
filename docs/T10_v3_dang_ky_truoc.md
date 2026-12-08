@@ -51,3 +51,41 @@ Bảng fold báo cả số liệu theo từng fold, kể cả fold mà M1 kém h
 2. Khóa `config_lock.json` v3.0.0, rồi gắn tag `t7b-lock`.
 3. Chạy T7b đúng một lần trên sáu ổ kiểm thử, rồi gắn tag `t7b-done`.
 4. Bài báo báo cả v2 và v3, nói rõ tập kiểm thử đã được mở lần hai sau khi thấy kết quả v2.
+
+## 6. Kết quả fold (chạy sau commit `f01a627`; log `logs/T10_fold_*.txt`, `logs/T10_fold_summary.txt`)
+
+| Fold | Phương án | BA mới (%) | Mức quên (điểm %) | BA cũ sau (%) |
+|---|---|---|---|---|
+| V1 | M0 FIFO | 98,38 ± 0,05 | 7,19 ± 0,52 | 92,47 |
+| V1 | M1 reservoir | 97,88 ± 0,18 | 2,77 ± 0,65 | 96,90 |
+| V1 | Tắt học lại | 98,19 ± 0,00 | 5,67 ± 0,11 | 94,00 |
+| V2 | M0 FIFO | 99,31 ± 0,03 | 33,69 ± 0,11 | 66,31 |
+| V2 | M1 reservoir | 89,40 ± 1,22 | 29,27 ± 4,37 | 70,73 |
+| V2 | Tắt học lại | 99,18 ± 0,02 | 34,10 ± 0,02 | 65,90 |
+| V3 | M0 FIFO | 88,91 ± 0,13 | 36,71 ± 0,41 | 61,42 |
+| V3 | M1 reservoir | 85,15 ± 0,40 | 11,17 ± 3,06 | 87,12 |
+| V3 | Tắt học lại | 88,72 ± 0,33 | 34,53 ± 0,12 | 63,33 |
+| C | M0 FIFO | 99,39 ± 0,03 | 12,47 ± 1,03 | 87,53 |
+| C | M1 reservoir | 99,07 ± 0,06 | 0,11 ± 0,13 | 99,89 |
+| C | Tắt học lại | 99,15 ± 0,03 | 10,60 ± 0,07 | 89,40 |
+
+Tổng hợp trên 40 lượt mỗi phương án:
+
+| Phương án | BA mới (%) | Mức quên (điểm %) |
+|---|---|---|
+| M0 FIFO | 96,50 | 22,52 |
+| M1 reservoir | 92,87 | 10,83 |
+| Tắt học lại | 96,31 | 21,22 |
+
+**Áp quy tắc mục 4:**
+
+- Điều kiện 1 (giảm quên ≥ 2 điểm): **đạt**, giảm 11,68 điểm.
+- Điều kiện 2 (BA mới không giảm quá 1 điểm): **không đạt**, giảm 3,62 điểm.
+
+**Kết luận: giữ v2, không mở lại tập kiểm thử.** Kết quả fold được báo như phân tích chẩn đoán.
+
+**Nhận xét:**
+
+1. Các fold V2 và V3 tái hiện mức quên cao (33,7 và 36,7 điểm), gần với tập kiểm thử (41 điểm). Fold C chỉ cho 12,5 điểm. Như vậy ba ổ chọn cấu hình đánh giá thấp mức quên.
+2. Reservoir giữ được mẫu 1.500 vòng/phút và giảm quên ở cả bốn fold, từ 4,4 đến 25,5 điểm. Đổi lại, BA mới giảm, nặng nhất ở V2 (−9,9 điểm). Đây là đánh đổi giữa ổn định và khả năng thích nghi.
+3. Tắt học lại gần như không khác FIFO. Học lại FIFO trong v2 không bảo vệ được kiến thức cũ.

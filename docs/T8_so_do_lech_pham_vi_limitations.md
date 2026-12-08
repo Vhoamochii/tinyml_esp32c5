@@ -23,6 +23,7 @@ Trạng thái: **đã duyệt (2026-12-08)**; bổ sung số đo T4 trên bo cù
 | D15 | Bảng 5 có Case 1, 2, 3 | T7 chỉ gồm Case 1 và Case 3 (theo danh sách việc T1-T8) | - | Case 2 không chạy lại theo giao thức v2. |
 | D16 | Chỉ số phục hồi sau đổi tốc độ (BA cửa sổ trượt) | Có ở `stream_runner` cũ, chưa có trong giao thức v2 | `stream_runner.rs` | Bổ sung sau nếu cần cho bài báo; không ảnh hưởng Bảng 5. |
 | D17 | Ngưỡng quá hạn khóa trước khi mở tập kiểm thử | Phạm vi ngưỡng (vòng trên bo hay khứ hồi UART) chỉ được ghi rõ sau khi chạy Case 1 trên tập chọn cấu hình, trước T7 | `pc/config_lock.json` (`overdue_scope`), commit `2d4efbf` | Chốt theo câu phạm vi đã duyệt: ngưỡng áp cho vòng đo trên bo; quá hạn khứ hồi UART của Case 1 báo riêng (lịch đợt 2,47 ± 0,12% trên tập kiểm thử). Tập kiểm thử chưa mở tại thời điểm chốt (tag `t7-lock` sau commit này). |
+| D18 | Không có bước sửa sau khi xem tập kiểm thử | Sau T7, đã đăng ký trước một ứng viên (R kiểu reservoir) và quy tắc chọn, rồi đánh giá trên 4 fold không chứa ổ kiểm thử | `docs/T10_v3_dang_ky_truoc.md`, commit `73ab921` (đăng ký), `f01a627` (mã), `logs/T10_fold_*.txt` | Reservoir giảm quên 11,7 điểm nhưng làm BA mới giảm 3,6 điểm (ngưỡng 1), nên theo quy tắc giữ v2 và không mở lại tập kiểm thử. Kết quả fold báo như phân tích chẩn đoán. |
 
 ## 2. Câu phạm vi (đường b của T4)
 
@@ -41,3 +42,4 @@ Kết luận chỉ áp dụng cho bo ESP32-C5 rev v1.0 chạy ở xung nhịp t�
 7. Chưa đo năng lượng và chưa đo dưới các trạng thái Wi-Fi.
 8. ESP32-C5 dùng target `riscv32imac`, không có FPU, nên mọi phép tính thực đều chạy bằng phần mềm. Số đo thời gian không chuyển sang được các vi điều khiển có FPU. Riêng phép trích (FFT f32 1.024 điểm và thống kê f64) mất khoảng 35 ms mỗi cửa sổ, gấp 2,2 lần hạn; chưa thử FFT điểm cố định, giảm số điểm hay cửa sổ chồng thưa hơn.
 9. Mức quên trên tập kiểm thử (41,4 ± 0,8 điểm ở lịch rải, 41,1 ± 0,7 ở lịch đợt) cao gấp hơn ba lần trên tập chọn cấu hình (12,5 điểm). BA cũ 1.500 vòng/phút giảm từ 99,6% xuống khoảng 58% sau khi học luồng 900 vòng/phút, trong khi BA mới đạt 96,0-96,2%. Cấu hình chọn trên ba ổ chọn cấu hình vì vậy không giữ được kiến thức cũ trên sáu ổ kiểm thử; con số này được báo nguyên trạng, không chỉnh cấu hình sau khi xem tập kiểm thử.
+10. Bốn fold kiểm định (T10) cho thấy giữ mẫu cũ bằng reservoir giảm quên mạnh (22,5 → 10,8 điểm) nhưng làm giảm BA mới (96,5 → 92,9%). Chưa có phương án nào trong khảo sát vừa giữ BA mới vừa giảm quên theo ngưỡng đã đăng ký.
