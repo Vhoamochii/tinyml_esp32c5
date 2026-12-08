@@ -34,6 +34,7 @@ pub struct V2Cfg {
     pub learn: LearnCfg,
     pub lab: LabelSched,
     pub seed: u32,
+    pub reservoir: bool,   // T10 (v3): R kieu reservoir; false = v2 (FIFO)
 }
 
 #[derive(Clone, Debug, Default)]
@@ -135,6 +136,8 @@ pub fn run_v2<const K: usize>(
 
     let mut pool = MemPool::<K>::with_policy(cfg.b, cfg.q_cap, cfg.hard)
         .expect("cau hinh vung nho khong hop le (b > K hoac C > K-b)");
+    // Hat rieng cho reservoir: tach khoi chuoi quay so hoc lai (cung cong thuc tren bo)
+    if cfg.reservoir { assert!(pool.set_reservoir(cfg.seed ^ 0xA5A5_5A5A), "reservoir can san mem va q_cap < K"); }
     let mut head = w0.snapshot();
     let mut learner = Learner::new(cfg.learn, K as u32);
     let mut rnd = if cfg.seed == 0 { 0x9E37_79B9 } else { cfg.seed };
