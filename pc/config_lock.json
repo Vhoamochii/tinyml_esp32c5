@@ -100,12 +100,15 @@
     ]
   },
   "acceptance": {
-    "ram_limit_bytes": 393216,
+    "ram_limit_bytes": 320928,
+    "ram_limit_source": "esp-hal 1.2.2 ld/esp32c5/memory.x RAM LENGTH 0x4E5A0",
+    "ram_report": "tach: vung mau (pool_bytes), do dac (histogram, bang nhan), con lai",
     "deadline_us": 16000,
     "max_overdue_pct": 1.0,
+    "overdue_report": "bao them so buoc qua han, P99, max; khong loai diem nao",
     "forget_rule": "khong vuot moc r=0 cua ban tham chieu o cung lich (tap cau hinh)",
     "rank_rule": "BA 900 rpm o lich bat loi; chenh < 2 diem -> quen max, P95 vong, RAM",
-    "approved": false
+    "approved": true
   },
   "artifacts_sha256": {
     "fw/fw-esp32c5/data/stream.bin": "2c0ce465f993ff46176d27e25995f95a99f2866e509a0c16efff891b57bbd2aa",
@@ -124,7 +127,7 @@
     "pc/pc-sim/Cargo.lock": "6154d946a34e72b5268f689c534d3e1c2467c1d1d3ef22404873ab12e6febadc",
     "fw/fw-esp32c5/rust-toolchain.toml": "2acc274968a2be2e7de8e7d9c7693cbe6ea34647d7a27681b7640c051cc91c0a"
   },
-  "git_commit": "a296b20e3dbe4392728b3621196028570fdb4e24",
+  "git_commit": "5a095f91be0891a45263bf52a154a47d27f67eb7",
   "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
   "espflash": "espflash 4.7.0",
   "build": "cargo build --release --target riscv32imac-unknown-none-elf (opt-level s, lto fat, CpuClock::max)"
