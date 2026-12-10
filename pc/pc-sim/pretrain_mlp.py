@@ -24,7 +24,7 @@ from pretrain_head import quantize, ba_bearing_class, TRAIN_BEARINGS, SRC  # noq
 from make_feature_csv import UNIFORM_SCALE  # noqa: E402
 from make_val_folds import FOLDS  # noqa: E402
 
-H = 8
+H = 8  # mac dinh; doi bang --hidden (vong 4: 16)
 F32 = np.float32
 
 
@@ -74,7 +74,11 @@ def main():
     ap.add_argument("--epochs", type=int, default=5)
     ap.add_argument("--lr", type=float, default=0.05)
     ap.add_argument("--seed", type=int, default=2026)
+    ap.add_argument("--hidden", type=int, default=8)
     a = ap.parse_args()
+    global H
+    H = a.hidden
+    fname = "mlp_w0.bin" if H == 8 else f"mlp{H}_w0.bin"
     d = np.load(a.train)
     bear, cond, rec, y = d["bearing"].astype(str), d["condition"].astype(str), d["record"].astype(int), d["y"].astype(int)
     ref = np.loadtxt(a.norm_csv, delimiter=",", skiprows=1)
@@ -95,10 +99,10 @@ def main():
         ba = ba_bearing_class(bear[mon], y[mon], predict(P, Z[mon]))
         os.makedirs(os.path.join(a.out, name), exist_ok=True)
         b = blob(P)
-        with open(os.path.join(a.out, name, "mlp_w0.bin"), "wb") as f:
+        with open(os.path.join(a.out, name, fname), "wb") as f:
             f.write(b)
         log("WRITE", f"fold={name} o_w0={w0b} n={len(idx)} ba_theo_doi_N15={ba:.2f} bytes={len(b)} sha={hashlib.sha256(b).hexdigest()[:12]}")
-        if name == "C":
+        if name == "C" and H == 8:
             pick = []
             for c in range(3):
                 pick += np.where(mon & (y == c))[0][:4].tolist()

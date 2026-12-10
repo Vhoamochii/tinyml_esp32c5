@@ -1,0 +1,4 @@
+[MLP][WRITE] fold=V1 o_w0=['K002', 'K003', 'KI16', 'KI17', 'KA15'] n=20026 ba_theo_doi_N15=99.45 bytes=1292 sha=2ad0477e00e8
+[MLP][WRITE] fold=V2 o_w0=['K001', 'K003', 'KI04', 'KI17', 'KA04'] n=20018 ba_theo_doi_N15=99.80 bytes=1292 sha=cb8440aea7ea
+[MLP][WRITE] fold=V3 o_w0=['K001', 'K002', 'KI04', 'KI16', 'KA04'] n=20025 ba_theo_doi_N15=98.80 bytes=1292 sha=6f270ff0fa5b
+[MLP][WRITE] fold=C o_w0=['K001', 'K002', 'K003', 'KI04', 'KI16', 'KI17', 'KA04', 'KA15'] n=32034 ba_theo_doi_N15=98.93 bytes=1292 sha=c72fa4644060
