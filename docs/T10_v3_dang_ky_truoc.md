@@ -89,3 +89,24 @@ Tổng hợp trên 40 lượt mỗi phương án:
 1. Các fold V2 và V3 tái hiện mức quên cao (33,7 và 36,7 điểm), gần với tập kiểm thử (41 điểm). Fold C chỉ cho 12,5 điểm. Như vậy ba ổ chọn cấu hình đánh giá thấp mức quên.
 2. Reservoir giữ được mẫu 1.500 vòng/phút và giảm quên ở cả bốn fold, từ 4,4 đến 25,5 điểm. Đổi lại, BA mới giảm, nặng nhất ở V2 (−9,9 điểm). Đây là đánh đổi giữa ổn định và khả năng thích nghi.
 3. Tắt học lại gần như không khác FIFO. Học lại FIFO trong v2 không bảo vệ được kiến thức cũ.
+
+## 7. Vòng 2 - đăng ký trước (2026-12-10, trước khi có kết quả vòng 2)
+
+Theo yêu cầu, vòng 2 thử chưng cất tri thức. Bài báo sẽ ghi rõ đây là vòng thứ hai trên cùng các fold.
+
+**Ứng viên duy nhất M2 = DER++** (Buzzega và cộng sự, NeurIPS 2020), dạng rút gọn cho lớp tuyến tính:
+
+- R lấy mẫu kiểu reservoir như M1 (sức chứa 80 ô).
+- Ngay sau lần học đầu, mỗi mẫu lưu 3 logit của head, s = Wz + b, vào ô của nó. Mỗi ô tăng 12 B.
+- Mỗi lần ôn dùng một bước SGD trên hàm mất CE(nhãn) + (α/2)·‖s − s_lưu‖². Gradient theo s là (p − y) + α·(s − s_lưu).
+- **α = 0,5**, cố định, không chỉnh.
+- Khác bản gốc: CE và chưng cất dùng chung một mẫu ôn, không rút mẫu thứ hai. Làm vậy để giữ nguyên ngân sách 4 SGD mỗi bước.
+
+**Quy tắc chọn: giữ nguyên mục 4** (so với M0 FIFO trên 4 fold × 2 lịch × 5 hạt giống):
+
+1. Mức quên giảm ít nhất 2 điểm.
+2. BA mới giảm không quá 1 điểm.
+
+M1 được báo lại để đối chiếu, không được chọn lại.
+
+**Nếu không đạt:** chuyển sang hướng mô hình học sâu nhỏ (tiny deep learning). Hướng đó sẽ có đăng ký riêng, trước khi chạy.
