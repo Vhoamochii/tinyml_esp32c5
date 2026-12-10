@@ -52,7 +52,7 @@ Bảng fold báo cả số liệu theo từng fold, kể cả fold mà M1 kém h
 3. Chạy T7b đúng một lần trên sáu ổ kiểm thử, rồi gắn tag `t7b-done`.
 4. Bài báo báo cả v2 và v3, nói rõ tập kiểm thử đã được mở lần hai sau khi thấy kết quả v2.
 
-## 6. Kết quả fold (chạy sau commit `f01a627`; log `logs/T10_fold_*.txt`, `logs/T10_fold_summary.txt`)
+## 6. Kết quả fold (chạy sau commit `cbf79db`; log `logs/T10_fold_*.txt`, `logs/T10_fold_summary.txt`)
 
 | Fold | Phương án | BA mới (%) | Mức quên (điểm %) | BA cũ sau (%) |
 |---|---|---|---|---|
@@ -111,7 +111,7 @@ M1 được báo lại để đối chiếu, không được chọn lại.
 
 **Nếu không đạt:** chuyển sang hướng mô hình học sâu nhỏ (tiny deep learning). Hướng đó sẽ có đăng ký riêng, trước khi chạy.
 
-## 8. Kết quả vòng 2 (commit mã `b2c1524`; log `logs/T10r2_fold_*.txt`, `logs/T10r2_fold_summary.txt`)
+## 8. Kết quả vòng 2 (commit mã `b4a1d91`; log `logs/T10r2_fold_*.txt`, `logs/T10r2_fold_summary.txt`)
 
 Các phương án M0, M1 và tắt học lại chạy lại trong vòng 2 cho kết quả trùng từng dòng với vòng 1 ở cả 4 fold. Bảng dưới là trung bình trên 5 hạt giống × 2 lịch.
 
@@ -176,7 +176,7 @@ Kết luận:
 
 **Nếu không đạt:** dừng, giữ v2, và báo cả ba vòng như phân tích chẩn đoán.
 
-## 11. Kết quả vòng 3 (commit mã `0880d97`; log `logs/T10r3_fold_*.txt`, `logs/T10r3_fold_summary.txt`)
+## 11. Kết quả vòng 3 (commit mã `f1cd5e3`; log `logs/T10r3_fold_*.txt`, `logs/T10r3_fold_summary.txt`)
 
 Mỗi ô là BA mới / mức quên (%), trung bình 5 hạt giống × 2 lịch.
 
@@ -232,7 +232,7 @@ M3b được báo lại để đối chiếu, không được chọn lại.
 
 **Nếu không đạt:** dừng tìm kiếm trên các fold này. Báo M3b và M4a/M4b là phân tích chẩn đoán, rồi chuyển sang bước lượng tử với v2.
 
-## 13. Kết quả vòng 4 (commit mã `4ff11b4`; log `logs/T10r4_fold_*.txt`, `logs/T10r4_fold_summary.txt`)
+## 13. Kết quả vòng 4 (commit mã `2e40279`; log `logs/T10r4_fold_*.txt`, `logs/T10r4_fold_summary.txt`)
 
 Mỗi ô là BA mới / mức quên (%), trung bình 5 hạt giống × 2 lịch.
 
@@ -294,7 +294,7 @@ Chạy trên 4 fold × 2 lịch × 5 hạt giống.
 
 Không có ngưỡng đạt/không đạt.
 
-### 14.1 Kết quả (commit mã `e017123`; `logs/T10_rsens_*.txt`, `logs/T10_rsens_summary.txt`)
+### 14.1 Kết quả (commit mã `918f86e`; `logs/T10_rsens_*.txt`, `logs/T10_rsens_summary.txt`)
 
 Kiểm tra trước: đối chứng M4b sàn mềm trùng kết quả vòng 4 ở 40/40 lượt.
 
@@ -352,7 +352,7 @@ Trung bình 40 lượt mỗi mức:
 
 **Báo cáo thêm (không có ngưỡng):** kết quả theo fold; với Q3, số lần tham số chạm biên ±127.
 
-### 15.1 Kết quả (commit mã `c51af63`; `logs/T10r5_quant_*.txt`, `logs/T10r5_quant_summary.txt`)
+### 15.1 Kết quả (commit mã `9258026`; `logs/T10r5_quant_*.txt`, `logs/T10r5_quant_summary.txt`)
 
 Kiểm tra trước: Q0 trùng M4b vòng 4 ở 40/40 lượt (cùng `head_fnv`).
 
@@ -419,11 +419,11 @@ Theo fold (BA mới / mức quên):
 
 **Số đo so sánh trên bo** (không có ngưỡng; báo đủ cả bốn case): P50/P95/max của dự đoán, cập nhật và toàn vòng; RAM đỉnh; số chu kỳ của K1 và K2 so với bản Rust. Phần chênh lệch được tách làm hai: Case 2 → 3r là lợi ích do số học nguyên; 3r → 3 là lợi ích do hợp ngữ.
 
-### 16.1 Kết quả trên PC (commit mã `3e9b117`; `logs/T10r6_int_*.txt`, `logs/T10r6_int_summary.txt`)
+### 16.1 Kết quả trên PC (commit mã `19e9c42`; `logs/T10r6_int_*.txt`, `logs/T10r6_int_summary.txt`)
 
 Kiểm tra bắt buộc:
 
-- Q3 sau khi chuẩn hóa −0 thành +0 (`d544fbd`, cần vì kiểu i8 không lưu được −0) trùng vòng 5 ở 40/40 lượt về BA mới, mức quên và số lần kẹp. Đây là thay đổi chỉ về biểu diễn, hành vi không đổi.
+- Q3 sau khi chuẩn hóa −0 thành +0 (`ed544c9`, cần vì kiểu i8 không lưu được −0) trùng vòng 5 ở 40/40 lượt về BA mới, mức quên và số lần kẹp. Đây là thay đổi chỉ về biểu diễn, hành vi không đổi.
 - Head Q3 lưu INT8 thật (Q3p, 456 B, dùng cho Case 1/2) trùng bit với Q3 mô phỏng ở 40/40 lượt (`head_fnv`).
 
 Trung bình 40 lượt:
@@ -438,7 +438,7 @@ Theo fold, BA mới / mức quên của Q3i: V1 97,75 / 2,34; V2 97,89 / 2,19; V
 
 Vì Q3i đạt, Case 3 được đo như một phương án triển khai đầy đủ.
 
-### 16.2 Kết quả trên bo, tập chọn cấu hình (commit `12d642b`; `logs/T11_kernel_probe_board_20261210_134541.txt`, `logs/T10_case*-q3*_config_board_20261210_*.txt`, `logs/T10_case1_q3_config_board_20261210_141502.txt`)
+### 16.2 Kết quả trên bo, tập chọn cấu hình (commit `2d83d40`; `logs/T11_kernel_probe_board_20261210_134541.txt`, `logs/T10_case*-q3*_config_board_20261210_*.txt`, `logs/T10_case1_q3_config_board_20261210_141502.txt`)
 
 Kiểm tra bắt buộc:
 
@@ -461,7 +461,7 @@ Tách phần chênh: Case 2 → 3r (số học nguyên) nhanh 3,9 lần ở bư�
 
 ### 16.3 T7b - lần mở thứ hai tập kiểm thử (tag `t7b-lock` → `t7b-done`; `docs/T7b_bang4_bang5.md`)
 
-Khóa `config_lock.json` v3.0.0 (commit `5cc8624`, approved), rồi chạy 4 case × 5 hạt giống × 2 lịch trên sáu ổ kiểm thử. Cả 40 lượt khớp kỳ vọng PC tính trước khi chạy bo (`logs/T7b_expect_q3*_test_pc.txt`).
+Khóa `config_lock.json` v3.0.0 (commit `bba23a9`, approved), rồi chạy 4 case × 5 hạt giống × 2 lịch trên sáu ổ kiểm thử. Cả 40 lượt khớp kỳ vọng PC tính trước khi chạy bo (`logs/T7b_expect_q3*_test_pc.txt`).
 
 Chạy lại: CH340 trong máy ảo treo hai lần đúng lúc nạp firmware (Case 3 lần đầu lúc 15:50, Case 3r lúc 16:07), trước khi bo in số liệu nào. Sau khi cắm lại, Case 3 rồi Case 3r, 2, 1 được chạy với đúng ELF đã khóa (build lại trùng SHA256). Không có lượt nào bị bỏ hay chạy lại sau khi đã có số liệu.
 
@@ -495,7 +495,7 @@ So với T7 v2 (head tuyến tính, FIFO) trên cùng sáu ổ: mức quên gi�
 
 Kết quả được báo đủ theo từng fold, kể cả khi bất lợi.
 
-### 17.1 Kết quả (commit mã sau `bd929e5`; `logs/T10_r17_dcablate.txt`, `pc/pc-sim/results/b_dcablate.csv`)
+### 17.1 Kết quả (commit mã sau `17c655f`; `logs/T10_r17_dcablate.txt`, `pc/pc-sim/results/b_dcablate.csv`)
 
 A0 tái lập đúng Q3i của mục 16 (cùng `pred_fnv` 40/40). W0 không có z0, z12 (`pc/pc-sim/fixtures_folds_dc/`) đạt BA theo dõi N15 gần như cũ (fold C 98,72 so với 98,93%).
 
