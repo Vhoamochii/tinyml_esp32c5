@@ -1,0 +1,22 @@
+fold phuong_an       BA_moi    quen
+V1   M0_fifo          98.38    7.19
+V1   M1_reservoir     97.88    2.77
+V1   M2_der           95.09    1.54
+V1   tat_on           98.19    5.67
+V2   M0_fifo          99.31   33.69
+V2   M1_reservoir     89.40   29.27
+V2   M2_der           73.94   21.62
+V2   tat_on           99.18   34.10
+V3   M0_fifo          88.91   36.71
+V3   M1_reservoir     85.15   11.17
+V3   M2_der           79.69    6.80
+V3   tat_on           88.72   34.53
+C    M0_fifo          99.39   12.47
+C    M1_reservoir     99.07    0.11
+C    M2_der           37.26    1.04
+C    tat_on           99.15   10.60
+[T10R2][TONG] M0_fifo       n=40 BA_moi=96.50 quen=22.52
+[T10R2][TONG] M1_reservoir  n=40 BA_moi=92.87 quen=10.83
+[T10R2][TONG] M2_der        n=40 BA_moi=71.49 quen=7.75
+[T10R2][TONG] tat_on        n=40 BA_moi=96.31 quen=21.22
+[T10R2][QUY_TAC] M2: quen giam=14.76 (>=2) DAT; BA giam=25.01 (<=1) KHONG -> KHONG CHON M2
