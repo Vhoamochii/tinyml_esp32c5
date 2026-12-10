@@ -215,4 +215,5 @@ impl<const H: usize> Head for MlpI8Sr<H> {
     }
     fn logits(&self, z: [i8; N_FEATURES], q: &Quant) -> [f32; C] { self.w.logits(z, q) }
     fn fnv32(&self) -> u32 { self.w.fnv32() }
+    fn diag(&self) -> u32 { self.sat }
 }

@@ -69,6 +69,8 @@ pub struct V2Result {
     pub wait_p95: u64,
     pub pred_fnv: u32,
     pub head_fnv: u32,
+    /// T10 vong 5: Head::diag() cua head cuoi luong (Q3: so lan kep +-127)
+    pub head_diag: u32,
     pub per_bearing: Vec<(String, u8, u32, u32)>,
     pub r_old_at_switch: [u32; 3], // so o R chua mau N15 theo lop tai buoc doi toc do
 }
@@ -218,6 +220,7 @@ pub fn run_v2<const K: usize, Hd: Head>(
     res.ba_after = eval_reserve(&reserve, &names, &snap, q);
     res.ba_after2 = eval_reserve(&reserve, &names, &snap, q);
     res.head_fnv = snap.fnv32();
+    res.head_diag = snap.diag();
     res.forget = if switched { res.ba_before - res.ba_after } else { 0.0 };
     let firsts_stream = learner.firsts;
 

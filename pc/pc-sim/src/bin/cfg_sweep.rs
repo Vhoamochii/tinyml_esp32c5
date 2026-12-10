@@ -125,7 +125,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mode = args.get(1).map(|s| s.as_str()).unwrap_or("t1");
     let (csv, r_sel) = match mode {
-        "expect" | "v3" | "v3mlp" | "v4" | "rsens" => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
+        "expect" | "v3" | "v3mlp" | "v4" | "rsens" | "quant" => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
         "t5" => (args.get(3).cloned().unwrap_or("fixtures_val/features_val.csv".into()),
                  args.get(2).and_then(|s| s.parse::<u32>().ok()).expect("t5 can r_pct")),
         _ => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
@@ -280,7 +280,32 @@ fn main() {
                 }
             }
         }
-        _ => { eprintln!("[CFG][ERROR] mode phai la t1, t5, expect, v3, v3mlp, v4 hoac rsens"); std::process::exit(2); }
+        "quant" => {
+            // T10 vong 5 (muc 15): M4b voi head Q0 FP32 / Q1 FP16 / Q2 INT8+ban chinh / Q3 INT8 lam tron ngau nhien
+            use tinyol_core::head_quant::{MlpF16, MlpI8Master, MlpI8Sr};
+            let fold = args.get(3).cloned().unwrap_or("?".into());
+            let m16 = MlpHead::<16>::from_le_bytes(&std::fs::read(std::env::var("MLP16_W0_PATH").expect("can MLP16_W0_PATH")).expect("doc W0"))
+                .expect("W0 MLP16 hong");
+            let (f16, i8m, i8s) = (MlpF16::from_fp32(m16), MlpI8Master::from_fp32(m16), MlpI8Sr::from_fp32(m16));
+            for meth in ["Q0_fp32", "Q1_fp16", "Q2_i8_master", "Q3_i8_sr"] {
+                for &seed in SEEDS.iter() {
+                    for (lab, sname) in [(LabelSched::Spread, "roi"), (LabelSched::Burst, "dot")] {
+                        let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: true, der_alpha: 0.0, dual_stm: 0,
+                            learn: LearnCfg { sched: LearnSched::Interleaved, replay_on: true, frozen: false, budget: BUDGET, lr: LR, use_asm: false } };
+                        let r = match meth {
+                            "Q0_fp32" => run_v2::<100, _>(&rows, &q, &m16, &cfg, None),
+                            "Q1_fp16" => run_v2::<100, _>(&rows, &q, &f16, &cfg, None),
+                            "Q2_i8_master" => run_v2::<100, _>(&rows, &q, &i8m, &cfg, None),
+                            _ => run_v2::<100, _>(&rows, &q, &i8s, &cfg, None),
+                        };
+                        let finite = r.ba_new.is_finite() && r.forget.is_finite();
+                        println!("[QUANT] fold={} method={} seed={} sched={} ba_new={:.4} forget={:.4} ba_truoc={:.4} ba_sau={:.4} match={:.4} head_fnv={:08x} sat={} huu_han={}",
+                            fold, meth, seed, sname, r.ba_new, r.forget, r.ba_before, r.ba_after, r.match_pct, r.head_fnv, r.head_diag, finite);
+                    }
+                }
+            }
+        }
+        _ => { eprintln!("[CFG][ERROR] mode phai la t1, t5, expect, v3, v3mlp, v4, rsens hoac quant"); std::process::exit(2); }
     }
     println!("[CFG][DONE] mode={mode}");
 }
