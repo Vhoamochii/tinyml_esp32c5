@@ -36,6 +36,7 @@ pub struct V2Cfg {
     pub seed: u32,
     pub reservoir: bool,   // T10 (v3): R kieu reservoir; false = v2 (FIFO)
     pub der_alpha: f32,    // T10 vong 2: > 0 bat chung cat logit DER++; 0 = tat
+    pub dual_stm: usize,   // T10 vong 4: > 0 bat bo nho hai tang voi STM = dual_stm o; 0 = tat
 }
 
 #[derive(Clone, Debug, Default)]
@@ -139,6 +140,7 @@ pub fn run_v2<const K: usize, Hd: Head>(
         .expect("cau hinh vung nho khong hop le (b > K hoac C > K-b)");
     // Hat rieng cho reservoir: tach khoi chuoi quay so hoc lai (cung cong thuc tren bo)
     if cfg.reservoir { assert!(pool.set_reservoir(cfg.seed ^ 0xA5A5_5A5A), "reservoir can san mem va q_cap < K"); }
+    if cfg.dual_stm > 0 { assert!(pool.set_dual(cfg.seed ^ 0xA5A5_5A5A, cfg.dual_stm), "bo nho hai tang: cau hinh sai"); }
     let mut head = w0.clone();
     let mut learner = Learner::new(cfg.learn, K as u32);
     learner.set_der(cfg.der_alpha);

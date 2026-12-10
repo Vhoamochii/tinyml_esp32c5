@@ -22,9 +22,10 @@ pub struct Cell {
     pub state: CellState,
     pub age: u64,            // thoi diem gan vao o gan nhat
     pub logit: [f32; 3],     // T10 vong 2 (DER++): logit luu sau lan hoc dau; 0 khi khong dung
+    pub tier: u8,            // T10 vong 4: 0 = ngan han (STM) / thuong, 1 = dai han (LTM)
 }
 
-const EMPTY: Cell = Cell { id: 0, label: -1, z: [0; 16], state: CellState::Free, age: 0, logit: [0.0; 3] };
+const EMPTY: Cell = Cell { id: 0, label: -1, z: [0; 16], state: CellState::Free, age: 0, logit: [0.0; 3], tier: 0 };
 
 pub struct MemPool<const K: usize> {
     cells: [Cell; K],
@@ -60,6 +61,7 @@ pub struct MemPool<const K: usize> {
     res_rng: u32,            // xorshift32 rieng cua vung nho (PC va bo cung chuoi)
     pub r_seen: u32,         // so mau da hoc dau va duoc de nghi vao R
     pub res_rejects: u32,    // so mau khong duoc nhan vao R (xac suat res_cap / r_seen)
+    stm_cap: usize,          // T10 vong 4: > 0 bat bo nho hai tang (STM FIFO + LTM reservoir)
 }
 
 impl<const K: usize> MemPool<K> {
@@ -72,7 +74,7 @@ impl<const K: usize> MemPool<K> {
             drop_log: [(0, EvictReason::PushFull); 64], drop_len: 0, drop_total: 0,
             q_cap: K, hard: false, floor_blocks: 0, q_drops: 0, push_full: 0,
             peak_p: 0, peak_q: 0, peak_r: 0,
-            res_cap: 0, res_rng: 0, r_seen: 0, res_rejects: 0,
+            res_cap: 0, res_rng: 0, r_seen: 0, res_rejects: 0, stm_cap: 0,
         }
     }
 
@@ -105,6 +107,20 @@ impl<const K: usize> MemPool<K> {
         true
     }
     pub fn reservoir_cap(&self) -> usize { self.res_cap }
+
+    /// T10 vong 4: bo nho hai tang. R = STM (stm_cap o, FIFO) + LTM (K - q_cap - stm_cap o,
+    /// reservoir tren cac mau roi STM). Sai dieu kien (chia cung, q_cap = K, stm_cap = 0
+    /// hoac khong con o cho LTM) -> false, khong doi trang thai.
+    pub fn set_dual(&mut self, seed: u32, stm_cap: usize) -> bool {
+        if self.hard || self.q_cap >= K || stm_cap == 0 || stm_cap >= K - self.q_cap { return false; }
+        self.stm_cap = stm_cap;
+        self.res_cap = K - self.q_cap - stm_cap;
+        self.res_rng = if seed == 0 { 0x9E37_79B9 } else { seed };
+        true
+    }
+    pub fn count_tier(&self, tier: u8) -> usize {
+        self.cells.iter().filter(|c| c.state == CellState::Replay && c.tier == tier).count()
+    }
 
     pub fn q_cap(&self) -> usize { self.q_cap }
     pub fn is_hard(&self) -> bool { self.hard }
@@ -216,7 +232,7 @@ impl<const K: usize> MemPool<K> {
                 return Err(DropReason::PoolFull);
             }
         };
-        self.cells[slot] = Cell { id, label: -1, z, state: CellState::Pending, age: self.clock, logit: [0.0; 3] };
+        self.cells[slot] = Cell { id, label: -1, z, state: CellState::Pending, age: self.clock, logit: [0.0; 3], tier: 0 };
         self.next_id += 1;
         self.pushed += 1;
         self.note_peaks();
@@ -283,6 +299,7 @@ impl<const K: usize> MemPool<K> {
     pub fn promote_to_replay(&mut self, c: Cell) -> bool {
         self.clock += 1;
         if self.hard { return self.promote_hard(c); }
+        if self.stm_cap > 0 { return self.promote_dual(c); }
         if self.res_cap > 0 { return self.promote_reservoir(c); }
         let mut i = 0;
         while i < K {
@@ -291,6 +308,45 @@ impl<const K: usize> MemPool<K> {
                 return true;
             }
             i += 1;
+        }
+        self.note_drop(c.id, EvictReason::PromoteNoSlot);
+        false
+    }
+
+    /// T10 vong 4: STM day -> mau STM cu nhat duoc de nghi vao LTM theo Algorithm R
+    /// (n = so mau da roi STM); bi tu choi thi bo. Sau do mau moi vao o trong o STM.
+    fn promote_dual(&mut self, c: Cell) -> bool {
+        if self.count_tier(0) >= self.stm_cap {
+            let mut o = usize::MAX;
+            for i in 0..K {
+                let x = &self.cells[i];
+                if x.state == CellState::Replay && x.tier == 0 && (o == usize::MAX || x.age < self.cells[o].age) { o = i; }
+            }
+            self.r_seen += 1;
+            if self.count_tier(1) < self.res_cap {
+                self.cells[o].tier = 1;
+            } else {
+                let mut x = self.res_rng;
+                x ^= x << 13; x ^= x >> 17; x ^= x << 5;
+                self.res_rng = x;
+                let j = (x % self.r_seen) as usize;
+                if j < self.res_cap {
+                    let t = (0..K).filter(|&i| self.cells[i].state == CellState::Replay && self.cells[i].tier == 1).nth(j).unwrap();
+                    self.note_drop(self.cells[t].id, EvictReason::ResReplace);
+                    self.cells[t] = EMPTY;
+                    self.cells[o].tier = 1;
+                } else {
+                    self.res_rejects += 1;
+                    self.note_drop(self.cells[o].id, EvictReason::ResReject);
+                    self.cells[o] = EMPTY;
+                }
+            }
+        }
+        for i in 0..K {
+            if self.cells[i].state == CellState::Free {
+                self.cells[i] = Cell { state: CellState::Replay, age: self.clock, tier: 0, ..c };
+                return true;
+            }
         }
         self.note_drop(c.id, EvictReason::PromoteNoSlot);
         false

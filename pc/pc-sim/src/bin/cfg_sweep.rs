@@ -35,7 +35,7 @@ fn run_k<const K: usize>(rows: &[Row], q: &Quant, w0: &LinearHead<3>, v: &Varian
     let b = MemPool::<K>::floor_from_pct(v.r_pct);
     let qc = v.q_cap.min(K);
     if v.hard && qc > K - b { return None; } // de cuong: C <= K - b, bo qua neu vi pham
-    let cfg = V2Cfg { b, q_cap: qc, hard: v.hard, learn: lcfg(v), lab, seed, reservoir: false, der_alpha: 0.0 };
+    let cfg = V2Cfg { b, q_cap: qc, hard: v.hard, learn: lcfg(v), lab, seed, reservoir: false, der_alpha: 0.0, dual_stm: 0 };
     Some(run_v2::<K, _>(rows, q, w0, &cfg, None))
 }
 
@@ -125,7 +125,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mode = args.get(1).map(|s| s.as_str()).unwrap_or("t1");
     let (csv, r_sel) = match mode {
-        "expect" | "v3" | "v3mlp" => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
+        "expect" | "v3" | "v3mlp" | "v4" => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
         "t5" => (args.get(3).cloned().unwrap_or("fixtures_val/features_val.csv".into()),
                  args.get(2).and_then(|s| s.parse::<u32>().ok()).expect("t5 can r_pct")),
         _ => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
@@ -189,7 +189,7 @@ fn main() {
             // CHU Y: chi chay tren tap kiem thu trong luot T7 duy nhat (khoa truoc khi mo).
             for &seed in SEEDS.iter() {
                 for (lab, sname) in [(LabelSched::Spread, "roi"), (LabelSched::Burst, "dot")] {
-                    let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res_on, der_alpha: der_a,
+                    let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res_on, der_alpha: der_a, dual_stm: 0,
                         learn: LearnCfg { sched: LearnSched::Interleaved, replay_on: true, frozen: false, budget: BUDGET, lr: LR, use_asm: false } };
                     let r = run_v2::<100, _>(&rows, &q, &w0, &cfg, None);
                     println!("[EXPECT] seed={} sched={} ba_new={:.4} ba_truoc={:.4} ba_sau={:.4} forget={:.4} match={:.4} firsts={} tail_firsts={} replays={} q_drops={} miss={} wait_p50={} wait_p95={} pred_fnv={:08x} head_fnv={:08x}",
@@ -205,7 +205,7 @@ fn main() {
                                             ("M2_der", true, true, DER_ALPHA), ("tat_on", false, false, 0.0)] {
                 for &seed in SEEDS.iter() {
                     for (lab, sname) in [(LabelSched::Spread, "roi"), (LabelSched::Burst, "dot")] {
-                        let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res, der_alpha: da,
+                        let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res, der_alpha: da, dual_stm: 0,
                             learn: LearnCfg { sched: LearnSched::Interleaved, replay_on: rep_on, frozen: false, budget: BUDGET, lr: LR, use_asm: false } };
                         let r = run_v2::<100, _>(&rows, &q, &w0, &cfg, None);
                         println!("[V3] fold={} method={} seed={} sched={} ba_new={:.4} ba_truoc={:.4} ba_sau={:.4} forget={:.4} match={:.4} replays={} r_old={:?} pred_fnv={:08x} head_fnv={:08x}",
@@ -224,7 +224,7 @@ fn main() {
             for (meth, res) in [("M3a_mlp_fifo", false), ("M3b_mlp_res", true)] {
                 for &seed in SEEDS.iter() {
                     for (lab, sname) in [(LabelSched::Spread, "roi"), (LabelSched::Burst, "dot")] {
-                        let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res, der_alpha: 0.0,
+                        let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res, der_alpha: 0.0, dual_stm: 0,
                             learn: LearnCfg { sched: LearnSched::Interleaved, replay_on: true, frozen: false, budget: BUDGET, lr: LR, use_asm: false } };
                         let r = run_v2::<100, _>(&rows, &q, &m0, &cfg, None);
                         println!("[V3] fold={} method={} seed={} sched={} ba_new={:.4} ba_truoc={:.4} ba_sau={:.4} forget={:.4} match={:.4} replays={} r_old={:?} pred_fnv={:08x} head_fnv={:08x}",
@@ -234,7 +234,29 @@ fn main() {
                 }
             }
         }
-        _ => { eprintln!("[CFG][ERROR] mode phai la t1, t5, expect, v3 hoac v3mlp"); std::process::exit(2); }
+        "v4" => {
+            // T10 vong 4: M4a MLP8 + bo nho hai tang (STM 40), M4b MLP16 + reservoir 80
+            let fold = args.get(3).cloned().unwrap_or("?".into());
+            let rd = |k: &str| std::fs::read(std::env::var(k).unwrap_or_else(|_| panic!("can {k}"))).expect("doc W0");
+            let m8 = MlpHead::<8>::from_le_bytes(&rd("MLP_W0_PATH")).expect("W0 MLP8 hong");
+            let m16 = MlpHead::<16>::from_le_bytes(&rd("MLP16_W0_PATH")).expect("W0 MLP16 hong");
+            println!("[CFG][MLP] fnv8={:08x} fnv16={:08x}", m8.fnv32(), m16.fnv32());
+            for meth in ["M4a_mlp8_dual", "M4b_mlp16_res"] {
+                for &seed in SEEDS.iter() {
+                    for (lab, sname) in [(LabelSched::Spread, "roi"), (LabelSched::Burst, "dot")] {
+                        let a = meth == "M4a_mlp8_dual";
+                        let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: !a, der_alpha: 0.0,
+                            dual_stm: if a { 40 } else { 0 },
+                            learn: LearnCfg { sched: LearnSched::Interleaved, replay_on: true, frozen: false, budget: BUDGET, lr: LR, use_asm: false } };
+                        let r = if a { run_v2::<100, _>(&rows, &q, &m8, &cfg, None) } else { run_v2::<100, _>(&rows, &q, &m16, &cfg, None) };
+                        println!("[V3] fold={} method={} seed={} sched={} ba_new={:.4} ba_truoc={:.4} ba_sau={:.4} forget={:.4} match={:.4} replays={} r_old={:?} pred_fnv={:08x} head_fnv={:08x}",
+                            fold, meth, seed, sname, r.ba_new, r.ba_before, r.ba_after, r.forget, r.match_pct, r.replays,
+                            r.r_old_at_switch, r.pred_fnv, r.head_fnv);
+                    }
+                }
+            }
+        }
+        _ => { eprintln!("[CFG][ERROR] mode phai la t1, t5, expect, v3, v3mlp hoac v4"); std::process::exit(2); }
     }
     println!("[CFG][DONE] mode={mode}");
 }
