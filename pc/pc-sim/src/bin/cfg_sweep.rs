@@ -191,7 +191,12 @@ fn main() {
                 for (lab, sname) in [(LabelSched::Spread, "roi"), (LabelSched::Burst, "dot")] {
                     let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res_on, der_alpha: der_a, dual_stm: 0,
                         learn: LearnCfg { sched: LearnSched::Interleaved, replay_on: true, frozen: false, budget: BUDGET, lr: LR, use_asm: false } };
-                    let r = run_v2::<100, _>(&rows, &q, &w0, &cfg, None);
+                    // T10: HEAD=mlp16 -> W0 MLP16 tu MLP16_W0_PATH (firmware feature m4b)
+                    let r = if std::env::var("HEAD").map(|v| v == "mlp16").unwrap_or(false) {
+                        let m16 = MlpHead::<16>::from_le_bytes(&std::fs::read(std::env::var("MLP16_W0_PATH").expect("can MLP16_W0_PATH")).expect("doc W0"))
+                            .expect("W0 MLP16 hong");
+                        run_v2::<100, _>(&rows, &q, &m16, &cfg, None)
+                    } else { run_v2::<100, _>(&rows, &q, &w0, &cfg, None) };
                     println!("[EXPECT] seed={} sched={} ba_new={:.4} ba_truoc={:.4} ba_sau={:.4} forget={:.4} match={:.4} firsts={} tail_firsts={} replays={} q_drops={} miss={} wait_p50={} wait_p95={} pred_fnv={:08x} head_fnv={:08x}",
                         seed, sname, r.ba_new, r.ba_before, r.ba_after, r.forget, r.match_pct, r.firsts, r.tail_firsts, r.replays,
                         r.q_drops, r.miss, r.wait_p50, r.wait_p95, r.pred_fnv, r.head_fnv);

@@ -26,7 +26,9 @@ use esp_hal::clock::CpuClock;
 use esp_hal::main;
 use esp_hal::time::Instant;
 use esp_hal::uart::{Config, Uart};
-use fw_esp32c5::algo::{CellState, LearnCfg, LearnEvent, LearnSched, Learner, LinearHead, MemPool, Quant};
+use fw_esp32c5::algo::{CellState, LearnCfg, LearnEvent, LearnSched, Learner, LinearHead, MemPool, MlpHead, Quant};
+#[allow(unused_imports)]
+use fw_esp32c5::algo::Head;
 use fw_esp32c5::bench::{ba_bearing, fnv_byte, is_reserve, Blob, FmtBuf, Hist};
 
 esp_bootloader_esp_idf::esp_app_desc!();
@@ -35,7 +37,19 @@ esp_bootloader_esp_idf::esp_app_desc!();
 const BLOB: &[u8] = include_bytes!("../../data/stream.bin");
 #[cfg(feature = "cfgset")]
 const BLOB: &[u8] = include_bytes!("../../data/stream_config.bin");
+#[cfg(not(feature = "m4b"))]
 const W0: &[u8] = include_bytes!("../../data/head_w0.bin");
+#[cfg(feature = "m4b")]
+const W0: &[u8] = include_bytes!("../../data/mlp16_w0.bin");
+/// T10: kieu head theo feature; m4b = MLP 16-16-3 + reservoir (docs/T10 muc 13)
+#[cfg(not(feature = "m4b"))]
+type Hd = LinearHead<3>;
+#[cfg(feature = "m4b")]
+type Hd = MlpHead<16>;
+#[cfg(not(feature = "m4b"))]
+const HEAD_NAME: &str = "tuyen_tinh_fifo";
+#[cfg(feature = "m4b")]
+const HEAD_NAME: &str = "mlp16_reservoir";
 
 const CASE: u8 = 1;
 const K: usize = 100;
@@ -121,7 +135,17 @@ fn apply_labels(pool: &mut MemPool<K>, s: &[u8], mut i: usize, step: u32, ring: 
     }
 }
 
-fn eval_reserve(b: &Blob, head: &LinearHead<3>, q: &Quant, bear_cls: &[u8; 8]) -> f64 {
+/// Tao vung nho cho mot luot; m4b bat reservoir voi hat seed ^ 0xA5A55A5A (giong protocol_v2 PC).
+fn new_pool(b: usize, seed: u32) -> Option<MemPool<K>> {
+    #[allow(unused_mut)]
+    let mut p = MemPool::<K>::with_policy(b, Q_CAP, false)?;
+    #[cfg(feature = "m4b")]
+    { if !p.set_reservoir(seed ^ 0xA5A5_5A5A) { return None; } }
+    let _ = seed;
+    Some(p)
+}
+
+fn eval_reserve(b: &Blob, head: &Hd, q: &Quant, bear_cls: &[u8; 8]) -> f64 {
     let mut ok = [0u32; 8];
     let mut tot = [0u32; 8];
     let mut i = 0;
@@ -144,7 +168,7 @@ fn main() -> ! {
     let mut u = uart.with_rx(p.GPIO12);
     let mut out: FmtBuf<320> = FmtBuf::new();
 
-    let (Some(blob), Some(w0)) = (Blob::parse(BLOB), LinearHead::<3>::from_le_bytes(W0)) else {
+    let (Some(blob), Some(w0)) = (Blob::parse(BLOB), Hd::from_le_bytes(W0)) else {
         send(&mut u, b"[T7][ERROR] blob hoac W0 hong\n");
         loop {}
     };
@@ -158,8 +182,8 @@ fn main() -> ! {
         i += 1;
     }
     let b_floor = MemPool::<K>::floor_from_pct(R_PCT);
-    let _ = write!(out, "[T7][START] case={} K={} r={}% b={} q_cap={} budget={} lr={} sched=xen_ke asm=false w0_fnv={:08x}\nREADY\n",
-        CASE, K, R_PCT, b_floor, Q_CAP, BUDGET, LR, w0.fnv32());
+    let _ = write!(out, "[T7][START] case={} K={} r={}% b={} q_cap={} budget={} lr={} sched=xen_ke asm=false head={} w0_fnv={:08x}\nREADY\n",
+        CASE, K, R_PCT, b_floor, Q_CAP, BUDGET, LR, HEAD_NAME, w0.fnv32());
     send(&mut u, out.as_bytes());
 
     let stack_start = core::ptr::addr_of!(_stack_start) as usize;
@@ -174,8 +198,8 @@ fn main() -> ! {
     let pool_slot = unsafe { &mut *POOL.0.get() };
     let (hp, hu, hl) = unsafe { (&mut *HP.0.get(), &mut *HU.0.get(), &mut *HL.0.get()) };
     let lcfg = LearnCfg { sched: LearnSched::Interleaved, replay_on: true, frozen: false, budget: BUDGET, lr: LR, use_asm: false };
-    *pool_slot = MemPool::<K>::with_policy(b_floor, Q_CAP, false);
-    let mut head = w0.snapshot();
+    *pool_slot = new_pool(b_floor, 42);
+    let mut head = w0.clone();
     let mut lrn = Learner::new(lcfg, K as u32);
     let mut rnd: u32 = 42;
     let mut seed: u32 = 42;
@@ -202,8 +226,8 @@ fn main() -> ! {
             b'R' => {
                 let (s, _, ok) = next_int(line, 1);
                 seed = if ok && s > 0 { s as u32 } else { 42 };
-                *pool_slot = MemPool::<K>::with_policy(b_floor, Q_CAP, false);
-                head = w0.snapshot();
+                *pool_slot = new_pool(b_floor, seed);
+                head = w0.clone();
                 lrn = Learner::new(lcfg, K as u32);
                 rnd = seed;
                 step = 0; switch_id = u32::MAX; ba_before = 0.0; ba_after = 0.0; ba_after2 = 0.0;
@@ -214,7 +238,7 @@ fn main() -> ! {
             }
             b'C' => {
                 switch_id = step;
-                ba_before = eval_reserve(&blob, &head.snapshot(), &q, &bear_cls);
+                ba_before = eval_reserve(&blob, &head.clone(), &q, &bear_cls);
                 pool.for_each_cell(|c| {
                     if c.state == CellState::Replay && c.id < switch_id && (c.label as usize) < 3 { r_old[c.label as usize] += 1; }
                 });
@@ -260,7 +284,7 @@ fn main() -> ! {
                 send(&mut u, &r);
             }
             b'E' => {
-                let snap = head.snapshot();
+                let snap = head.clone();
                 ba_after = eval_reserve(&blob, &snap, &q, &bear_cls);
                 ba_after2 = eval_reserve(&blob, &snap, &q, &bear_cls);
                 head_fnv = snap.fnv32();

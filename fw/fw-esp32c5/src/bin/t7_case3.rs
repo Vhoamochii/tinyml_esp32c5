@@ -20,7 +20,9 @@ use esp_hal::clock::CpuClock;
 use esp_hal::main;
 use esp_hal::time::Instant;
 use esp_println::println;
-use fw_esp32c5::algo::{CellState, LearnCfg, LearnEvent, LearnSched, Learner, LinearHead, MemPool, Quant};
+use fw_esp32c5::algo::{CellState, LearnCfg, LearnEvent, LearnSched, Learner, LinearHead, MemPool, MlpHead, Quant};
+#[allow(unused_imports)]
+use fw_esp32c5::algo::Head;
 use fw_esp32c5::bench::{ba_bearing, fnv_byte, is_reserve, Blob, Hist};
 
 esp_bootloader_esp_idf::esp_app_desc!();
@@ -33,7 +35,19 @@ const BLOB: &[u8] = include_bytes!("../../data/stream_config.bin");
 const SET: &str = "test";
 #[cfg(feature = "cfgset")]
 const SET: &str = "config";
+#[cfg(not(feature = "m4b"))]
 const W0: &[u8] = include_bytes!("../../data/head_w0.bin");
+#[cfg(feature = "m4b")]
+const W0: &[u8] = include_bytes!("../../data/mlp16_w0.bin");
+/// T10: kieu head theo feature; m4b = MLP 16-16-3 + reservoir (docs/T10 muc 13)
+#[cfg(not(feature = "m4b"))]
+type Hd = LinearHead<3>;
+#[cfg(feature = "m4b")]
+type Hd = MlpHead<16>;
+#[cfg(not(feature = "m4b"))]
+const HEAD_NAME: &str = "tuyen_tinh_fifo";
+#[cfg(feature = "m4b")]
+const HEAD_NAME: &str = "mlp16_reservoir";
 
 const CASE: u8 = 3;
 const USE_ASM: bool = true;
@@ -79,7 +93,17 @@ fn deliver(pool: &mut MemPool<K>, s: usize, burst: bool, n: usize, cls: &[u8; MA
     }
 }
 
-fn eval_reserve(b: &Blob, head: &LinearHead<3>, q: &Quant, bear_cls: &[u8; 8]) -> f64 {
+/// Tao vung nho cho mot luot; m4b bat reservoir voi hat seed ^ 0xA5A55A5A (giong protocol_v2 PC).
+fn new_pool(b: usize, seed: u32) -> Option<MemPool<K>> {
+    #[allow(unused_mut)]
+    let mut p = MemPool::<K>::with_policy(b, Q_CAP, false)?;
+    #[cfg(feature = "m4b")]
+    { if !p.set_reservoir(seed ^ 0xA5A5_5A5A) { return None; } }
+    let _ = seed;
+    Some(p)
+}
+
+fn eval_reserve(b: &Blob, head: &Hd, q: &Quant, bear_cls: &[u8; 8]) -> f64 {
     let mut ok = [0u32; 8];
     let mut tot = [0u32; 8];
     let mut i = 0;
@@ -101,8 +125,9 @@ fn main() -> ! {
     let b_floor = MemPool::<K>::floor_from_pct(R_PCT);
     println!("[T7][START] case={} set={} K={} r={}% b={} q_cap={} budget={} lr={} sched=xen_ke asm={} deadline_us={}",
         CASE, SET, K, R_PCT, b_floor, Q_CAP, BUDGET, LR, USE_ASM, DEADLINE_US);
+    println!("[T7][HEAD] {} head_bytes={}", HEAD_NAME, core::mem::size_of::<Hd>());
     let Some(blob) = Blob::parse(BLOB) else { println!("[T7][ERROR] blob hong"); loop {} };
-    let Some(w0) = LinearHead::<3>::from_le_bytes(W0) else { println!("[T7][ERROR] W0 hong"); loop {} };
+    let Some(w0) = Hd::from_le_bytes(W0) else { println!("[T7][ERROR] W0 hong"); loop {} };
     if blob.n_rows > MAX_ROWS { println!("[T7][ERROR] blob vuot MAX_ROWS"); loop {} }
     let mut q = Quant::identity();
     for s in q.scale.iter_mut() { *s = 4.0f32 / 127.0f32; }
@@ -140,9 +165,9 @@ fn main() -> ! {
     for &seed in SEEDS.iter() {
         for burst in [false, true] {
             let sched = if burst { "dot" } else { "roi" };
-            *pool_slot = MemPool::<K>::with_policy(b_floor, Q_CAP, false);
+            *pool_slot = new_pool(b_floor, seed);
             let Some(pool) = pool_slot.as_mut() else { println!("[T7][ERROR] cau hinh vung nho"); loop {} };
-            let mut head = w0.snapshot();
+            let mut head = w0.clone();
             let mut lr_ = Learner::new(lcfg, K as u32);
             let mut rnd = seed;
             let mut ok = [0u32; 8];
@@ -165,7 +190,7 @@ fn main() -> ! {
                 if is_reserve(cond, rec) { continue; }
                 if cond == 1 && !switched {
                     switched = true;
-                    ba_before = eval_reserve(&blob, &head.snapshot(), &q, &bear_cls);
+                    ba_before = eval_reserve(&blob, &head.clone(), &q, &bear_cls);
                     pool.for_each_cell(|c| {
                         if c.state == CellState::Replay && (c.id as usize) < n && s_cls[c.id as usize] & 0x80 == 0 && (c.label as usize) < 3 {
                             r_old[c.label as usize] += 1;
@@ -200,7 +225,7 @@ fn main() -> ! {
                 }
                 step += 1;
             }
-            let snap = head.snapshot();
+            let snap = head.clone();
             let ba_after = eval_reserve(&blob, &snap, &q, &bear_cls);
             let ba_after2 = eval_reserve(&blob, &snap, &q, &bear_cls);
             let head_fnv = snap.fnv32();
