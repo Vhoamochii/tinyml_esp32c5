@@ -44,12 +44,32 @@ const W0: &[u8] = include_bytes!("../../data/mlp16_w0.bin");
 /// T10: kieu head theo feature; m4b = MLP 16-16-3 + reservoir (docs/T10 muc 13)
 #[cfg(not(feature = "m4b"))]
 type Hd = LinearHead<3>;
-#[cfg(feature = "m4b")]
+#[cfg(all(feature = "m4b", not(any(feature = "q3", feature = "q3i", feature = "q3i_asm"))))]
 type Hd = MlpHead<16>;
+#[cfg(feature = "q3")]
+type Hd = fw_esp32c5::algo::MlpQ3Packed<16>;
+#[cfg(feature = "q3i")]
+type Hd = fw_esp32c5::algo::MlpQ3i<16, false>;
+#[cfg(feature = "q3i_asm")]
+type Hd = fw_esp32c5::algo::MlpQ3i<16, true>;
 #[cfg(not(feature = "m4b"))]
 const HEAD_NAME: &str = "tuyen_tinh_fifo";
-#[cfg(feature = "m4b")]
+#[cfg(all(feature = "m4b", not(any(feature = "q3", feature = "q3i", feature = "q3i_asm"))))]
 const HEAD_NAME: &str = "mlp16_reservoir";
+#[cfg(feature = "q3")]
+const HEAD_NAME: &str = "q3_int8_sothucmem";
+#[cfg(feature = "q3i")]
+const HEAD_NAME: &str = "q3i_int8_songuyen_rust";
+#[cfg(feature = "q3i_asm")]
+const HEAD_NAME: &str = "q3i_int8_songuyen_asm";
+
+/// Nap W0: MLP16 FP32 roi doi sang kieu luu cua head (T10 vong 6, muc 16).
+fn load_w0(b: &[u8]) -> Option<Hd> {
+    #[cfg(not(any(feature = "q3", feature = "q3i", feature = "q3i_asm")))]
+    { Hd::from_le_bytes(b) }
+    #[cfg(any(feature = "q3", feature = "q3i", feature = "q3i_asm"))]
+    { MlpHead::<16>::from_le_bytes(b).map(|m| Hd::from_fp32(&m)) }
+}
 
 const CASE: u8 = 1;
 const K: usize = 100;
@@ -168,7 +188,7 @@ fn main() -> ! {
     let mut u = uart.with_rx(p.GPIO12);
     let mut out: FmtBuf<320> = FmtBuf::new();
 
-    let (Some(blob), Some(w0)) = (Blob::parse(BLOB), Hd::from_le_bytes(W0)) else {
+    let (Some(blob), Some(w0)) = (Blob::parse(BLOB), load_w0(W0)) else {
         send(&mut u, b"[T7][ERROR] blob hoac W0 hong\n");
         loop {}
     };
