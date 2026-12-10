@@ -27,8 +27,8 @@ fn happy_deterministic_and_inventory() {
     let (rows, q, w0) = setup();
     for (lab, qc, bud) in [(LabelSched::Spread, 20, 4), (LabelSched::Burst, 6, 1), (LabelSched::Burst, 20, 0)] {
         let c = cfg(qc, bud, lab, false, LearnSched::Interleaved);
-        let a = run_v2::<100>(&rows, &q, &w0, &c, None);
-        let b = run_v2::<100>(&rows, &q, &w0, &c, None);
+        let a = run_v2::<100, _>(&rows, &q, &w0, &c, None);
+        let b = run_v2::<100, _>(&rows, &q, &w0, &c, None);
         rep("H_det_pred_fnv", a.pred_fnv, b.pred_fnv);
         rep("H_det_head_fnv", a.head_fnv, b.head_fnv);
         rep("H_eval_twice_same", a.ba_after, a.ba_after2);
@@ -45,8 +45,8 @@ fn happy_deterministic_and_inventory() {
 #[test]
 fn happy_rust_eq_asm() {
     let (rows, q, w0) = setup();
-    let a = run_v2::<100>(&rows, &q, &w0, &cfg(20, 4, LabelSched::Burst, false, LearnSched::QFirst), None);
-    let b = run_v2::<100>(&rows, &q, &w0, &cfg(20, 4, LabelSched::Burst, true, LearnSched::QFirst), None);
+    let a = run_v2::<100, _>(&rows, &q, &w0, &cfg(20, 4, LabelSched::Burst, false, LearnSched::QFirst), None);
+    let b = run_v2::<100, _>(&rows, &q, &w0, &cfg(20, 4, LabelSched::Burst, true, LearnSched::QFirst), None);
     rep("H_asm_pred_fnv", a.pred_fnv, b.pred_fnv);
     rep("H_asm_head_fnv", a.head_fnv, b.head_fnv);
 }
@@ -55,7 +55,7 @@ fn happy_rust_eq_asm() {
 fn edge_no_n09_and_small_k() {
     let (rows, q, w0) = setup();
     let n15: Vec<Row> = rows.into_iter().filter(|r| r.cond == "N15_M07_F10").collect();
-    let r = run_v2::<12>(&n15, &q, &w0, &cfg(6, 4, LabelSched::Spread, false, LearnSched::Interleaved), None);
+    let r = run_v2::<12, _>(&n15, &q, &w0, &cfg(6, 4, LabelSched::Spread, false, LearnSched::Interleaved), None);
     rep("E_no_switch_forget0", 0.0, r.forget);
     rep("E_no_n09_ba_new0", 0.0, r.ba_new);
     rep("E_peak_total_le_K", true, (r.peak_p + r.peak_q) as usize <= 12);
@@ -69,5 +69,5 @@ fn error_hard_c_gt_k_minus_b() {
     c.hard = true;
     c.b = 90; // C=20 > K-b=10
     println!("[TEST][ProtoV2][error_hard] expected=panic actual=panic PASS");
-    let _ = run_v2::<100>(&rows, &q, &w0, &c, None);
+    let _ = run_v2::<100, _>(&rows, &q, &w0, &c, None);
 }

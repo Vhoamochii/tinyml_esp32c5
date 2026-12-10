@@ -9,7 +9,7 @@
 //! Parity PC-bo: pred_fnv (FNV-1a tren day lop du doan theo ID) va head_fnv
 //! (bit FP32 cua W,b tai moc "sau") phai trung voi log cua bo.
 
-use crate::head_linear::{LinearHead, Quant};
+use crate::head_linear::{Head, Quant};
 use crate::mem_pool::{CellState, MemPool};
 use crate::stream_runner::Row;
 use tinyol_core::learner::{LearnCfg, LearnEvent, Learner};
@@ -105,7 +105,7 @@ pub fn ba_bearing(ok_tot: &[(u8, u32, u32)]) -> f64 {
     if k > 0 { 100.0 * acc / k as f64 } else { 0.0 }
 }
 
-fn eval_reserve(reserve: &[&Row], names: &[String], head: &LinearHead<3>, q: &Quant) -> f64 {
+fn eval_reserve<Hd: Head>(reserve: &[&Row], names: &[String], head: &Hd, q: &Quant) -> f64 {
     let mut v: Vec<(u8, u32, u32)> = names.iter().map(|_| (0u8, 0, 0)).collect();
     for r in reserve {
         let bi = names.iter().position(|n| *n == r.bearing).unwrap();
@@ -127,8 +127,8 @@ fn pct(v: &mut Vec<u64>, p: usize) -> u64 {
 /// Su kien theo ID cho nhat ky T9: (buoc, ID, loai, gia tri).
 pub type Journal = Vec<(usize, u32, &'static str, i32)>;
 
-pub fn run_v2<const K: usize>(
-    rows: &[Row], q: &Quant, w0: &LinearHead<3>, cfg: &V2Cfg, mut journal: Option<&mut Journal>,
+pub fn run_v2<const K: usize, Hd: Head>(
+    rows: &[Row], q: &Quant, w0: &Hd, cfg: &V2Cfg, mut journal: Option<&mut Journal>,
 ) -> V2Result {
     let reserve: Vec<&Row> = rows.iter().filter(|r| is_reserve(r)).collect();
     let stream: Vec<&Row> = rows.iter().filter(|r| !is_reserve(r)).collect();
@@ -139,7 +139,7 @@ pub fn run_v2<const K: usize>(
         .expect("cau hinh vung nho khong hop le (b > K hoac C > K-b)");
     // Hat rieng cho reservoir: tach khoi chuoi quay so hoc lai (cung cong thuc tren bo)
     if cfg.reservoir { assert!(pool.set_reservoir(cfg.seed ^ 0xA5A5_5A5A), "reservoir can san mem va q_cap < K"); }
-    let mut head = w0.snapshot();
+    let mut head = w0.clone();
     let mut learner = Learner::new(cfg.learn, K as u32);
     learner.set_der(cfg.der_alpha);
     let mut rnd = if cfg.seed == 0 { 0x9E37_79B9 } else { cfg.seed };
@@ -179,7 +179,7 @@ pub fn run_v2<const K: usize>(
     for (step, row) in stream.iter().enumerate() {
         if row.cond == "N09_M07_F10" && !switched {
             switched = true;
-            res.ba_before = eval_reserve(&reserve, &names, &head.snapshot(), q);
+            res.ba_before = eval_reserve(&reserve, &names, &head.clone(), q);
             pool.for_each_cell(|c| {
                 if c.state == CellState::Replay && (c.id as usize) < n
                     && stream[c.id as usize].cond == "N15_M07_F10" && (c.label as usize) < 3 {
@@ -212,7 +212,7 @@ pub fn run_v2<const K: usize>(
     }
 
     // Moc "sau": buoc phat cuoi, truoc khi xa not Q
-    let snap = head.snapshot();
+    let snap = head.clone();
     res.ba_after = eval_reserve(&reserve, &names, &snap, q);
     res.ba_after2 = eval_reserve(&reserve, &names, &snap, q);
     res.head_fnv = snap.fnv32();

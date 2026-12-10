@@ -12,7 +12,7 @@
 //! CUNG mot ham -> chung minh parity bang ma kiem tra thay vi doi chieu tay.
 //! Su kien theo ID duoc day qua closure `ev` (khong alloc, hop no_std).
 
-use crate::head_linear::{LinearHead, Quant};
+use crate::head_linear::{Head, Quant};
 use crate::mem_pool::MemPool;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -68,8 +68,8 @@ impl Learner {
     }
 
     /// Mot lan on: tieu 1 quyen neu co mau du dieu kien. Tra true neu da on.
-    fn try_replay<const K: usize>(
-        &mut self, pool: &mut MemPool<K>, head: &mut LinearHead<3>, q: &Quant, rnd: &mut u32,
+    fn try_replay<const K: usize, Hd: Head>(
+        &mut self, pool: &mut MemPool<K>, head: &mut Hd, q: &Quant, rnd: &mut u32,
         ev: &mut dyn FnMut(LearnEvent, u32),
     ) -> bool {
         if !self.cfg.replay_on || self.credits == 0 { return false; }
@@ -92,8 +92,8 @@ impl Learner {
     }
 
     /// Phuc vu mot buoc: hoc dau tu Q (FIFO theo tuoi) va on theo lich.
-    pub fn step<const K: usize>(
-        &mut self, pool: &mut MemPool<K>, head: &mut LinearHead<3>, q: &Quant, rnd: &mut u32,
+    pub fn step<const K: usize, Hd: Head>(
+        &mut self, pool: &mut MemPool<K>, head: &mut Hd, q: &Quant, rnd: &mut u32,
         ev: &mut dyn FnMut(LearnEvent, u32),
     ) -> StepOut {
         let mut out = StepOut::default();
@@ -109,7 +109,7 @@ impl Learner {
             self.firsts += 1;
             ev(LearnEvent::First, c.id);
             if self.der_alpha > 0.0 {
-                c.logit = head.scores(&LinearHead::<3>::dequant(c.z, q));
+                c.logit = head.logits(c.z, q);
             }
             pool.promote_to_replay(c);
             let before = self.credits;

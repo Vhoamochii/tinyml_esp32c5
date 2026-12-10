@@ -20,6 +20,7 @@ impl Quant {
     }
 }
 
+#[derive(Clone, Copy)]
 pub struct LinearHead<const C: usize> {
     pub w: [[f32; N_FEATURES]; C],
     pub b: [f32; C],
@@ -200,6 +201,30 @@ impl<const C: usize> LinearHead<C> {
     pub fn snapshot(&self) -> Self {
         Self { w: self.w, b: self.b }
     }
+}
+
+/// T10 vong 3: giao dien chung cho head tuyen tinh va MLP de Learner/protocol dung chung.
+/// LinearHead<3> chi chuyen tiep sang phuong thuc san co -> hanh vi v2 giu nguyen bit.
+pub trait Head: Clone {
+    fn predict(&self, z_i8: [i8; N_FEATURES], q: &Quant) -> u8;
+    fn sgd_step(&mut self, z_i8: [i8; N_FEATURES], q: &Quant, label: u8, lr: f32) -> f32;
+    fn sgd_step_distill(&mut self, z_i8: [i8; N_FEATURES], q: &Quant, label: u8, lr: f32,
+                        alpha: f32, target: [f32; 3]) -> f32;
+    fn logits(&self, z_i8: [i8; N_FEATURES], q: &Quant) -> [f32; 3];
+    fn fnv32(&self) -> u32;
+}
+
+impl Head for LinearHead<3> {
+    fn predict(&self, z_i8: [i8; N_FEATURES], q: &Quant) -> u8 { LinearHead::<3>::predict(self, z_i8, q) }
+    fn sgd_step(&mut self, z_i8: [i8; N_FEATURES], q: &Quant, label: u8, lr: f32) -> f32 {
+        LinearHead::<3>::sgd_step(self, z_i8, q, label, lr)
+    }
+    fn sgd_step_distill(&mut self, z_i8: [i8; N_FEATURES], q: &Quant, label: u8, lr: f32,
+                        alpha: f32, target: [f32; 3]) -> f32 {
+        LinearHead::<3>::sgd_step_distill(self, z_i8, q, label, lr, alpha, target)
+    }
+    fn logits(&self, z_i8: [i8; N_FEATURES], q: &Quant) -> [f32; 3] { self.scores(&Self::dequant(z_i8, q)) }
+    fn fnv32(&self) -> u32 { LinearHead::<3>::fnv32(self) }
 }
 
 /// Gia tri vang de cuong muc 4: C=2, W=b=0, mau (1,0) nhan 1, lr=0.1.
