@@ -11,7 +11,7 @@
 
 use crate::head_linear::{Head, Quant};
 use crate::mem_pool::{CellState, MemPool};
-use crate::stream_runner::Row;
+use crate::stream_runner::{RollingBa, Row, SUSTAIN_W};
 use tinyol_core::learner::{LearnCfg, LearnEvent, Learner};
 
 pub const MAX_DELAY: usize = 8;
@@ -73,6 +73,34 @@ pub struct V2Result {
     pub head_diag: u32,
     pub per_bearing: Vec<(String, u8, u32, u32)>,
     pub r_old_at_switch: [u32; 3], // so o R chua mau N15 theo lop tai buoc doi toc do
+    /// Hang muc B: tap cham quen truoc/sau doi toc do - ma tran nham lan [that][du doan] va (o, lop, dung, tong)
+    pub conf_before: [[u32; 3]; 3],
+    pub conf_after: [[u32; 3]; 3],
+    pub pb_before: Vec<(String, u8, u32, u32)>,
+    pub pb_after: Vec<(String, u8, u32, u32)>,
+    /// Hang muc B: (so mau N09 da den, so o R con mau N15) moi TRACE_EVERY mau N09
+    pub r_old_trace: Vec<(u32, u32)>,
+    /// D16: so mau N09 den khi BA cua so truot ROLL_W lan dau >= ba_before; ben vung = SUSTAIN_W cua so lien tiep
+    pub recovery_first: Option<usize>,
+    pub recovery_sus: Option<usize>,
+}
+
+pub const TRACE_EVERY: usize = 250;
+
+/// Hang muc B: chi tiet tap cham quen theo o va ma tran nham lan (khong doi trang thai head).
+fn reserve_detail<Hd: Head>(reserve: &[&Row], names: &[String], head: &Hd, q: &Quant)
+    -> (Vec<(String, u8, u32, u32)>, [[u32; 3]; 3]) {
+    let mut v: Vec<(String, u8, u32, u32)> = names.iter().map(|n| (n.clone(), 0, 0, 0)).collect();
+    let mut cm = [[0u32; 3]; 3];
+    for r in reserve {
+        let bi = names.iter().position(|n| *n == r.bearing).unwrap();
+        let p = head.predict(r.z, q);
+        v[bi].1 = r.cls;
+        v[bi].3 += 1;
+        if p == r.cls { v[bi].2 += 1; }
+        if (r.cls as usize) < 3 && (p as usize) < 3 { cm[r.cls as usize][p as usize] += 1; }
+    }
+    (v, cm)
 }
 
 /// Buoc nhan ve cua ID (de cuong muc 5): nhom 9, vi tri j; rai tre j, dot tre 8-j.
@@ -155,6 +183,7 @@ pub fn run_v2<const K: usize, Hd: Head>(
     let mut waits: Vec<u64> = Vec::new();
     let mut pred_fnv: u32 = 0x811C_9DC5;
     let mut switched = false;
+    let (mut roll, mut n09, mut consec) = (RollingBa::new(), 0usize, 0usize);
 
     let deliver = |pool: &mut MemPool<K>, s: usize, label_step: &mut Vec<usize>,
                        journal: &mut Option<&mut Journal>| {
@@ -184,6 +213,7 @@ pub fn run_v2<const K: usize, Hd: Head>(
         if row.cond == "N09_M07_F10" && !switched {
             switched = true;
             res.ba_before = eval_reserve(&reserve, &names, &head.clone(), q);
+            (res.pb_before, res.conf_before) = reserve_detail(&reserve, &names, &head, q);
             pool.for_each_cell(|c| {
                 if c.state == CellState::Replay && (c.id as usize) < n
                     && stream[c.id as usize].cond == "N15_M07_F10" && (c.label as usize) < 3 {
@@ -199,6 +229,22 @@ pub fn run_v2<const K: usize, Hd: Head>(
             pb[bi].0 = row.cls;
             pb[bi].2 += 1;
             if pred == row.cls { pb[bi].1 += 1; }
+            // Hang muc B: dem R con mau N15 (truoc push) va D16 phuc hoi theo cua so truot
+            if n09 % TRACE_EVERY == 0 {
+                let mut c = 0u32;
+                pool.for_each_cell(|x| if x.state == CellState::Replay && (x.id as usize) < n
+                    && stream[x.id as usize].cond == "N15_M07_F10" { c += 1; });
+                res.r_old_trace.push((n09 as u32, c));
+            }
+            n09 += 1;
+            roll.push(row.cls, pred == row.cls);
+            if let Some(b) = roll.ba().filter(|_| roll.is_full()) {
+                if b >= res.ba_before {
+                    consec += 1;
+                    res.recovery_first.get_or_insert(n09);
+                    if consec >= SUSTAIN_W && res.recovery_sus.is_none() { res.recovery_sus = Some(n09); }
+                } else { consec = 0; }
+            }
         }
         if pool.push(row.z).is_err() {
             if let Some(j) = journal.as_deref_mut() { j.push((step, step as u32, "drop_pushfull", -1)); }
@@ -219,6 +265,7 @@ pub fn run_v2<const K: usize, Hd: Head>(
     let snap = head.clone();
     res.ba_after = eval_reserve(&reserve, &names, &snap, q);
     res.ba_after2 = eval_reserve(&reserve, &names, &snap, q);
+    (res.pb_after, res.conf_after) = reserve_detail(&reserve, &names, &snap, q);
     res.head_fnv = snap.fnv32();
     res.head_diag = snap.diag();
     res.forget = if switched { res.ba_before - res.ba_after } else { 0.0 };
