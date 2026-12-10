@@ -157,6 +157,42 @@ main() {
                 --case1-csv "$PCS/results/t7_case1_test_runs.csv" --tables "$ROOT/docs/T7_bang4_bang5.md" \
                 --elf3 "$ELF_DIR/t7_case3" --elf1 "$ELF_DIR/t7_case1"
             git -C "$ROOT" tag -a t7-done -m "T7: hoan tat luot duy nhat tren 6 o kiem thu" && echo "[BOARD][T7] tag t7-done" ;;
+        t7b)
+            # T10 muc 5: lan mo thu hai tap kiem thu (D18), 4 case v3.0.0. Khoa + tag mot lan; neu CH340 treo
+            # giua chung, chay lai dung case do (T7B_ONLY=case2...) - cau hinh da khoa, ket qua tat dinh.
+            [ "$CONFIRM_T7B" = "yes" ] || { echo "[BOARD][STOP] T7b mo tap kiem thu: dat CONFIRM_T7B=yes"; return 1; }
+            git -C "$ROOT" tag -l | grep -q '^t7b-done$' && { echo "[BOARD][STOP] tag t7b-done da ton tai"; return 1; }
+            [ -z "$(git -C "$ROOT" status --porcelain -- shared pc/pc-sim/src fw/fw-esp32c5/src pc/config_lock.json)" ] \
+                || { echo "[BOARD][STOP] cay git chua sach o ma nguon/cau hinh"; return 1; }
+            ( cd "$ROOT/pc" && sha256sum -c config_lock.sha256 ) || { echo "[BOARD][STOP] config_lock.json bi doi"; return 1; }
+            grep -q '"version": "v3.0.0"' "$ROOT/pc/config_lock.json" && grep -q '"approved": true' "$ROOT/pc/config_lock.json" \
+                || { echo "[BOARD][STOP] chua khoa v3.0.0 (lock_config.py --v3 --approve)"; return 1; }
+            git -C "$ROOT" tag -l | grep -q '^t7b-lock$' || git -C "$ROOT" tag -a t7b-lock -m "T7b: khoa v3.0.0 truoc lan mo thu hai tap kiem thu" || return 1
+            build_sims || return 1
+            local h c bin feat exp
+            for h in q3 q3i; do
+                [ -s "$LOGS/T7b_expect_${h}_test_pc.txt" ] || ( cd "$PCS" && HEAD=$h RESERVOIR=1 MLP16_W0_PATH=fixtures_folds/C/mlp16_w0.bin \
+                    ./target/release/cfg_sweep expect fixtures/features_paderborn.csv ) > "$LOGS/T7b_expect_${h}_test_pc.txt" || return 1
+            done
+            for c in ${T7B_ONLY:-case3 case3r case2 case1}; do
+                case "$c" in
+                    case3) bin=t7_case3; feat=q3i_asm; exp=q3i ;; case3r) bin=t7_case3; feat=q3i; exp=q3i ;;
+                    case2) bin=t7_case2; feat=q3; exp=q3 ;;       case1) bin=t7_case1; feat=q3; exp=q3 ;;
+                esac
+                build "$bin" "$feat" || return 1
+                if [ "$c" = case1 ]; then
+                    espflash flash --chip esp32c5 -p "$PORT" $ESPFLASH_RESET "$ELF_DIR/$bin" || return 1
+                    python3 "$ROOT/pc/pc_case1_v2.py" --port "$PORT" --baud "$BAUD" --pace-ms 16 \
+                        --csv "$PCS/fixtures/features_paderborn.csv" --expect "$LOGS/T7b_expect_q3_test_pc.txt" \
+                        --out-csv "$PCS/results/t7b_case1_test_runs.csv" 2>&1 | tee "$LOGS/T7b_case1_test_board_$TS.txt"
+                    grep -q "C1\]\[DONE\].*lech=0 " "$LOGS/T7b_case1_test_board_$TS.txt" || { echo "[BOARD][STOP] t7b dung o case1"; return 1; }
+                else
+                    flash_capture "$bin" "$LOGS/T7b_${c}_test_board_$TS.txt" "T7\]\[DONE" 7200 || return 1
+                    python3 "$ROOT/scripts/compare_board_pc.py" --board "$LOGS/T7b_${c}_test_board_$TS.txt" \
+                        --expect "$LOGS/T7b_expect_${exp}_test_pc.txt" --case 3 --elf3 "$ELF_DIR/$bin" || { echo "[BOARD][STOP] t7b dung o $c"; return 1; }
+                fi
+            done
+            [ -z "$T7B_ONLY" ] && git -C "$ROOT" tag -a t7b-done -m "T7b: xong 4 case tren tap kiem thu" && echo "[BOARD][T7b] tag t7b-done" ;;
         *) echo "[BOARD][STOP] lenh khong ho tro: $1"; return 1 ;;
     esac
     echo "[BOARD][DONE] lenh=$1"
