@@ -202,3 +202,32 @@ Không nới ngưỡng sau khi đã thấy kết quả.
 1. M3b giảm mức quên 93% (22,5 → 1,55 điểm) và giữ BA cũ trên 95% ở cả bốn fold. Trong tất cả phương án đã thử, M3b có đánh đổi tốt nhất: nó đúng như giả thuyết ở mục 9, khi có đủ sức chứa thì giữ mẫu cũ không còn phải hy sinh nhiều BA mới.
 2. Phần BA mới bị mất chủ yếu ở V3 (−5,0 điểm, từ 88,9 xuống 83,9%), fold mà N09 bị giới hạn ở khoảng 90% bởi bộ đặc trưng. Các fold còn lại thay đổi trong khoảng từ −1,25 đến +0,27 điểm.
 3. MLP với FIFO (M3a) không giảm quên. Sức chứa chỉ có ích khi bộ nhớ thực sự giữ mẫu cũ.
+
+## 12. Vòng 4 - đăng ký trước (2026-12-10, trước khi viết mã vòng 4)
+
+**Mục tiêu:** giảm quên tiếp, nhưng giữ BA mới trong giới hạn của quy tắc. Mọi thứ chạy ở FP32, trước khi lượng tử INT8/FP16. Vòng này dùng lại 4 fold đã dùng ở vòng 1-3. Đây là vòng thứ tư, nên bài báo phải nêu thiên lệch do chọn lặp trên cùng các fold.
+
+**Ứng viên**, mỗi ứng viên có một cơ chế và không có tham số tự do:
+
+- **M4a - MLP 16→8→3 với bộ nhớ hai tầng:**
+  - Tầng ngắn hạn (STM): 40 ô FIFO. Mẫu vừa học đầu luôn vào STM.
+  - Khi STM đầy, mẫu cũ nhất của STM được đưa sang tầng dài hạn (LTM), là reservoir 40 ô theo Algorithm R, với n đếm số mẫu đã đưa sang. Mẫu bị từ chối thì bị bỏ.
+  - Học lại rút đều trên cả hai tầng, tổng 80 ô, bằng R của v2 nên không tốn thêm RAM.
+  - Tỉ lệ 40/40 cố định là chia đôi; không thử tỉ lệ khác.
+  - Cơ sở: hệ nhớ bổ trợ ngắn hạn/dài hạn (CLS-ER, Arani và cộng sự, ICLR 2022), rút gọn thành hai vùng đệm.
+- **M4b - MLP 16→16→3 với reservoir 80 ô:**
+  - Giống M3b, chỉ đổi H = 16 (323 tham số, 1.292 B).
+  - W0 tiền huấn luyện như mục 10.
+  - Cơ sở: chẩn đoán mục 9 cho thấy H = 16 có trần N09 ở V3 nhỉnh hơn H = 8 (91,2% so với 90,4%).
+
+**Quy tắc:** giữ nguyên mục 4 và 10, so với M0 trên 40 lượt:
+
+1. Quên giảm ít nhất 2 điểm.
+2. BA mới giảm không quá 1 điểm.
+3. Nếu cả hai ứng viên đạt, chọn ứng viên có mức quên thấp hơn. Nếu bằng nhau, chọn M4a vì ít RAM hơn.
+
+M3b được báo lại để đối chiếu, không được chọn lại.
+
+**Nếu đạt:** làm các bước ở mục 5. Ngoài ra lượng tử trọng số (INT8/FP16) phải được đăng ký riêng trước khi thử. T7b sẽ được ghi rõ là lần mở thứ hai tập kiểm thử, sau bốn vòng chọn trên fold.
+
+**Nếu không đạt:** dừng tìm kiếm trên các fold này. Báo M3b và M4a/M4b là phân tích chẩn đoán, rồi chuyển sang bước lượng tử với v2.
