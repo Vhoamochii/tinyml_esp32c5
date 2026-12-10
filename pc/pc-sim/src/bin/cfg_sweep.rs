@@ -192,10 +192,16 @@ fn main() {
                     let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res_on, der_alpha: der_a, dual_stm: 0,
                         learn: LearnCfg { sched: LearnSched::Interleaved, replay_on: true, frozen: false, budget: BUDGET, lr: LR, use_asm: false } };
                     // T10: HEAD=mlp16 -> W0 MLP16 tu MLP16_W0_PATH (firmware feature m4b)
-                    let r = if std::env::var("HEAD").map(|v| v == "mlp16").unwrap_or(false) {
+                    // T10 vong 6: HEAD=q3 (Case 1/2, MlpQ3Packed) hoac q3i (Case 3/3r, MlpQ3i) tu cung W0 MLP16
+                    let head = std::env::var("HEAD").unwrap_or_default();
+                    let r = if head == "mlp16" || head == "q3" || head == "q3i" {
                         let m16 = MlpHead::<16>::from_le_bytes(&std::fs::read(std::env::var("MLP16_W0_PATH").expect("can MLP16_W0_PATH")).expect("doc W0"))
                             .expect("W0 MLP16 hong");
-                        run_v2::<100, _>(&rows, &q, &m16, &cfg, None)
+                        match head.as_str() {
+                            "q3" => run_v2::<100, _>(&rows, &q, &tinyol_core::head_int::MlpQ3Packed::from_fp32(&m16), &cfg, None),
+                            "q3i" => run_v2::<100, _>(&rows, &q, &tinyol_core::head_int::MlpQ3i::<16, false>::from_fp32(&m16), &cfg, None),
+                            _ => run_v2::<100, _>(&rows, &q, &m16, &cfg, None),
+                        }
                     } else { run_v2::<100, _>(&rows, &q, &w0, &cfg, None) };
                     println!("[EXPECT] seed={} sched={} ba_new={:.4} ba_truoc={:.4} ba_sau={:.4} forget={:.4} match={:.4} firsts={} tail_firsts={} replays={} q_drops={} miss={} wait_p50={} wait_p95={} pred_fnv={:08x} head_fnv={:08x}",
                         seed, sname, r.ba_new, r.ba_before, r.ba_after, r.forget, r.match_pct, r.firsts, r.tail_firsts, r.replays,
@@ -287,7 +293,11 @@ fn main() {
             let m16 = MlpHead::<16>::from_le_bytes(&std::fs::read(std::env::var("MLP16_W0_PATH").expect("can MLP16_W0_PATH")).expect("doc W0"))
                 .expect("W0 MLP16 hong");
             let (f16, i8m, i8s) = (MlpF16::from_fp32(m16), MlpI8Master::from_fp32(m16), MlpI8Sr::from_fp32(m16));
-            for meth in ["Q0_fp32", "Q1_fp16", "Q2_i8_master", "Q3_i8_sr"] {
+            // T10 vong 6 (muc 16): QUANT_SET=int -> Q0, Q3 (chay lai), Q3p (luu i8 that), Q3i (lop 1 so nguyen)
+            let (q3p, q3i) = (tinyol_core::head_int::MlpQ3Packed::from_fp32(&m16), tinyol_core::head_int::MlpQ3i::<16, false>::from_fp32(&m16));
+            let set: &[&str] = if std::env::var("QUANT_SET").map(|v| v == "int").unwrap_or(false) {
+                &["Q0_fp32", "Q3_i8_sr", "Q3p_packed", "Q3i_int"] } else { &["Q0_fp32", "Q1_fp16", "Q2_i8_master", "Q3_i8_sr"] };
+            for &meth in set {
                 for &seed in SEEDS.iter() {
                     for (lab, sname) in [(LabelSched::Spread, "roi"), (LabelSched::Burst, "dot")] {
                         let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: true, der_alpha: 0.0, dual_stm: 0,
@@ -296,6 +306,8 @@ fn main() {
                             "Q0_fp32" => run_v2::<100, _>(&rows, &q, &m16, &cfg, None),
                             "Q1_fp16" => run_v2::<100, _>(&rows, &q, &f16, &cfg, None),
                             "Q2_i8_master" => run_v2::<100, _>(&rows, &q, &i8m, &cfg, None),
+                            "Q3p_packed" => run_v2::<100, _>(&rows, &q, &q3p, &cfg, None),
+                            "Q3i_int" => run_v2::<100, _>(&rows, &q, &q3i, &cfg, None),
                             _ => run_v2::<100, _>(&rows, &q, &i8s, &cfg, None),
                         };
                         let finite = r.ba_new.is_finite() && r.forget.is_finite();
