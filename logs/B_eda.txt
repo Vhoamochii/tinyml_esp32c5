@@ -1,0 +1,24 @@
+[EDA][START] o=['K001', 'K002', 'K003', 'KI04', 'KI16', 'KI17', 'KA04', 'KA15', 'K004', 'KI14', 'KA16'] ban_ghi=1-20 (loai ['K005', 'K006', 'KI18', 'KI21', 'KA22', 'KA30'])
+[EDA][O] K001 N15_M07_F10 lop=0 cua_so=5002 rms=0.4000 he_so_dinh=6.77
+[EDA][O] K001 N09_M07_F10 lop=0 cua_so=5001 rms=0.3597 he_so_dinh=7.51
+[EDA][O] K002 N15_M07_F10 lop=0 cua_so=5021 rms=0.2285 he_so_dinh=7.53
+[EDA][O] K002 N09_M07_F10 lop=0 cua_so=4999 rms=0.1716 he_so_dinh=10.12
+[EDA][O] K003 N15_M07_F10 lop=0 cua_so=5011 rms=0.3595 he_so_dinh=7.12
+[EDA][O] K003 N09_M07_F10 lop=0 cua_so=5005 rms=0.3242 he_so_dinh=7.81
+[EDA][O] KI04 N15_M07_F10 lop=1 cua_so=5001 rms=0.3622 he_so_dinh=5.06
+[EDA][O] KI04 N09_M07_F10 lop=1 cua_so=5019 rms=0.2018 he_so_dinh=7.87
+[EDA][O] KI16 N15_M07_F10 lop=1 cua_so=5017 rms=0.3854 he_so_dinh=4.13
+[EDA][O] KI16 N09_M07_F10 lop=1 cua_so=5000 rms=0.1699 he_so_dinh=5.91
+[EDA][O] KI17 N15_M07_F10 lop=1 cua_so=5004 rms=0.2768 he_so_dinh=3.96
+[EDA][O] KI17 N09_M07_F10 lop=1 cua_so=5033 rms=0.1230 he_so_dinh=6.31
+[EDA][O] KA04 N15_M07_F10 lop=2 cua_so=5006 rms=0.4815 he_so_dinh=4.59
+[EDA][O] KA04 N09_M07_F10 lop=2 cua_so=5000 rms=0.2194 he_so_dinh=5.21
+[EDA][O] KA15 N15_M07_F10 lop=2 cua_so=4999 rms=0.2078 he_so_dinh=4.68
+[EDA][O] KA15 N09_M07_F10 lop=2 cua_so=4999 rms=0.1162 he_so_dinh=7.13
+[EDA][O] K004 N15_M07_F10 lop=0 cua_so=5000 rms=0.1701 he_so_dinh=5.17
+[EDA][O] K004 N09_M07_F10 lop=0 cua_so=5008 rms=0.1045 he_so_dinh=7.70
+[EDA][O] KI14 N15_M07_F10 lop=1 cua_so=5030 rms=0.2264 he_so_dinh=4.30
+[EDA][O] KI14 N09_M07_F10 lop=1 cua_so=5001 rms=0.1200 he_so_dinh=6.71
+[EDA][O] KA16 N15_M07_F10 lop=2 cua_so=5002 rms=0.5946 he_so_dinh=4.67
+[EDA][O] KA16 N09_M07_F10 lop=2 cua_so=5005 rms=0.2578 he_so_dinh=4.66
+[EDA][DONE] 4 hinh -> /home/adminstrator/Work/Project_ESP32C5/docs/figs/eda; bang -> logs/B_eda_tom_tat.csv, logs/B_eda_nhiet_dac_trung.csv

@@ -63,8 +63,9 @@ fn emit(o: &mut Out, key: &str, r: &V2Result) {
     }
     for (s, c) in &r.r_old_trace { let _ = writeln!(o.rt, "{key},{s},{c}"); }
     let f = |x: Option<usize>| x.map(|v| v.to_string()).unwrap_or_else(|| "NA".into());
-    let _ = writeln!(o.rec, "{key},{:.4},{:.4},{:.4},{:.4},{},{},{},{:?},{:08x}", r.ba_before, r.ba_after, r.forget, r.ba_new,
-        f(r.recovery_first), f(r.recovery_sus), n09, r.r_old_at_switch, r.pred_fnv);
+    let ro = r.r_old_at_switch; // ngan cach ';' de khong vo cot CSV
+    let _ = writeln!(o.rec, "{key},{:.4},{:.4},{:.4},{:.4},{},{},{},{};{};{},{:08x}", r.ba_before, r.ba_after, r.forget, r.ba_new,
+        f(r.recovery_first), f(r.recovery_sus), n09, ro[0], ro[1], ro[2], r.pred_fnv);
 }
 
 fn detail(test: bool, q: &Quant) {
