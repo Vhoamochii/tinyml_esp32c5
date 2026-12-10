@@ -1,0 +1,6 @@
+[2026-12-10T09:07:20Z INFO ] Serial port: '/dev/ttyUSB0'
+[2026-12-10T09:07:20Z INFO ] Connecting...
+Error:   × Failed to open serial port /dev/ttyUSB0
+  ├─▶ Error while connecting to device
+  ╰─▶ I/O error
+
