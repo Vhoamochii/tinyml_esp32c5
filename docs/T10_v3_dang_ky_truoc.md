@@ -418,3 +418,22 @@ Theo fold (BA mới / mức quên):
 **Quy tắc chất lượng cho Q3i** (cùng ngưỡng mục 15, so với Q0, 4 fold × 40 lượt): mức quên tăng không quá 2,0 điểm, BA mới giảm không quá 1,0 điểm, mọi tham số hữu hạn. Nếu Q3i không đạt, Case 3 vẫn được đo và báo như một đánh đổi tốc độ-độ chính xác, nhưng phương án triển khai chính của T7b là Case 2 (Q3).
 
 **Số đo so sánh trên bo** (không có ngưỡng; báo đủ cả bốn case): P50/P95/max của dự đoán, cập nhật và toàn vòng; RAM đỉnh; số chu kỳ của K1 và K2 so với bản Rust. Phần chênh lệch được tách làm hai: Case 2 → 3r là lợi ích do số học nguyên; 3r → 3 là lợi ích do hợp ngữ.
+
+### 16.1 Kết quả trên PC (commit mã `3e9b117`; `logs/T10r6_int_*.txt`, `logs/T10r6_int_summary.txt`)
+
+Kiểm tra bắt buộc:
+
+- Q3 sau khi chuẩn hóa −0 thành +0 (`d544fbd`, cần vì kiểu i8 không lưu được −0) trùng vòng 5 ở 40/40 lượt về BA mới, mức quên và số lần kẹp. Đây là thay đổi chỉ về biểu diễn, hành vi không đổi.
+- Head Q3 lưu INT8 thật (Q3p, 456 B, dùng cho Case 1/2) trùng bit với Q3 mô phỏng ở 40/40 lượt (`head_fnv`).
+
+Trung bình 40 lượt:
+
+| Biến thể | BA mới (%) | Mức quên (điểm) | BA giảm so Q0 | Quên tăng so Q0 | Kẹp ±127 | Kết luận |
+|---|---|---|---|---|---|---|
+| Q0 FP32 | 95,86 ± 4,93 | 1,34 ± 1,74 | - | - | 0 | mốc |
+| Q3 / Q3p (Case 1, 2) | 95,53 ± 5,18 | 1,31 ± 1,45 | 0,34 | −0,03 | 7.269 | đạt |
+| Q3i (Case 3r, 3) | 95,61 ± 5,14 | 1,45 ± 1,75 | 0,25 | +0,10 | 6.673 | đạt |
+
+Theo fold, BA mới / mức quên của Q3i: V1 97,75 / 2,34; V2 97,89 / 2,19; V3 86,97 / 1,22; C 99,84 / 0,04.
+
+Vì Q3i đạt, Case 3 được đo như một phương án triển khai đầy đủ.
