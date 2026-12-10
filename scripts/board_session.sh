@@ -5,6 +5,8 @@
 #   bash scripts/board_session.sh t4            # T4: trich dac trung tren bo + 4 dong ho
 #   bash scripts/board_session.sh case3-config  # Case 3 tren tap chon cau hinh, so voi cfg_sweep expect
 #   bash scripts/board_session.sh case1-config  # Case 1 (PC phat qua UART) tren tap chon cau hinh
+#   bash scripts/board_session.sh case3-m4b-config  # T10: M4b (MLP16+reservoir) Case 3 tap cau hinh
+#   bash scripts/board_session.sh case1-m4b-config  # T10: M4b Case 1 tap cau hinh
 #   CONFIRM_T7=yes bash scripts/board_session.sh t7   # LUOT DUY NHAT tren 6 o kiem thu + tag
 #
 # Bien moi truong: PORT (mac dinh /dev/ttyUSB0), BAUD (115200),
@@ -76,6 +78,23 @@ main() {
             python3 "$ROOT/pc/pc_case1_v2.py" --port "$PORT" --baud "$BAUD" --pace-ms 16 \
                 --csv "$PCS/fixtures_val/features_val.csv" --expect "$LOGS/T7_expect_config_pc.txt" \
                 --out-csv "$PCS/results/t7_case1_config_runs.csv" 2>&1 | tee "$LOGS/T7_case1_config_board_$TS.txt" ;;
+        case3-m4b-config)
+            # T10: M4b (MLP16 + reservoir) tren tap chon cau hinh, so voi cfg_sweep expect HEAD=mlp16
+            build_sims || return 1
+            ( cd "$PCS" && HEAD=mlp16 RESERVOIR=1 MLP16_W0_PATH=fixtures_folds/C/mlp16_w0.bin \
+                ./target/release/cfg_sweep expect fixtures_val/features_val.csv ) > "$LOGS/T10_expect_m4b_config_pc.txt"
+            build t7_case3 "cfgset,m4b" || return 1
+            flash_capture t7_case3 "$LOGS/T10_case3_m4b_config_board_$TS.txt" "T7\]\[DONE" 3600 || return 1
+            python3 "$ROOT/scripts/compare_board_pc.py" --board "$LOGS/T10_case3_m4b_config_board_$TS.txt" \
+                --expect "$LOGS/T10_expect_m4b_config_pc.txt" --case 3 --elf3 "$ELF_DIR/t7_case3" ;;
+        case1-m4b-config)
+            build_sims || return 1
+            [ -s "$LOGS/T10_expect_m4b_config_pc.txt" ] || { echo "[BOARD][STOP] chay case3-m4b-config truoc (sinh expect)"; return 1; }
+            build t7_case1 "cfgset,m4b" || return 1
+            espflash flash --chip esp32c5 -p "$PORT" $ESPFLASH_RESET "$ELF_DIR/t7_case1" || return 1
+            python3 "$ROOT/pc/pc_case1_v2.py" --port "$PORT" --baud "$BAUD" --pace-ms 16 \
+                --csv "$PCS/fixtures_val/features_val.csv" --expect "$LOGS/T10_expect_m4b_config_pc.txt" \
+                --out-csv "$PCS/results/t10_case1_m4b_config_runs.csv" 2>&1 | tee "$LOGS/T10_case1_m4b_config_board_$TS.txt" ;;
         t7)
             [ "$CONFIRM_T7" = "yes" ] || { echo "[BOARD][STOP] T7 la luot duy nhat tren tap kiem thu: dat CONFIRM_T7=yes"; return 1; }
             [ -z "$(git -C "$ROOT" status --porcelain -- shared pc/pc-sim/src fw/fw-esp32c5/src pc/config_lock.json)" ] \

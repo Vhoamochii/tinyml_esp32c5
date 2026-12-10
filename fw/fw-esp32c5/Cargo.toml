@@ -18,6 +18,8 @@ critical-section       = "1.2.0"
 [features]
 # Chay luong tap chon cau hinh (doi chieu PC-bo truoc khi mo tap kiem thu)
 cfgset = []
+# T10 vong 4: M4b = MLP 16-16-3 + R reservoir (mac dinh: v2 tuyen tinh + FIFO)
+m4b = []
 
 [profile.dev]
 opt-level = "s"
