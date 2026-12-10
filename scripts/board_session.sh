@@ -29,8 +29,12 @@ main() {
         # Co dinh moc thoi gian app descriptor (esp-bootloader-esp-idf) de ELF tai lap duoc;
         # mac dinh = thoi diem commit t7b-lock, co the ghi de bang bien moi truong
         export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1796892648}"
+        # Doi duong dan tuyet doi (nam trong .rodata) thanh ten co dinh; RUSTFLAGS ghi de rustflags
+        # cua .cargo/config.toml nen phai giu lai -C force-frame-pointers
+        local SYSROOT; SYSROOT="$(cd "$FW" && rustc --print sysroot)" || return 1
+        local RF="-C force-frame-pointers --remap-path-prefix=$ROOT=/src --remap-path-prefix=$SYSROOT=/rustc --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
         echo "[BOARD][BUILD] bin=$1 features=${2:-none} source_date_epoch=$SOURCE_DATE_EPOCH"
-        ( cd "$FW" && CARGO_TARGET_DIR="$FW/target_local" cargo build --release \
+        ( cd "$FW" && RUSTFLAGS="$RF" CARGO_TARGET_DIR="$FW/target_local" cargo build --release \
             --target riscv32imac-unknown-none-elf --bin "$1" ${2:+--features "$2"} ) || return 1
         sha256sum "$ELF_DIR/$1" | tee -a "$LOGS/firmware_sha256.txt"
     }

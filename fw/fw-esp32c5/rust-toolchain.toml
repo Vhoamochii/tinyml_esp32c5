@@ -1,4 +1,5 @@
 [toolchain]
-channel    = "stable"
+# Ghim phien ban (khong dung "stable") de ELF tai lap duoc khi rustup cap nhat
+channel    = "1.100.1"
 components = ["rust-src"]
 targets    = ["riscv32imac-unknown-none-elf", "riscv32imafc-unknown-none-elf"]
