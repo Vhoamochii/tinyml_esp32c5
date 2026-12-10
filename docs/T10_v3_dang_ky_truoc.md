@@ -438,6 +438,44 @@ Theo fold, BA mới / mức quên của Q3i: V1 97,75 / 2,34; V2 97,89 / 2,19; V
 
 Vì Q3i đạt, Case 3 được đo như một phương án triển khai đầy đủ.
 
+### 16.2 Kết quả trên bo, tập chọn cấu hình (commit `12d642b`; `logs/T11_kernel_probe_board_20261210_134541.txt`, `logs/T10_case*-q3*_config_board_20261210_*.txt`, `logs/T10_case1_q3_config_board_20261210_141502.txt`)
+
+Kiểm tra bắt buộc:
+
+- K1 và K2 bản hợp ngữ trùng bản Rust trên bo: lệch 0/10.000 đầu vào ngẫu nhiên, 0/8 trường hợp biên.
+- Case 3 và Case 3r khớp kỳ vọng PC của Q3i ở 10/10 lượt; Case 2 và Case 1 khớp kỳ vọng Q3 ở 10/10 lượt. Bài tự kiểm tra của firmware nhóm (Case 2) đạt (XOR 4/4, EPOCH).
+
+Thời gian một lần gọi nhân (trung bình 20.000 lần, ns): K1 số thực mềm kiểu Q3 28.454, Rust số nguyên 988, hợp ngữ 795; K2 lần lượt 69.026, 2.197, 2.302. Bản hợp ngữ K2 chậm hơn Rust khoảng 5%; vẫn giữ như đăng ký.
+
+Trung vị 5 hạt giống, µs:
+
+| Chỉ số | Case 1 (Q3, UART) | Case 2 (Q3, Rust) | Case 3r (Q3i, Rust) | Case 3 (Q3i, hợp ngữ) |
+|---|---|---|---|---|
+| Dự đoán P50 | 376 | 377 | 94 | 90 |
+| Cập nhật P50, lịch rải | 3.265 | 3.263 | 843 | 835 |
+| Toàn vòng P50 / P95, lịch rải | 3.689 / 3.725 | 3.684 / 3.724 | 981 / 1.011 | 969 / 1.002 |
+| Toàn vòng P95 / max, lịch đợt | ≥ 4.096 / 7.659 | ≥ 4.096 / 7.704 | 1.942 / 2.607 | 1.918 / 2.581 |
+| Quá hạn 16 ms trên bo | 0 | 0 | 0 | 0 |
+
+Tách phần chênh: Case 2 → 3r (số học nguyên) nhanh 3,9 lần ở bước cập nhật và 3,8 lần ở toàn vòng; 3r → 3 (hợp ngữ) nhanh thêm 1-4%. Phần cập nhật còn lại của Case 3 chủ yếu là lớp 2 và bias, vẫn tính số thực như đăng ký.
+
+### 16.3 T7b - lần mở thứ hai tập kiểm thử (tag `t7b-lock` → `t7b-done`; `docs/T7b_bang4_bang5.md`)
+
+Khóa `config_lock.json` v3.0.0 (commit `5cc8624`, approved), rồi chạy 4 case × 5 hạt giống × 2 lịch trên sáu ổ kiểm thử. Cả 40 lượt khớp kỳ vọng PC tính trước khi chạy bo (`logs/T7b_expect_q3*_test_pc.txt`).
+
+Chạy lại: CH340 trong máy ảo treo hai lần đúng lúc nạp firmware (Case 3 lần đầu lúc 15:50, Case 3r lúc 16:07), trước khi bo in số liệu nào. Sau khi cắm lại, Case 3 rồi Case 3r, 2, 1 được chạy với đúng ELF đã khóa (build lại trùng SHA256). Không có lượt nào bị bỏ hay chạy lại sau khi đã có số liệu.
+
+Trung bình 10 lượt mỗi case:
+
+| Case | BA mới (%) | Mức quên (điểm) | Toàn vòng P50 lịch rải (µs) |
+|---|---|---|---|
+| Case 1 (Q3, UART) | 93,57 | 8,73 | 3.662 |
+| Case 2 (Q3, Rust) | 93,57 | 8,73 | 3.685 |
+| Case 3r (Q3i, Rust) | 93,49 | 9,07 | 964 |
+| Case 3 (Q3i, hợp ngữ) | 93,49 | 9,07 | 950 |
+
+So với T7 v2 (head tuyến tính, FIFO) trên cùng sáu ổ: mức quên giảm từ 41,4 / 41,1 điểm (rải / đợt) xuống 10,1 / 8,0 điểm (Q3i), BA cũ sau học tăng từ khoảng 58% lên 89,7-92,4%, BA mới giảm từ 96,0-96,2% xuống 92,9-94,2%. Mức quên trên tập kiểm thử cao hơn nhiều so với trên 4 fold (1,45 điểm), đúng rủi ro đã nêu ở D18: chọn lặp trên cùng 4 fold cho ước lượng lạc quan. Chi tiết theo ổ: `docs/B_bang_hang_muc_B_test.md`.
+
 ## 17. Phép thử độ bền - bỏ đặc trưng phụ thuộc độ lệch DC - đăng ký trước (2026-12-10, trước khi viết mã)
 
 **Lý do.** Phân tích khám phá dữ liệu (hạng mục B, `docs/figs/eda/`, chỉ trên 8 ổ train và 3 ổ chọn cấu hình) cho thấy hai đặc trưng phụ thuộc độ lệch DC của cảm biến, `mean` (z0) và `rms/mean` (z12), tách ổ lành K khỏi KI/KA ở mọi ổ và cả hai tốc độ. Nền nhiễu trên 12 kHz cũng khác nhau theo lớp. Đây là dấu hiệu mô hình có thể học một phần điều kiện ghi dữ liệu thay vì hư hỏng. Phép thử này đo mức phụ thuộc đó.
