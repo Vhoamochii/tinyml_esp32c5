@@ -7,6 +7,8 @@
 //! Co dinh theo de cuong: cung W0, lr, kieu luu INT8, suc chua Q, ngan sach moi buoc,
 //! 5 hat giong, hai lich tra nhan (rai, dot). Moi luot bat dau bo nho rong.
 
+use tinyol_core::head_mlp::MlpHead;
+use tinyol_core::head_linear::Head as _;
 use pc_sim::head_linear::LinearHead;
 use pc_sim::protocol_v2::{run_v2, LabelSched, V2Cfg, V2Result};
 use pc_sim::stream_runner::{load_csv, load_quant, Row};
@@ -34,7 +36,7 @@ fn run_k<const K: usize>(rows: &[Row], q: &Quant, w0: &LinearHead<3>, v: &Varian
     let qc = v.q_cap.min(K);
     if v.hard && qc > K - b { return None; } // de cuong: C <= K - b, bo qua neu vi pham
     let cfg = V2Cfg { b, q_cap: qc, hard: v.hard, learn: lcfg(v), lab, seed, reservoir: false, der_alpha: 0.0 };
-    Some(run_v2::<K>(rows, q, w0, &cfg, None))
+    Some(run_v2::<K, _>(rows, q, w0, &cfg, None))
 }
 
 fn run_dyn(k: usize, rows: &[Row], q: &Quant, w0: &LinearHead<3>, v: &Variant, lab: LabelSched, seed: u32) -> Option<V2Result> {
@@ -123,7 +125,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mode = args.get(1).map(|s| s.as_str()).unwrap_or("t1");
     let (csv, r_sel) = match mode {
-        "expect" | "v3" => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
+        "expect" | "v3" | "v3mlp" => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
         "t5" => (args.get(3).cloned().unwrap_or("fixtures_val/features_val.csv".into()),
                  args.get(2).and_then(|s| s.parse::<u32>().ok()).expect("t5 can r_pct")),
         _ => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
@@ -189,7 +191,7 @@ fn main() {
                 for (lab, sname) in [(LabelSched::Spread, "roi"), (LabelSched::Burst, "dot")] {
                     let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res_on, der_alpha: der_a,
                         learn: LearnCfg { sched: LearnSched::Interleaved, replay_on: true, frozen: false, budget: BUDGET, lr: LR, use_asm: false } };
-                    let r = run_v2::<100>(&rows, &q, &w0, &cfg, None);
+                    let r = run_v2::<100, _>(&rows, &q, &w0, &cfg, None);
                     println!("[EXPECT] seed={} sched={} ba_new={:.4} ba_truoc={:.4} ba_sau={:.4} forget={:.4} match={:.4} firsts={} tail_firsts={} replays={} q_drops={} miss={} wait_p50={} wait_p95={} pred_fnv={:08x} head_fnv={:08x}",
                         seed, sname, r.ba_new, r.ba_before, r.ba_after, r.forget, r.match_pct, r.firsts, r.tail_firsts, r.replays,
                         r.q_drops, r.miss, r.wait_p50, r.wait_p95, r.pred_fnv, r.head_fnv);
@@ -205,7 +207,7 @@ fn main() {
                     for (lab, sname) in [(LabelSched::Spread, "roi"), (LabelSched::Burst, "dot")] {
                         let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res, der_alpha: da,
                             learn: LearnCfg { sched: LearnSched::Interleaved, replay_on: rep_on, frozen: false, budget: BUDGET, lr: LR, use_asm: false } };
-                        let r = run_v2::<100>(&rows, &q, &w0, &cfg, None);
+                        let r = run_v2::<100, _>(&rows, &q, &w0, &cfg, None);
                         println!("[V3] fold={} method={} seed={} sched={} ba_new={:.4} ba_truoc={:.4} ba_sau={:.4} forget={:.4} match={:.4} replays={} r_old={:?} pred_fnv={:08x} head_fnv={:08x}",
                             fold, meth, seed, sname, r.ba_new, r.ba_before, r.ba_after, r.forget, r.match_pct, r.replays,
                             r.r_old_at_switch, r.pred_fnv, r.head_fnv);
@@ -213,7 +215,26 @@ fn main() {
                 }
             }
         }
-        _ => { eprintln!("[CFG][ERROR] mode phai la t1, t5, expect hoac v3"); std::process::exit(2); }
+        "v3mlp" => {
+            // T10 vong 3: MLP 16-8-3 (M3a FIFO, M3b reservoir); W0 MLP tu MLP_W0_PATH
+            let fold = args.get(3).cloned().unwrap_or("?".into());
+            let mp = std::env::var("MLP_W0_PATH").expect("can MLP_W0_PATH");
+            let m0 = MlpHead::<8>::from_le_bytes(&std::fs::read(&mp).expect("doc W0 MLP")).expect("W0 MLP hong");
+            println!("[CFG][MLP] w0={mp} fnv={:08x}", m0.fnv32());
+            for (meth, res) in [("M3a_mlp_fifo", false), ("M3b_mlp_res", true)] {
+                for &seed in SEEDS.iter() {
+                    for (lab, sname) in [(LabelSched::Spread, "roi"), (LabelSched::Burst, "dot")] {
+                        let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res, der_alpha: 0.0,
+                            learn: LearnCfg { sched: LearnSched::Interleaved, replay_on: true, frozen: false, budget: BUDGET, lr: LR, use_asm: false } };
+                        let r = run_v2::<100, _>(&rows, &q, &m0, &cfg, None);
+                        println!("[V3] fold={} method={} seed={} sched={} ba_new={:.4} ba_truoc={:.4} ba_sau={:.4} forget={:.4} match={:.4} replays={} r_old={:?} pred_fnv={:08x} head_fnv={:08x}",
+                            fold, meth, seed, sname, r.ba_new, r.ba_before, r.ba_after, r.forget, r.match_pct, r.replays,
+                            r.r_old_at_switch, r.pred_fnv, r.head_fnv);
+                    }
+                }
+            }
+        }
+        _ => { eprintln!("[CFG][ERROR] mode phai la t1, t5, expect, v3 hoac v3mlp"); std::process::exit(2); }
     }
     println!("[CFG][DONE] mode={mode}");
 }

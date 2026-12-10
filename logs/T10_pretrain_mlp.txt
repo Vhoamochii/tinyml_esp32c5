@@ -1,0 +1,5 @@
+[MLP][WRITE] fold=V1 o_w0=['K002', 'K003', 'KI16', 'KI17', 'KA15'] n=20026 ba_theo_doi_N15=99.40 bytes=652 sha=a32cfae36965
+[MLP][WRITE] fold=V2 o_w0=['K001', 'K003', 'KI04', 'KI17', 'KA04'] n=20018 ba_theo_doi_N15=99.78 bytes=652 sha=6a4a232b4608
+[MLP][WRITE] fold=V3 o_w0=['K001', 'K002', 'KI04', 'KI16', 'KA04'] n=20025 ba_theo_doi_N15=98.37 bytes=652 sha=64def89c9e48
+[MLP][WRITE] fold=C o_w0=['K001', 'K002', 'K003', 'KI04', 'KI16', 'KI17', 'KA04', 'KA15'] n=32034 ba_theo_doi_N15=98.28 bytes=652 sha=c66270c4846c
+[MLP][PARITY] 12 buoc tu W0 fold C -> fixtures/mlp_parity12.csv (163 tham so)
