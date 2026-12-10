@@ -1,12 +1,12 @@
-# Hang muc B - bang va do thi (tap kiem thu)
+# Hạng mục B - bảng và đồ thị (tập kiểm thử)
 
-Nguon: `pc/pc-sim/results/b_*_test.csv`, sinh boi `b_analysis` va `scripts/b_plots.py`. Head trien khai Q3i (Case 3/3r), M4b, 5 hat giong x 2 lich nhan.
+Nguồn: `pc/pc-sim/results/b_*_test.csv`, sinh bởi `b_analysis` và `scripts/b_plots.py`. Head triển khai Q3i (Case 3/3r), M4b, 5 hạt giống × 2 lịch nhãn.
 
-## Bang theo tung o
+## Bảng theo từng ổ
 
-Trung binh 10 luot (5 hat giong x 2 lich). Recall cu cham tren N15 ban ghi 17-20.
+Trung bình 10 lượt (5 hạt giống × 2 lịch). Recall cũ chấm trên N15, bản ghi 17-20.
 
-| fold | o | lop | recall moi 900 vg/ph (%) | recall cu truoc (%) | recall cu sau (%) | quen (diem) |
+| Fold | Ổ | Lớp | Recall mới 900 vòng/phút (%) | Recall cũ trước (%) | Recall cũ sau (%) | Quên (điểm) |
 |---|---|---|---|---|---|---|
 | test | K005 | K | 96.74 | 99.99 | 94.17 | 5.82 |
 | test | K006 | K | 92.55 | 100.00 | 85.13 | 14.87 |
@@ -15,9 +15,9 @@ Trung binh 10 luot (5 hat giong x 2 lich). Recall cu cham tren N15 ban ghi 17-20
 | test | KI18 | KI | 95.85 | 99.98 | 89.21 | 10.77 |
 | test | KI21 | KI | 95.08 | 99.89 | 93.74 | 6.15 |
 
-## So o R con mau 1500 vg/ph theo so mau 900 vg/ph da den
+## Số ô R còn mẫu 1.500 vòng/phút theo số mẫu 900 vòng/phút đã đến
 
-| mau 900 da den | test |
+| Mẫu 900 vòng/phút đã đến | test |
 |---|---|
 | 0.0 | 80.0 |
 | 1000.0 | 76.2 |
@@ -26,11 +26,11 @@ Trung binh 10 luot (5 hat giong x 2 lich). Recall cu cham tren N15 ban ghi 17-20
 | 10000.0 | 53.4 |
 | 15000.0 | 47.0 |
 
-## Chi so phuc hoi sau doi toc do (D16)
+## Chỉ số phục hồi sau đổi tốc độ (D16)
 
-So mau 900 vg/ph (trung vi 10 luot) den khi BA cua so truot 60 mau lan dau >= BA cu truoc doi toc do; ben vung = 10 cua so lien tiep dat nguong (dinh nghia cua stream_runner cu, E1b/E1e).
+Số mẫu 900 vòng/phút (trung vị 10 lượt) đến khi BA cửa sổ trượt 60 mẫu lần đầu ≥ BA cũ trước đổi tốc độ; bền vững = 10 cửa sổ liên tiếp đạt ngưỡng (định nghĩa của `stream_runner` cũ, E1b/E1e).
 
-| head | fold | ba_truoc | quen | ba_moi | phuc_hoi_lan_dau | phuc_hoi_ben_vung | luot_khong_ben_vung |
+| Head | Fold | BA cũ trước (%) | Quên (điểm) | BA mới (%) | Phục hồi lần đầu (mẫu) | Phục hồi bền vững (mẫu) | Lượt không bền vững |
 |---|---|---|---|---|---|---|---|
 | Q3i_int | test | 99.82 | 9.07 | 93.49 | 4533.00 | 5198.00 | 0 |
 | Q3p_packed | test | 99.81 | 8.73 | 93.57 | 3999.00 | 5578.00 | 0 |

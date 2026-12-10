@@ -24,7 +24,7 @@ RES = os.path.join(ROOT, "pc/pc-sim/results")
 CLS_TXT = ["K", "KI", "KA"]
 CLS_COL = ["#257de0", "#f47230", "#00b894"]  # da kiem validate_palette (PASS)
 POL_COL = {"san_mem_M4b": "#257de0", "P_lambda_d95": "#f47230", "P_lambda_dtb": "#00b894"}
-POL_TXT = {"san_mem_M4b": "san mem (M4b)", "P_lambda_d95": "P = lambda(d95+1) = 9", "P_lambda_dtb": "P = lambda(dTB+1) = 5"}
+POL_TXT = {"san_mem_M4b": "sàn mềm (M4b)", "P_lambda_d95": "P = λ(d95+1) = 9", "P_lambda_dtb": "P = λ(dTB+1) = 5"}
 HEAD = "Q3i_int"
 
 
@@ -53,9 +53,9 @@ def main():
     fig_dir = os.path.join(ROOT, "docs/figs/b")
     os.makedirs(fig_dir, exist_ok=True)
     style()
-    md = [f"# Hang muc B - bang va do thi{' (tap kiem thu)' if sfx else ' (4 fold V1/V2/V3/C)'}", "",
-          f"Nguon: `pc/pc-sim/results/b_*{sfx}.csv`, sinh boi `b_analysis` va `scripts/b_plots.py`. "
-          f"Head trien khai Q3i (Case 3/3r), M4b, 5 hat giong x 2 lich nhan.", ""]
+    md = [f"# Hạng mục B - bảng và đồ thị{' (tập kiểm thử)' if sfx else ' (4 fold V1/V2/V3/C)'}", "",
+          f"Nguồn: `pc/pc-sim/results/b_*{sfx}.csv`, sinh bởi `b_analysis` và `scripts/b_plots.py`. "
+          f"Head triển khai Q3i (Case 3/3r), M4b, 5 hạt giống × 2 lịch nhãn.", ""]
 
     # --- Bang 1: ket qua theo tung o (BA moi tren N09 + recall tap cham quen truoc/sau)
     pb = pd.read_csv(os.path.join(RES, f"b_per_bearing{sfx}.csv"))
@@ -64,9 +64,9 @@ def main():
     piv["quen_diem"] = piv["quen_truoc"] - piv["quen_sau"]
     piv["lop"] = piv["cls"].map(lambda c: CLS_TXT[int(c)])
     t1 = piv[["fold", "bearing", "lop", "moi_N09", "quen_truoc", "quen_sau", "quen_diem"]].rename(columns={
-        "bearing": "o", "moi_N09": "recall moi 900 vg/ph (%)", "quen_truoc": "recall cu truoc (%)",
-        "quen_sau": "recall cu sau (%)", "quen_diem": "quen (diem)"})
-    md += ["## Bang theo tung o", "", "Trung binh 10 luot (5 hat giong x 2 lich). Recall cu cham tren N15 ban ghi 17-20.", "",
+        "fold": "Fold", "bearing": "Ổ", "lop": "Lớp", "moi_N09": "Recall mới 900 vòng/phút (%)", "quen_truoc": "Recall cũ trước (%)",
+        "quen_sau": "Recall cũ sau (%)", "quen_diem": "Quên (điểm)"})
+    md += ["## Bảng theo từng ổ", "", "Trung bình 10 lượt (5 hạt giống × 2 lịch). Recall cũ chấm trên N15, bản ghi 17-20.", "",
            md_table(t1), ""]
 
     # --- Hinh 1: ma tran nham lan truoc/sau (gop moi fold, hat giong, lich), chuan hoa theo hang
@@ -88,12 +88,12 @@ def main():
             ax[i, j].set_xticks(range(3), CLS_TXT)
             ax[i, j].set_yticks(range(3), CLS_TXT)
             ax[i, j].grid(False)
-            ax[i, j].set_title(f"{f} - {'truoc' if ph == 'truoc' else 'sau'} doi toc do", fontsize=8)
+            ax[i, j].set_title(f"{f} - {'trước' if ph == 'truoc' else 'sau'} đổi tốc độ", fontsize=8)
             if j == 0:
-                ax[i, j].set_ylabel("lop that")
+                ax[i, j].set_ylabel("lớp thật")
             if i == len(folds) - 1:
-                ax[i, j].set_xlabel("du doan")
-    fig.suptitle("Ma tran nham lan tren tap cham quen (% theo hang)", fontsize=9)
+                ax[i, j].set_xlabel("dự đoán")
+    fig.suptitle("Ma trận nhầm lẫn trên tập chấm quên (% theo hàng)", fontsize=9)
     fig.tight_layout()
     fig.savefig(os.path.join(fig_dir, f"b_nham_lan{sfx}.png"), dpi=200)
     plt.close(fig)
@@ -109,13 +109,13 @@ def main():
             y = r["quen_sau"] if not ylab or r["quen_sau"] - ylab[-1] >= gap else ylab[-1] + gap
             ylab.append(y)
             ax[0, i].text(1.05, y, r["bearing"], fontsize=6, va="center")
-        ax[0, i].set_xticks([0, 1], ["truoc", "sau"])
+        ax[0, i].set_xticks([0, 1], ["trước", "sau"])
         ax[0, i].set_xlim(-0.2, 1.5)
         ax[0, i].set_title(f, fontsize=8)
-    ax[0, 0].set_ylabel("recall 1500 vg/ph (%)")
+    ax[0, 0].set_ylabel("recall 1.500 vòng/phút (%)")
     handles = [plt.Line2D([0], [0], color=CLS_COL[c], lw=1.5, marker="o") for c in range(3)]
     fig.legend(handles, CLS_TXT, loc="lower center", ncol=3, fontsize=7, frameon=False)
-    fig.suptitle("Recall cu theo o truoc va sau doi toc do (TB 10 luot)", fontsize=9)
+    fig.suptitle("Recall cũ theo ổ trước và sau đổi tốc độ (TB 10 lượt)", fontsize=9)
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.savefig(os.path.join(fig_dir, f"b_ghep_cap_o{sfx}.png"), dpi=200)
     plt.close(fig)
@@ -128,18 +128,18 @@ def main():
     for k, f in enumerate(folds):
         d = g[g.fold == f]
         ax.plot(d.n09_seen, d["mean"], lw=2, color=["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"][k % 5], label=f)
-    ax.set_xlabel("so mau 900 vg/ph da den sau doi toc do")
-    ax.set_ylabel("o R con mau 1500 vg/ph")
+    ax.set_xlabel("số mẫu 900 vòng/phút đã đến sau đổi tốc độ")
+    ax.set_ylabel("ô R còn mẫu 1.500 vòng/phút")
     ax.set_ylim(0, 85)
     ax.legend(fontsize=7, frameon=False, title="fold", title_fontsize=7)
-    ax.set_title("R reservoir 80 o: mau toc do cu con lai (TB 10 luot; 4 fold trung nhau)", fontsize=9)
+    ax.set_title("R reservoir 80 ô: mẫu tốc độ cũ còn lại (TB 10 lượt; 4 fold trùng nhau)", fontsize=9)
     fig.tight_layout()
     fig.savefig(os.path.join(fig_dir, f"b_R_con_N15{sfx}.png"), dpi=200)
     plt.close(fig)
     tr = g.pivot(index="n09_seen", columns="fold", values="mean")
     pick = [x for x in [0, 1000, 2000, 5000, 10000, 15000] if x in tr.index]
-    md += ["## So o R con mau 1500 vg/ph theo so mau 900 vg/ph da den", "",
-           md_table(tr.loc[pick].reset_index().rename(columns={"n09_seen": "mau 900 da den"}), 1), ""]
+    md += ["## Số ô R còn mẫu 1.500 vòng/phút theo số mẫu 900 vòng/phút đã đến", "",
+           md_table(tr.loc[pick].reset_index().rename(columns={"n09_seen": "Mẫu 900 vòng/phút đã đến"}), 1), ""]
 
     # --- Bang 2: chi so phuc hoi D16
     rc = pd.read_csv(os.path.join(RES, f"b_recovery{sfx}.csv"))
@@ -149,10 +149,10 @@ def main():
         ba_truoc=("ba_before", "mean"), quen=("forget", "mean"), ba_moi=("ba_new", "mean"),
         phuc_hoi_lan_dau=("recovery_first", "median"), phuc_hoi_ben_vung=("recovery_sus", "median"),
         luot_khong_ben_vung=("recovery_sus", lambda s: int(s.isna().sum()))).reset_index()
-    md += ["## Chi so phuc hoi sau doi toc do (D16)", "",
-           "So mau 900 vg/ph (trung vi 10 luot) den khi BA cua so truot 60 mau lan dau >= BA cu truoc doi toc do; "
-           "ben vung = 10 cua so lien tiep dat nguong (dinh nghia cua stream_runner cu, E1b/E1e).", "",
-           md_table(t2), ""]
+    md += ["## Chỉ số phục hồi sau đổi tốc độ (D16)", "",
+           "Số mẫu 900 vòng/phút (trung vị 10 lượt) đến khi BA cửa sổ trượt 60 mẫu lần đầu ≥ BA cũ trước đổi tốc độ; "
+           "bền vững = 10 cửa sổ liên tiếp đạt ngưỡng (định nghĩa của `stream_runner` cũ, E1b/E1e).", "",
+           md_table(t2.rename(columns={"head": "Head", "fold": "Fold", "ba_truoc": "BA cũ trước (%)", "quen": "Quên (điểm)", "ba_moi": "BA mới (%)", "phuc_hoi_lan_dau": "Phục hồi lần đầu (mẫu)", "phuc_hoi_ben_vung": "Phục hồi bền vững (mẫu)", "luot_khong_ben_vung": "Lượt không bền vững"})), ""]
 
     # --- Quy tac P (chi khi co b_prule.csv, chi cho fold)
     pp = os.path.join(RES, "b_prule.csv")
@@ -160,9 +160,9 @@ def main():
         p = pd.read_csv(pp)
         t3 = p.groupby(["K", "policy"]).agg(ba_moi=("ba_new", "mean"), quen=("forget", "mean"), quen_max_fold=("forget", "max"),
                                             nhan_mat=("miss", "mean"), q_drops=("q_drops", "mean"), peak_p=("peak_p", "max")).reset_index()
-        md += ["## Quy tac chia P = lambda x d (de cuong 1 muc 3.3), vung nho chiu ap luc", "",
-               "Chia cung P+Q <= K-b, b = K - P_muc - Q (Q = max(2, K/5)), R reservoir trong b o; lambda = 1 nhan/buoc, "
-               "d quan sat: P95 = 8, trung binh = 4. Trung binh 4 fold x 10 luot.", "", md_table(t3), ""]
+        md += ["## Quy tắc chia P = λ × d (đề cương 1, mục 3.3), vùng nhớ chịu áp lực", "",
+               "Chia cứng P + Q ≤ K − b, b = K − P_mục − Q (Q = max(2, K/5)), R reservoir trong b ô; λ = 1 nhãn/bước, "
+               "d quan sát: P95 = 8, trung bình = 4. Trung bình 4 fold × 10 lượt.", "", md_table(t3.assign(policy=t3.policy.map(POL_TXT)).rename(columns={"policy": "Chính sách", "ba_moi": "BA mới (%)", "quen": "Quên (điểm)", "quen_max_fold": "Quên lớn nhất (điểm)", "nhan_mat": "Nhãn mất", "q_drops": "Loại ở Q", "peak_p": "P đỉnh"})), ""]
         fig, ax = plt.subplots(figsize=(4.6, 2.8))
         gg = p.groupby(["policy", "K"]).forget.mean().reset_index()
         for pol in ["san_mem_M4b", "P_lambda_d95", "P_lambda_dtb"]:
@@ -171,10 +171,10 @@ def main():
         ax.set_xscale("log")
         ax.set_xticks([16, 24, 48, 100], ["16", "24", "48", "100"])
         ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-        ax.set_xlabel("K (so o vung nho)")
-        ax.set_ylabel("muc quen (diem %)")
+        ax.set_xlabel("K (số ô vùng nhớ)")
+        ax.set_ylabel("mức quên (điểm %)")
         ax.legend(fontsize=7, frameon=False)
-        ax.set_title("Muc quen theo K: san mem so voi P = lambda x d (TB 4 fold)", fontsize=9)
+        ax.set_title("Mức quên theo K: sàn mềm so với P = λ × d (TB 4 fold)", fontsize=9)
         fig.tight_layout()
         fig.savefig(os.path.join(fig_dir, "b_quy_tac_P.png"), dpi=200)
         plt.close(fig)
