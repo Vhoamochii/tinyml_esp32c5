@@ -20,6 +20,11 @@ critical-section       = "1.2.0"
 cfgset = []
 # T10 vong 4: M4b = MLP 16-16-3 + R reservoir (mac dinh: v2 tuyen tinh + FIFO)
 m4b = []
+# T10 vong 6 (muc 16): head INT8 that; q3 = Case 1/2 (so thuc mem), q3i = Case 3r (lop 1 so nguyen,
+# Rust), q3i_asm = Case 3 (lop 1 so nguyen, hop ngu RISC-V)
+q3 = ["m4b"]
+q3i = ["m4b"]
+q3i_asm = ["m4b"]
 
 [profile.dev]
 opt-level = "s"

@@ -96,6 +96,37 @@ main() {
             grep -E "C2\]\[(SELFTEST|RAM_TINH)" "$LOGS/T10_case2_m4b_config_board_$TS.txt"
             python3 "$ROOT/scripts/compare_board_pc.py" --board "$LOGS/T10_case2_m4b_config_board_$TS.txt" \
                 --expect "$LOGS/T10_expect_m4b_config_pc.txt" --case 2 --elf3 "$ELF_DIR/t7_case2" ;;
+        kernel-probe)
+            # T10 muc 16 kiem tra 2: nhan hop ngu trung bit ban Rust + thoi gian ns/lan goi
+            build t11_kernel_probe "" || return 1
+            flash_capture t11_kernel_probe "$LOGS/T11_kernel_probe_board_$TS.txt" "T11B\]\[DONE" 300 || return 1
+            grep -E "T11\]\[(PARITY|BENCH)" "$LOGS/T11_kernel_probe_board_$TS.txt"
+            grep -q "T11\]\[PARITY\].*PASS" "$LOGS/T11_kernel_probe_board_$TS.txt" || { echo "[BOARD][T11] FAIL trung bit"; return 1; } ;;
+        case2-q3-config|case3r-q3i-config|case3-q3i-config)
+            # T10 muc 16: Case 2 (q3), Case 3r (q3i Rust), Case 3 (q3i hop ngu) tu chay tren tap cau hinh
+            local bin feat exp
+            case "$1" in
+                case2-q3-config)   bin=t7_case2; feat="cfgset,q3";      exp=q3 ;;
+                case3r-q3i-config) bin=t7_case3; feat="cfgset,q3i";     exp=q3i ;;
+                case3-q3i-config)  bin=t7_case3; feat="cfgset,q3i_asm"; exp=q3i ;;
+            esac
+            build "$bin" "$feat" || return 1
+            flash_capture "$bin" "$LOGS/T10_${1}_board_$TS.txt" "T7\]\[DONE" 3600 || return 1
+            python3 "$ROOT/scripts/compare_board_pc.py" --board "$LOGS/T10_${1}_board_$TS.txt" \
+                --expect "$LOGS/T10_expect_${exp}_config_pc.txt" --case 3 --elf3 "$ELF_DIR/$bin" ;;
+        case1-q3-config)
+            build_sims || return 1
+            build t7_case1 "cfgset,q3" || return 1
+            espflash flash --chip esp32c5 -p "$PORT" $ESPFLASH_RESET "$ELF_DIR/t7_case1" || return 1
+            python3 "$ROOT/pc/pc_case1_v2.py" --port "$PORT" --baud "$BAUD" --pace-ms 16 \
+                --csv "$PCS/fixtures_val/features_val.csv" --expect "$LOGS/T10_expect_q3_config_pc.txt" \
+                --out-csv "$PCS/results/t10_case1_q3_config_runs.csv" 2>&1 | tee "$LOGS/T10_case1_q3_config_board_$TS.txt" ;;
+        int-all)
+            # Chay tuan tu: probe -> Case 3 -> Case 3r -> Case 2 -> Case 1 (dung o buoc loi dau tien)
+            local c
+            for c in kernel-probe case3-q3i-config case3r-q3i-config case2-q3-config case1-q3-config; do
+                bash "${BASH_SOURCE[0]}" "$c" || { echo "[BOARD][STOP] int-all dung o $c"; return 1; }
+            done ;;
         case1-m4b-config)
             build_sims || return 1
             [ -s "$LOGS/T10_expect_m4b_config_pc.txt" ] || { echo "[BOARD][STOP] chay case3-m4b-config truoc (sinh expect)"; return 1; }
