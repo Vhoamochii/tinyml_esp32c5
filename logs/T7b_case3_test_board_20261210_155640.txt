@@ -1,0 +1,170 @@
+[2026-12-10T08:56:40Z INFO ] Serial port: '/dev/ttyUSB0'
+[2026-12-10T08:56:40Z INFO ] Connecting...
+[2026-12-10T08:56:47Z INFO ] Using flash stub
+Chip type:         esp32c5 (revision v1.0)
+Crystal frequency: 48 MHz
+Flash size:        4MB
+Features:          WiFi, BLE, IEEE802.15.4, 240MHz
+MAC address:       d0:cf:13:ed:1d:ac
+App/part. size:    1,290,448/4,128,768 bytes, 31.26%
+[2026-12-10T08:58:12Z INFO ] Resetting device with watchdog
+[2026-12-10T08:58:12Z INFO ] Flashing has completed!
+ESP-ROM:esp32c5-eco2-20250121
+Build:Jan 21 2025
+rst:0x1 (POWERON),boot:0x10 (SPI_FAST_FLASH_BOOT)
+SPI mode:DIO, clock div:2
+load:0x408556c0,len:0x1468
+load:0x4084bba0,len:0xd6c
+load:0x4084e5a0,len:0x30a8
+entry 0x4084bbaa
+I (23) boot: ESP-IDF v6.1-829-g9a97f6c54ec 2nd stage bootloader
+I (24) boot: chip revision: v1.0
+I (24) boot.esp32c5: SPI Speed      : 40MHz
+I (25) boot.esp32c5: SPI Mode       : DIO
+I (28) boot.esp32c5: SPI Flash Size : 4MB
+I (32) boot: Partition Table:
+I (35) boot: ## Label            Usage          Type ST Offset   Length
+I (41) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (47) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (54) boot:  2 factory          factory app      00 00 00010000 003f0000
+I (61) esp_image: segment 0: paddr=00010020 vaddr=42000020 size=129884h (1218692) map
+I (323) esp_image: segment 1: paddr=001398ac vaddr=40800000 size=00014h (    20) load
+I (324) esp_image: segment 2: paddr=001398c8 vaddr=421298c8 size=0f148h ( 61768) map
+I (340) esp_image: segment 3: paddr=00148a18 vaddr=40800014 size=02694h (  9876) load
+I (344) boot: Loaded app from partition at offset 0x10000
+[T7][START] case=3 set=test K=100 r=0% b=0 q_cap=20 budget=4 lr=0.05 sched=xen_ke asm=true deadline_us=16000
+[T7][HEAD] q3i_int8_songuyen_asm head_bytes=464
+[T7][CFG] rows=60111 names=6 w0_fnv=7a98f0b0 cell_bytes=48 pool_bytes=5424 H_bytes=624
+[T7][SPLIT] set=test n_stream=54089 n_reserve=6022 tail_khong_du_nhom9=8
+[T7][RUN] case=3 set=test seed=42 sched=roi n_stream=54089 n_reserve=6022
+[T7][BA] ba_new=93.0436 ba_truoc=99.7186 ba_sau=94.2606 ba_sau_lan2=94.2606 forget=5.4580
+[T7][LABEL] match=100.0000 firsts=54085 tail_firsts=4 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=0 wait_p50=0 wait_p95=0
+[T7][MEM] floor_blocks=0 reclaim_r=0 reclaim_p=0 peak_p=5 peak_q=1 peak_r=80 r_old_switch=[25, 29, 26]
+[T7][TIME] du_doan_p50=88 du_doan_p95=91 cap_nhat_p50=808 cap_nhat_p95=844 vong_p50=941 vong_p95=979 vong_p99=989 vong_max=1734 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[T7][PARITY] pred_fnv=1aabc5fa head_fnv=8220f002
+[T7][BEAR] K005 cls=0 ok=4852 tot=5005
+[T7][BEAR] K006 cls=0 ok=4586 tot=5004
+[T7][BEAR] KA22 cls=2 ok=4752 tot=5033
+[T7][BEAR] KA30 cls=2 ok=4160 tot=5005
+[T7][BEAR] KI18 cls=1 ok=4828 tot=5006
+[T7][BEAR] KI21 cls=1 ok=4800 tot=5016
+[T7][RUN_DONE] case=3 seed=42 sched=roi
+[T7][RUN] case=3 set=test seed=42 sched=dot n_stream=54089 n_reserve=6022
+[T7][BA] ba_new=93.8257 ba_truoc=99.8673 ba_sau=92.4402 ba_sau_lan2=92.4402 forget=7.4271
+[T7][LABEL] match=100.0000 firsts=54081 tail_firsts=8 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=24039 wait_p50=2 wait_p95=4
+[T7][MEM] floor_blocks=0 reclaim_r=0 reclaim_p=0 peak_p=9 peak_q=9 peak_r=80 r_old_switch=[31, 22, 27]
+[T7][TIME] du_doan_p50=87 du_doan_p95=91 cap_nhat_p50=816 cap_nhat_p95=1674 vong_p50=932 vong_p95=1898 vong_p99=1945 vong_max=2726 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[T7][PARITY] pred_fnv=70b6898a head_fnv=c8062115
+[T7][BEAR] K005 cls=0 ok=4869 tot=5005
+[T7][BEAR] K006 cls=0 ok=4656 tot=5004
+[T7][BEAR] KA22 cls=2 ok=4798 tot=5033
+[T7][BEAR] KA30 cls=2 ok=4351 tot=5005
+[T7][BEAR] KI18 cls=1 ok=4789 tot=5006
+[T7][BEAR] KI21 cls=1 ok=4750 tot=5016
+[T7][RUN_DONE] case=3 seed=42 sched=dot
+[T7][RUN] case=3 set=test seed=43 sched=roi n_stream=54089 n_reserve=6022
+[T7][BA] ba_new=93.4097 ba_truoc=99.8510 ba_sau=81.0950 ba_sau_lan2=81.0950 forget=18.7560
+[T7][LABEL] match=100.0000 firsts=54085 tail_firsts=4 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=0 wait_p50=0 wait_p95=0
+[T7][MEM] floor_blocks=0 reclaim_r=0 reclaim_p=0 peak_p=5 peak_q=1 peak_r=80 r_old_switch=[22, 23, 35]
+[T7][TIME] du_doan_p50=88 du_doan_p95=91 cap_nhat_p50=815 cap_nhat_p95=855 vong_p50=947 vong_p95=989 vong_p99=1001 vong_max=1732 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[T7][PARITY] pred_fnv=e6309d39 head_fnv=3fc7a201
+[T7][BEAR] K005 cls=0 ok=4788 tot=5005
+[T7][BEAR] K006 cls=0 ok=4518 tot=5004
+[T7][BEAR] KA22 cls=2 ok=4743 tot=5033
+[T7][BEAR] KA30 cls=2 ok=4344 tot=5005
+[T7][BEAR] KI18 cls=1 ok=4862 tot=5006
+[T7][BEAR] KI21 cls=1 ok=4833 tot=5016
+[T7][RUN_DONE] case=3 seed=43 sched=roi
+[T7][RUN] case=3 set=test seed=43 sched=dot n_stream=54089 n_reserve=6022
+[T7][BA] ba_new=94.4569 ba_truoc=99.6850 ba_sau=93.9232 ba_sau_lan2=93.9232 forget=5.7618
+[T7][LABEL] match=100.0000 firsts=54081 tail_firsts=8 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=24039 wait_p50=2 wait_p95=4
+[T7][MEM] floor_blocks=0 reclaim_r=0 reclaim_p=0 peak_p=9 peak_q=9 peak_r=80 r_old_switch=[28, 29, 23]
+[T7][TIME] du_doan_p50=88 du_doan_p95=91 cap_nhat_p50=816 cap_nhat_p95=1674 vong_p50=933 vong_p95=1897 vong_p99=1945 vong_max=2706 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[T7][PARITY] pred_fnv=c9cd35c0 head_fnv=4380f620
+[T7][BEAR] K005 cls=0 ok=4911 tot=5005
+[T7][BEAR] K006 cls=0 ok=4626 tot=5004
+[T7][BEAR] KA22 cls=2 ok=4847 tot=5033
+[T7][BEAR] KA30 cls=2 ok=4326 tot=5005
+[T7][BEAR] KI18 cls=1 ok=4871 tot=5006
+[T7][BEAR] KI21 cls=1 ok=4822 tot=5016
+[T7][RUN_DONE] case=3 seed=43 sched=dot
+[T7][RUN] case=3 set=test seed=44 sched=roi n_stream=54089 n_reserve=6022
+[T7][BA] ba_new=92.7720 ba_truoc=99.9003 ba_sau=90.2844 ba_sau_lan2=90.2844 forget=9.6159
+[T7][LABEL] match=100.0000 firsts=54085 tail_firsts=4 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=0 wait_p50=0 wait_p95=0
+[T7][MEM] floor_blocks=0 reclaim_r=0 reclaim_p=0 peak_p=5 peak_q=1 peak_r=80 r_old_switch=[25, 21, 34]
+[T7][TIME] du_doan_p50=88 du_doan_p95=91 cap_nhat_p50=817 cap_nhat_p95=852 vong_p50=950 vong_p95=987 vong_p99=999 vong_max=1747 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[T7][PARITY] pred_fnv=e30611e8 head_fnv=a6dbe206
+[T7][BEAR] K005 cls=0 ok=4823 tot=5005
+[T7][BEAR] K006 cls=0 ok=4566 tot=5004
+[T7][BEAR] KA22 cls=2 ok=4704 tot=5033
+[T7][BEAR] KA30 cls=2 ok=4368 tot=5005
+[T7][BEAR] KI18 cls=1 ok=4710 tot=5006
+[T7][BEAR] KI21 cls=1 ok=4725 tot=5016
+[T7][RUN_DONE] case=3 seed=44 sched=roi
+[T7][RUN] case=3 set=test seed=44 sched=dot n_stream=54089 n_reserve=6022
+[T7][BA] ba_new=94.0426 ba_truoc=99.9170 ba_sau=91.4945 ba_sau_lan2=91.4945 forget=8.4225
+[T7][LABEL] match=100.0000 firsts=54081 tail_firsts=8 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=24039 wait_p50=2 wait_p95=4
+[T7][MEM] floor_blocks=0 reclaim_r=0 reclaim_p=0 peak_p=9 peak_q=9 peak_r=80 r_old_switch=[23, 29, 28]
+[T7][TIME] du_doan_p50=88 du_doan_p95=91 cap_nhat_p50=822 cap_nhat_p95=1682 vong_p50=939 vong_p95=1907 vong_p99=1950 vong_max=2710 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[T7][PARITY] pred_fnv=c998f88c head_fnv=61199591
+[T7][BEAR] K005 cls=0 ok=4882 tot=5005
+[T7][BEAR] K006 cls=0 ok=4742 tot=5004
+[T7][BEAR] KA22 cls=2 ok=4769 tot=5033
+[T7][BEAR] KA30 cls=2 ok=4329 tot=5005
+[T7][BEAR] KI18 cls=1 ok=4788 tot=5006
+[T7][BEAR] KI21 cls=1 ok=4768 tot=5016
+[T7][RUN_DONE] case=3 seed=44 sched=dot
+[T7][RUN] case=3 set=test seed=45 sched=roi n_stream=54089 n_reserve=6022
+[T7][BA] ba_new=92.3934 ba_truoc=99.8190 ba_sau=91.7581 ba_sau_lan2=91.7581 forget=8.0608
+[T7][LABEL] match=100.0000 firsts=54085 tail_firsts=4 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=0 wait_p50=0 wait_p95=0
+[T7][MEM] floor_blocks=0 reclaim_r=0 reclaim_p=0 peak_p=5 peak_q=1 peak_r=80 r_old_switch=[30, 22, 28]
+[T7][TIME] du_doan_p50=88 du_doan_p95=91 cap_nhat_p50=823 cap_nhat_p95=858 vong_p50=956 vong_p95=993 vong_p99=1003 vong_max=1736 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[T7][PARITY] pred_fnv=435d599e head_fnv=e9d348bf
+[T7][BEAR] K005 cls=0 ok=4776 tot=5005
+[T7][BEAR] K006 cls=0 ok=4609 tot=5004
+[T7][BEAR] KA22 cls=2 ok=4656 tot=5033
+[T7][BEAR] KA30 cls=2 ok=4276 tot=5005
+[T7][BEAR] KI18 cls=1 ok=4752 tot=5006
+[T7][BEAR] KI21 cls=1 ok=4713 tot=5016
+[T7][RUN_DONE] case=3 seed=45 sched=roi
+[T7][RUN] case=3 set=test seed=45 sched=dot n_stream=54089 n_reserve=6022
+[T7][BA] ba_new=93.6457 ba_truoc=99.8010 ba_sau=88.9935 ba_sau_lan2=88.9935 forget=10.8075
+[T7][LABEL] match=100.0000 firsts=54081 tail_firsts=8 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=24039 wait_p50=2 wait_p95=4
+[T7][MEM] floor_blocks=0 reclaim_r=0 reclaim_p=0 peak_p=9 peak_q=9 peak_r=80 r_old_switch=[34, 22, 24]
+[T7][TIME] du_doan_p50=88 du_doan_p95=91 cap_nhat_p50=821 cap_nhat_p95=1681 vong_p50=938 vong_p95=1905 vong_p99=1952 vong_max=2731 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[T7][PARITY] pred_fnv=9b693a0d head_fnv=866475bb
+[T7][BEAR] K005 cls=0 ok=4885 tot=5005
+[T7][BEAR] K006 cls=0 ok=4649 tot=5004
+[T7][BEAR] KA22 cls=2 ok=4815 tot=5033
+[T7][BEAR] KA30 cls=2 ok=4296 tot=5005
+[T7][BEAR] KI18 cls=1 ok=4781 tot=5006
+[T7][BEAR] KI21 cls=1 ok=4733 tot=5016
+[T7][RUN_DONE] case=3 seed=45 sched=dot
+[T7][RUN] case=3 set=test seed=46 sched=roi n_stream=54089 n_reserve=6022
+[T7][BA] ba_new=93.0775 ba_truoc=99.8337 ba_sau=91.1841 ba_sau_lan2=91.1841 forget=8.6496
+[T7][LABEL] match=100.0000 firsts=54085 tail_firsts=4 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=0 wait_p50=0 wait_p95=0
+[T7][MEM] floor_blocks=0 reclaim_r=0 reclaim_p=0 peak_p=5 peak_q=1 peak_r=80 r_old_switch=[20, 32, 28]
+[T7][TIME] du_doan_p50=88 du_doan_p95=91 cap_nhat_p50=817 cap_nhat_p95=851 vong_p50=950 vong_p95=985 vong_p99=996 vong_max=1749 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[T7][PARITY] pred_fnv=d2574908 head_fnv=4a1d32f9
+[T7][BEAR] K005 cls=0 ok=4752 tot=5005
+[T7][BEAR] K006 cls=0 ok=4626 tot=5004
+[T7][BEAR] KA22 cls=2 ok=4743 tot=5033
+[T7][BEAR] KA30 cls=2 ok=4369 tot=5005
+[T7][BEAR] KI18 cls=1 ok=4753 tot=5006
+[T7][BEAR] KI21 cls=1 ok=4745 tot=5016
+[T7][RUN_DONE] case=3 seed=46 sched=roi
+[T7][RUN] case=3 set=test seed=46 sched=dot n_stream=54089 n_reserve=6022
+[T7][BA] ba_new=94.1944 ba_truoc=99.7850 ba_sau=92.0640 ba_sau_lan2=92.0640 forget=7.7210
+[T7][LABEL] match=100.0000 firsts=54081 tail_firsts=8 replays=54089 miss=0 q_drops=0 push_full=0 q_left=0 deferred=0 credits_left=0 budget_stops=24039 wait_p50=2 wait_p95=4
+[T7][MEM] floor_blocks=0 reclaim_r=0 reclaim_p=0 peak_p=9 peak_q=9 peak_r=80 r_old_switch=[27, 29, 24]
+[T7][TIME] du_doan_p50=87 du_doan_p95=91 cap_nhat_p50=820 cap_nhat_p95=1683 vong_p50=936 vong_p95=1904 vong_p99=1953 vong_max=2748 qua_han=0 qua_han_pct=0.0000 tran_hist=0 steps=54089
+[T7][PARITY] pred_fnv=fd84eb5a head_fnv=8cfaf1cb
+[T7][BEAR] K005 cls=0 ok=4879 tot=5005
+[T7][BEAR] K006 cls=0 ok=4736 tot=5004
+[T7][BEAR] KA22 cls=2 ok=4828 tot=5033
+[T7][BEAR] KA30 cls=2 ok=4231 tot=5005
+[T7][BEAR] KI18 cls=1 ok=4847 tot=5006
+[T7][BEAR] KI21 cls=1 ok=4803 tot=5016
+[T7][RUN_DONE] case=3 seed=46 sched=dot
+[T7][RAM] case=3 peak_stack=14580 stack_region=201244 static_pool=5424 static_luong=60111 static_hist=49188
+[T7][DONE] case=3 set=test
