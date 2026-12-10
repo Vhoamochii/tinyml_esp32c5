@@ -7,6 +7,7 @@
 #   bash scripts/board_session.sh case1-config  # Case 1 (PC phat qua UART) tren tap chon cau hinh
 #   bash scripts/board_session.sh case3-m4b-config  # T10: M4b (MLP16+reservoir) Case 3 tap cau hinh
 #   bash scripts/board_session.sh case1-m4b-config  # T10: M4b Case 1 tap cau hinh
+#   bash scripts/board_session.sh case2-m4b-config  # T10: M4b Case 2 Pure Rust (port nhanh nhom)
 #   CONFIRM_T7=yes bash scripts/board_session.sh t7   # LUOT DUY NHAT tren 6 o kiem thu + tag
 #
 # Bien moi truong: PORT (mac dinh /dev/ttyUSB0), BAUD (115200),
@@ -87,6 +88,14 @@ main() {
             flash_capture t7_case3 "$LOGS/T10_case3_m4b_config_board_$TS.txt" "T7\]\[DONE" 3600 || return 1
             python3 "$ROOT/scripts/compare_board_pc.py" --board "$LOGS/T10_case3_m4b_config_board_$TS.txt" \
                 --expect "$LOGS/T10_expect_m4b_config_pc.txt" --case 3 --elf3 "$ELF_DIR/t7_case3" ;;
+        case2-m4b-config)
+            # T10: Case 2 Pure Rust (port firmware nhom) cung expect voi Case 3 (asm cung chuoi so)
+            [ -s "$LOGS/T10_expect_m4b_config_pc.txt" ] || { echo "[BOARD][STOP] chay case3-m4b-config truoc (sinh expect)"; return 1; }
+            build t7_case2 "cfgset,m4b" || return 1
+            flash_capture t7_case2 "$LOGS/T10_case2_m4b_config_board_$TS.txt" "T7\]\[DONE" 3600 || return 1
+            grep -E "C2\]\[(SELFTEST|RAM_TINH)" "$LOGS/T10_case2_m4b_config_board_$TS.txt"
+            python3 "$ROOT/scripts/compare_board_pc.py" --board "$LOGS/T10_case2_m4b_config_board_$TS.txt" \
+                --expect "$LOGS/T10_expect_m4b_config_pc.txt" --case 2 --elf3 "$ELF_DIR/t7_case2" ;;
         case1-m4b-config)
             build_sims || return 1
             [ -s "$LOGS/T10_expect_m4b_config_pc.txt" ] || { echo "[BOARD][STOP] chay case3-m4b-config truoc (sinh expect)"; return 1; }
