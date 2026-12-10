@@ -131,3 +131,47 @@ Các phương án M0, M1 và tắt học lại chạy lại trong vòng 2 cho k�
 **Kết luận: không chọn M2, giữ v2, không mở lại tập kiểm thử.**
 
 Với lớp tuyến tính, chưng cất logit (α = 0,5) kéo head về trạng thái 1.500 vòng/phút mạnh đến mức ở fold C không học được điều kiện 900 vòng/phút: BA mới chỉ còn 37%. Theo đăng ký, không chỉnh α sau khi xem kết quả. Đánh đổi giữa ổn định và khả năng thích nghi càng rõ: M0, M1 và M2 nằm trên cùng một đường, phương án nào giảm quên nhiều hơn thì cũng mất BA mới nhiều hơn.
+
+## 9. Chẩn đoán sức chứa (sau vòng 2, trước vòng 3; `pc/pc-sim/diag_capacity.py`, `logs/T10_capacity_diag.txt`)
+
+Phép thử là học đồng thời, ngoại tuyến: học trên bản ghi 1-16 của cả hai tốc độ, đánh giá trên bản ghi 17-20. Kết quả là BA ở N15 / N09 (%).
+
+| Fold | Tuyến tính 16→3 | MLP 16→8→3 | MLP 16→16→3 |
+|---|---|---|---|
+| V1 | 98,9 / 98,8 | 99,1 / 99,2 | 99,3 / 98,7 |
+| V2 | **89,7 / 89,8** | **99,7 / 99,7** | 99,8 / 99,8 |
+| V3 | 97,8 / 90,2 | 99,2 / 90,4 | 99,0 / 91,2 |
+| C | 100 / 100 | 100 / 100 | 100 / 100 |
+
+Kết luận:
+
+- Ở V2, lớp tuyến tính không đủ sức chứa để phục vụ cả hai tốc độ. Vì vậy mọi cách giữ mẫu cũ đều buộc phải đánh đổi BA mới, đúng như M1 và M2 cho thấy.
+- MLP với 8 nút ẩn gỡ được giới hạn này.
+- Ở V3, N09 dừng quanh 90% với mọi mô hình. Giới hạn nằm ở bộ đặc trưng, không ở mô hình.
+
+## 10. Vòng 3 (tiny deep learning) - đăng ký trước (2026-12-10, trước khi viết mã vòng 3)
+
+**Mô hình:** MLP 16→8→3, ReLU, FP32, 163 tham số (652 B).
+
+- Kích thước ẩn H = 8 chọn từ chẩn đoán mục 9: H nhỏ nhất đạt BA ≥ 99% ở cả hai tốc độ trên V2. Đây là lựa chọn dựa trên fold kiểm định; tập kiểm thử không tham gia.
+- Mỗi bước SGD lan truyền ngược qua cả hai lớp, lr 0,05.
+- Ngân sách 4 SGD mỗi bước, lịch xen kẽ, K = 100, Q = 20, như v2.
+
+**W0:** tiền huấn luyện như T3, cùng dữ liệu theo fold (N15, bản ghi 1-16, 5 epoch, lr 0,05, hạt giống 2026).
+
+- Khởi tạo He: `default_rng(2026).standard_normal · sqrt(2/fan_in)`, lớp 1 rồi lớp 2. Bias bằng 0.
+- Blob f32 little-endian theo thứ tự W1[8][16], b1[8], W2[3][8], b2[3].
+
+**Ứng viên:**
+
+- **M3a:** MLP với R FIFO (bộ nhớ v2).
+- **M3b:** MLP với R reservoir (như M1).
+
+**Quy tắc:**
+
+1. Mỗi ứng viên được so với M0 (tuyến tính, FIFO) bằng cùng hai điều kiện ở mục 4: quên giảm ít nhất 2 điểm, BA mới giảm không quá 1 điểm.
+2. Nếu cả hai ứng viên đạt, chọn ứng viên có mức quên trung bình thấp hơn. Nếu bằng nhau, chọn M3a vì đơn giản hơn.
+
+**Nếu có ứng viên đạt:** làm tiếp các bước ở mục 5, gồm firmware, chạy trên bo với tập chọn cấu hình, khóa v3.0.0 và chạy T7b. Ngoài ra phải đo thêm thời gian cập nhật trên bo và kiểm tra hạn 16 ms.
+
+**Nếu không đạt:** dừng, giữ v2, và báo cả ba vòng như phân tích chẩn đoán.

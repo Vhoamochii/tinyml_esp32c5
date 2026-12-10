@@ -1,0 +1,18 @@
+[CAP][START] tran tren hoc dong thoi; hoc ban ghi 1-16 (N15+N09), danh gia ban ghi 17-20
+[CAP][RES] fold=V1 mo_hinh=tuyen_tinh tham_so=51 BA_N15=98.90 BA_N09=98.80 trung_binh=98.85
+[CAP][RES] fold=V1 mo_hinh=MLP_H8 tham_so=163 BA_N15=99.13 BA_N09=99.17 trung_binh=99.15
+[CAP][RES] fold=V1 mo_hinh=MLP_H16 tham_so=323 BA_N15=99.33 BA_N09=98.73 trung_binh=99.03
+[CAP][RES] fold=V1 mo_hinh=MLP_H32 tham_so=643 BA_N15=99.37 BA_N09=99.00 trung_binh=99.18
+[CAP][RES] fold=V2 mo_hinh=tuyen_tinh tham_so=51 BA_N15=89.70 BA_N09=89.83 trung_binh=89.77
+[CAP][RES] fold=V2 mo_hinh=MLP_H8 tham_so=163 BA_N15=99.73 BA_N09=99.73 trung_binh=99.73
+[CAP][RES] fold=V2 mo_hinh=MLP_H16 tham_so=323 BA_N15=99.83 BA_N09=99.77 trung_binh=99.80
+[CAP][RES] fold=V2 mo_hinh=MLP_H32 tham_so=643 BA_N15=99.97 BA_N09=98.60 trung_binh=99.28
+[CAP][RES] fold=V3 mo_hinh=tuyen_tinh tham_so=51 BA_N15=97.83 BA_N09=90.20 trung_binh=94.02
+[CAP][RES] fold=V3 mo_hinh=MLP_H8 tham_so=163 BA_N15=99.20 BA_N09=90.40 trung_binh=94.80
+[CAP][RES] fold=V3 mo_hinh=MLP_H16 tham_so=323 BA_N15=99.03 BA_N09=91.23 trung_binh=95.13
+[CAP][RES] fold=V3 mo_hinh=MLP_H32 tham_so=643 BA_N15=99.10 BA_N09=89.87 trung_binh=94.48
+[CAP][RES] fold=C mo_hinh=tuyen_tinh tham_so=51 BA_N15=100.00 BA_N09=100.00 trung_binh=100.00
+[CAP][RES] fold=C mo_hinh=MLP_H8 tham_so=163 BA_N15=100.00 BA_N09=100.00 trung_binh=100.00
+[CAP][RES] fold=C mo_hinh=MLP_H16 tham_so=323 BA_N15=100.00 BA_N09=100.00 trung_binh=100.00
+[CAP][RES] fold=C mo_hinh=MLP_H32 tham_so=643 BA_N15=100.00 BA_N09=100.00 trung_binh=100.00
+[CAP][DONE]
