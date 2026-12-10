@@ -231,3 +231,36 @@ M3b được báo lại để đối chiếu, không được chọn lại.
 **Nếu đạt:** làm các bước ở mục 5. Ngoài ra lượng tử trọng số (INT8/FP16) phải được đăng ký riêng trước khi thử. T7b sẽ được ghi rõ là lần mở thứ hai tập kiểm thử, sau bốn vòng chọn trên fold.
 
 **Nếu không đạt:** dừng tìm kiếm trên các fold này. Báo M3b và M4a/M4b là phân tích chẩn đoán, rồi chuyển sang bước lượng tử với v2.
+
+## 13. Kết quả vòng 4 (commit mã `4ff11b4`; log `logs/T10r4_fold_*.txt`, `logs/T10r4_fold_summary.txt`)
+
+Mỗi ô là BA mới / mức quên (%), trung bình 5 hạt giống × 2 lịch.
+
+| Fold | M0 v2 | M3b MLP8 + reservoir | M4a MLP8 + hai tầng | M4b MLP16 + reservoir |
+|---|---|---|---|---|
+| V1 | 98,38 / 7,19 | 97,82 / 1,58 | 97,94 / 3,70 | 97,80 / 2,67 |
+| V2 | 99,31 / 33,69 | 98,06 / 1,97 | 98,23 / 4,70 | 98,25 / 2,27 |
+| V3 | 88,91 / 36,71 | 83,87 / 2,62 | 85,87 / 19,69 | 87,54 / 0,39 |
+| C | 99,39 / 12,47 | 99,66 / 0,05 | 99,73 / 0,18 | 99,85 / 0,03 |
+| **Tổng (40 lượt)** | **96,50 / 22,52** | **94,85 / 1,55** | **95,44 / 7,07** | **95,86 / 1,34** |
+
+**Áp quy tắc mục 12:**
+
+- **M4a:** mức quên giảm 15,45 điểm, đạt. BA mới giảm 1,06 điểm, vượt giới hạn 1 điểm. Kết quả: **không đạt**.
+- **M4b:** mức quên giảm 21,17 điểm, đạt. BA mới giảm 0,64 điểm, trong giới hạn 1 điểm. Kết quả: **đạt**.
+
+**Chọn: M4b (MLP 16→16→3 FP32, R reservoir 80 ô).**
+
+**Nhận xét:**
+
+1. So với v2, M4b giảm quên 94%. BA cũ sau khi đổi tốc độ đạt từ 97,1 đến 99,97% ở cả bốn fold.
+2. Với cùng bộ nhớ reservoir, H = 16 lấy lại được BA mới ở V3: 87,54% so với 83,87% của H = 8. Điều này khớp với chẩn đoán sức chứa ở mục 9.
+3. Bộ nhớ hai tầng (M4a) giúp BA mới, nhưng làm quên tăng mạnh ở V3 (19,7 điểm). Với 40 ô dài hạn, R không giữ đủ mẫu cũ.
+4. M4b đạt sau bốn vòng chọn trên cùng 4 fold, và vượt ngưỡng BA với khoảng cách nhỏ (0,64 so với 1). Vì vậy kết quả trên tập kiểm thử (T7b) là phép xác nhận cần thiết.
+
+**Bước tiếp theo theo đăng ký:**
+
+1. Đăng ký trước phép lượng tử INT8/FP16 cho M4b và kiểm trên các fold.
+2. Làm firmware, đo thời gian và RAM trên bo, kiểm tra hạn 16 ms.
+3. Chạy trên bo với tập chọn cấu hình.
+4. Khóa v3.0.0 và chạy T7b một lần, ghi rõ đây là lần mở thứ hai tập kiểm thử.
