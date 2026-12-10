@@ -1,7 +1,6 @@
 [workspace]
 members = [
     "shared/tinyol-core",
-    "pc/pc-sim",
-    "embedded"
+    "pc/pc-sim"
 ]
 resolver = "2"
