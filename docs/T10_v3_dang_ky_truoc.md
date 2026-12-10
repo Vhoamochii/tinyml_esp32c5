@@ -110,3 +110,24 @@ Theo yêu cầu, vòng 2 thử chưng cất tri thức. Bài báo sẽ ghi rõ �
 M1 được báo lại để đối chiếu, không được chọn lại.
 
 **Nếu không đạt:** chuyển sang hướng mô hình học sâu nhỏ (tiny deep learning). Hướng đó sẽ có đăng ký riêng, trước khi chạy.
+
+## 8. Kết quả vòng 2 (commit mã `b2c1524`; log `logs/T10r2_fold_*.txt`, `logs/T10r2_fold_summary.txt`)
+
+Các phương án M0, M1 và tắt học lại chạy lại trong vòng 2 cho kết quả trùng từng dòng với vòng 1 ở cả 4 fold. Bảng dưới là trung bình trên 5 hạt giống × 2 lịch.
+
+| Fold | M0 FIFO: BA mới / quên | M1 reservoir: BA mới / quên | M2 DER++: BA mới / quên |
+|---|---|---|---|
+| V1 | 98,38 / 7,19 | 97,88 / 2,77 | 95,09 / 1,54 |
+| V2 | 99,31 / 33,69 | 89,40 / 29,27 | 73,94 / 21,62 |
+| V3 | 88,91 / 36,71 | 85,15 / 11,17 | 79,69 / 6,80 |
+| C | 99,39 / 12,47 | 99,07 / 0,11 | 37,26 / 1,04 |
+| **Tổng (40 lượt)** | **96,50 / 22,52** | **92,87 / 10,83** | **71,49 / 7,75** |
+
+**Áp quy tắc cho M2:**
+
+- Mức quên giảm 14,76 điểm: **đạt** (cần ít nhất 2 điểm).
+- BA mới giảm 25,01 điểm: **không đạt** (giới hạn 1 điểm).
+
+**Kết luận: không chọn M2, giữ v2, không mở lại tập kiểm thử.**
+
+Với lớp tuyến tính, chưng cất logit (α = 0,5) kéo head về trạng thái 1.500 vòng/phút mạnh đến mức ở fold C không học được điều kiện 900 vòng/phút: BA mới chỉ còn 37%. Theo đăng ký, không chỉnh α sau khi xem kết quả. Đánh đổi giữa ổn định và khả năng thích nghi càng rõ: M0, M1 và M2 nằm trên cùng một đường, phương án nào giảm quên nhiều hơn thì cũng mất BA mới nhiều hơn.
