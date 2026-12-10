@@ -35,6 +35,7 @@ pub struct V2Cfg {
     pub lab: LabelSched,
     pub seed: u32,
     pub reservoir: bool,   // T10 (v3): R kieu reservoir; false = v2 (FIFO)
+    pub der_alpha: f32,    // T10 vong 2: > 0 bat chung cat logit DER++; 0 = tat
 }
 
 #[derive(Clone, Debug, Default)]
@@ -140,6 +141,7 @@ pub fn run_v2<const K: usize>(
     if cfg.reservoir { assert!(pool.set_reservoir(cfg.seed ^ 0xA5A5_5A5A), "reservoir can san mem va q_cap < K"); }
     let mut head = w0.snapshot();
     let mut learner = Learner::new(cfg.learn, K as u32);
+    learner.set_der(cfg.der_alpha);
     let mut rnd = if cfg.seed == 0 { 0x9E37_79B9 } else { cfg.seed };
     let n = stream.len();
     let mut res = V2Result { n_stream: n, n_reserve: reserve.len(), ..Default::default() };

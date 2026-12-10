@@ -113,6 +113,27 @@ impl<const C: usize> LinearHead<C> {
         loss
     }
 
+    /// T10 vong 2 (DER++): SGD tren CE(nhan) + (alpha/2)*||s - target||^2.
+    /// Gradient theo s: (p - y) + alpha*(s - target). alpha = 0 trung sgd_step.
+    pub fn sgd_step_distill(&mut self, z_i8: [i8; N_FEATURES], q: &Quant, label: u8, lr: f32,
+                            alpha: f32, target: [f32; C]) -> f32 {
+        if (label as usize) >= C { return f32::NAN; }
+        let z = Self::dequant(z_i8, q);
+        let s = self.scores(&z);
+        let p = Self::softmax(s);
+        let loss = -logf(p[label as usize]);
+        let mut c = 0;
+        while c < C {
+            let y = if c == label as usize { 1.0 } else { 0.0 };
+            let g = (p[c] - y) + alpha * (s[c] - target[c]);
+            self.b[c] -= lr * g;
+            let mut i = 0;
+            while i < N_FEATURES { self.w[c][i] -= lr * g * z[i]; i += 1; }
+            c += 1;
+        }
+        loss
+    }
+
     /// T3: nap W0/b0 tu blob f32 little-endian: W[C][16] theo hang roi b[C].
     /// Edge case: sai do dai hoac co gia tri khong huu han -> None (khong panic),
     /// tang tren tu quyet dinh dung hay bao loi.

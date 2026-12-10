@@ -45,11 +45,17 @@ pub struct Learner {
     pub replays: u32,
     pub deferred: u32,       // quyen on sinh ra nhung khong dung duoc trong cung buoc
     pub budget_stops: u32,   // so buoc dung vi het ngan sach khi van con viec
+    der_alpha: f32,          // T10 vong 2: > 0 bat DER++ (luu logit, on co chung cat)
 }
 
 impl Learner {
     pub const fn new(cfg: LearnCfg, credit_cap: u32) -> Self {
-        Self { cfg, credits: 0, credit_cap, firsts: 0, replays: 0, deferred: 0, budget_stops: 0 }
+        Self { cfg, credits: 0, credit_cap, firsts: 0, replays: 0, deferred: 0, budget_stops: 0, der_alpha: 0.0 }
+    }
+
+    /// T10 vong 2: bat chung cat logit (DER++). alpha <= 0 hoac khong huu han -> tat.
+    pub fn set_der(&mut self, alpha: f32) {
+        self.der_alpha = if alpha.is_finite() && alpha > 0.0 { alpha } else { 0.0 };
     }
 
     #[inline(always)]
@@ -70,7 +76,11 @@ impl Learner {
         match pool.replay_draw_elig(rnd, self.cfg.use_asm) {
             Some(rc) => {
                 if !self.cfg.frozen {
-                    head.sgd_step(rc.z, q, rc.label.max(0) as u8, self.cfg.lr);
+                    if self.der_alpha > 0.0 {
+                        head.sgd_step_distill(rc.z, q, rc.label.max(0) as u8, self.cfg.lr, self.der_alpha, rc.logit);
+                    } else {
+                        head.sgd_step(rc.z, q, rc.label.max(0) as u8, self.cfg.lr);
+                    }
                 }
                 self.credits -= 1;
                 self.replays += 1;
@@ -90,7 +100,7 @@ impl Learner {
         let mut used = 0u32;
         let mut earned = 0u32;
         while self.room(used) {
-            let c = match pool.pop_ready() { Some(c) => c, None => break };
+            let mut c = match pool.pop_ready() { Some(c) => c, None => break };
             if !self.cfg.frozen {
                 head.sgd_step(c.z, q, c.label.max(0) as u8, self.cfg.lr);
             }
@@ -98,6 +108,9 @@ impl Learner {
             out.firsts += 1;
             self.firsts += 1;
             ev(LearnEvent::First, c.id);
+            if self.der_alpha > 0.0 {
+                c.logit = head.scores(&LinearHead::<3>::dequant(c.z, q));
+            }
             pool.promote_to_replay(c);
             let before = self.credits;
             self.earn();
