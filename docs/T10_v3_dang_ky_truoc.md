@@ -382,3 +382,39 @@ Theo fold (BA mới / mức quên):
 - BA mới của Q3 giảm nhiều nhất ở V2 và V3 (0,6-0,7 điểm), cũng là hai fold có kẹp biên.
 
 **Bước tiếp theo theo mục 15:** cài Q3 với trọng số lưu đúng kiểu i8 trên firmware và chạy lại Case 3 trên tập chọn cấu hình để kiểm khớp PC-bo.
+
+## 16. Vòng 6 - phân biệt Case 2 và Case 3 bằng nhân số nguyên - đăng ký trước (2026-12-10, trước khi viết mã vòng 6)
+
+**Lý do:** trên bo, mỗi bước tốn khoảng 172 µs cho dự đoán và khoảng 700 µs cho cập nhật (2 lượt SGD), gần như toàn bộ là phép tính số thực mềm vì ESP32-C5 không có FPU. Phần hợp ngữ cũ của Case 3 chỉ là bộ chọn mẫu ôn, chưa tới 1 µs mỗi bước. Hai case vì vậy không khác nhau ở bất kỳ số đo nào và không dùng làm đối chứng được.
+
+**Định nghĩa mới của các case** (cùng M4b: MLP 16→16→3, R reservoir, sàn mềm, K = 100, Q = 20, ngân sách 4, lr 0,05; trọng số lưu INT8 theo Q3):
+
+| Case | Đường dữ liệu | Số học của head | Ngôn ngữ phần nóng |
+|---|---|---|---|
+| 1 | PC phát cửa sổ qua UART | Q3: số thực mềm trên trọng số INT8 giải lượng tử | Rust |
+| 2 | Tự chạy trên bo (blob nhúng) | Q3, như Case 1 | Rust |
+| 3r (đối chứng) | Tự chạy trên bo | **Q3i**: lớp 1 tính bằng số nguyên | Rust |
+| 3 | Tự chạy trên bo | **Q3i**, trùng bit với 3r | Hợp ngữ RISC-V |
+
+**Thuật toán Q3i** (khác Q3 chỉ ở lớp 1):
+
+- *Trạng thái:* q1[16][16] và q2[3][16] kiểu i8, thang s1, s2 cố định lúc nạp như Q3, bias FP32, xorshift32 hạt `0x20260510`.
+- *Lan truyền xuôi lớp 1:* acc_j = Σ_i q1[j][i]·z[i] tính bằng i32 (đúng tuyệt đối, |acc| ≤ 258.064 < 2^24); a_j = f32(acc_j)·(s1_j·s_z) + b1_j; h_j = max(a_j, 0). Lớp 2 tính bằng số thực trên q2·s2 như Q3.
+- *Gradient:* g = softmax(s) − y; gh_j = (Σ_c w2[c][j]·g_c)·[a_j > 0], dùng W2 trước khi cập nhật. Lớp 2 và mọi bias cập nhật bằng số thực như Q3.
+- *Cập nhật lớp 1, fixed-point:* d_j = −(lr·gh_j·s_z)/s1_j; D_j = round(d_j·2^16), kẹp trong ±2^23; với từng trọng số lấy u = (xorshift32 >> 16), t = D_j·z_i + u (i32), q' = q + (t >> 16) (dịch số học, tức làm tròn xuống), kẹp ±127 và đếm số lần kẹp.
+- *Thứ tự rút số ngẫu nhiên giống Q3:* 256 trọng số lớp 1 theo hàng, rồi 48 trọng số lớp 2.
+
+**Hai nhân hợp ngữ của Case 3** (chỉ dùng lệnh số nguyên rv32imac):
+
+- K1: tích vô hướng 16 phần tử i8 × i8 → i32, nạp 4 byte mỗi lệnh `lw` từ mảng căn 4 byte.
+- K2: cập nhật một hàng 16 trọng số bằng làm tròn ngẫu nhiên fixed-point (gồm xorshift32, nhân, dịch, kẹp).
+
+**Kiểm tra bắt buộc:**
+
+1. Head Q3 lưu INT8 thật (Case 1/2) phải trùng bit với Q3 mô phỏng (`head_fnv`) trên PC.
+2. Trên bo, K1 và K2 viết bằng hợp ngữ phải trùng bit với bản Rust trên ít nhất 10.000 đầu vào ngẫu nhiên và các trường hợp biên (±127, −128, D kẹp).
+3. Case 3 và 3r trên bo phải khớp kỳ vọng PC của Q3i ở 10/10 lượt trên tập chọn cấu hình.
+
+**Quy tắc chất lượng cho Q3i** (cùng ngưỡng mục 15, so với Q0, 4 fold × 40 lượt): mức quên tăng không quá 2,0 điểm, BA mới giảm không quá 1,0 điểm, mọi tham số hữu hạn. Nếu Q3i không đạt, Case 3 vẫn được đo và báo như một đánh đổi tốc độ-độ chính xác, nhưng phương án triển khai chính của T7b là Case 2 (Q3).
+
+**Số đo so sánh trên bo** (không có ngưỡng; báo đủ cả bốn case): P50/P95/max của dự đoán, cập nhật và toàn vòng; RAM đỉnh; số chu kỳ của K1 và K2 so với bản Rust. Phần chênh lệch được tách làm hai: Case 2 → 3r là lợi ích do số học nguyên; 3r → 3 là lợi ích do hợp ngữ.
