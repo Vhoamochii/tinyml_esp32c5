@@ -264,3 +264,32 @@ Mỗi ô là BA mới / mức quên (%), trung bình 5 hạt giống × 2 lịch
 2. Làm firmware, đo thời gian và RAM trên bo, kiểm tra hạn 16 ms.
 3. Chạy trên bo với tập chọn cấu hình.
 4. Khóa v3.0.0 và chạy T7b một lần, ghi rõ đây là lần mở thứ hai tập kiểm thử.
+
+## 14. Phân tích độ nhạy r với chia cứng cho M4b - đăng ký trước (2026-12-10)
+
+**Mục đích:** trả lời câu hỏi gốc của đề cương (RQ1: bảo vệ bao nhiêu ô cho mẫu cũ) dưới chính sách bộ nhớ M4b.
+
+Đây là **phân tích độ nhạy, không dùng để chọn lại phương án.** M4b vẫn là phương án đã chọn ở vòng 4 (sàn mềm, R reservoir 80 ô = K − Q).
+
+**Thiết lập:** MLP 16→16→3 với W0 của fold, R lấy mẫu reservoir, chia cứng với b = ⌊rK⌋:
+
+- R tối đa b ô, chọn mẫu bằng Algorithm R.
+- P + Q tối đa K − b ô. Q = 20 ≤ K − b ở mọi mức r dưới đây.
+
+**Các mức r:**
+
+| r | b | Ghi chú |
+|---|---|---|
+| 0% | 0 | Không giữ R nào, tức là tắt học lại trong thực tế |
+| 25% | 25 | |
+| 50% | 50 | |
+| Đối chứng: M4b sàn mềm | R = 80 ô | |
+
+Chạy trên 4 fold × 2 lịch × 5 hạt giống.
+
+**Báo cáo:**
+
+- BA mới, mức quên và nhãn khớp theo từng mức r.
+- `floor_blocks` và số mẫu P bị thu hồi, để thấy chia cứng có lấy mất chỗ của mẫu đang chờ nhãn hay không.
+
+Không có ngưỡng đạt/không đạt.
