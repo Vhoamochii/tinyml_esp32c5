@@ -15,7 +15,7 @@ use pc_sim::head_linear::Quant;
 use pc_sim::protocol_v2::{run_v2, LabelSched, V2Cfg, V2Result};
 use pc_sim::stream_runner::{load_csv, load_quant, Row};
 use std::fmt::Write as _;
-use tinyol_core::head_int::MlpQ3i;
+use tinyol_core::head_int::{MlpQ3Packed, MlpQ3i};
 use tinyol_core::head_linear::Head;
 use tinyol_core::head_mlp::MlpHead;
 use tinyol_core::learner::{LearnCfg, LearnSched};
@@ -78,12 +78,18 @@ fn detail(test: bool, q: &Quant) {
     for (fold, csv, wp) in folds(test) {
         let rows: Vec<Row> = load_csv(csv);
         let m16 = w0(wp);
-        let q3i = MlpQ3i::<16, false>::from_fp32(&m16);
-        for head in ["Q0_fp32", "Q3i_int"] {
+        let (q3i, q3p) = (MlpQ3i::<16, false>::from_fp32(&m16), MlpQ3Packed::from_fp32(&m16));
+        // Tap kiem thu: chi hai head da khoa v3.0.0 (Q3 Case 1/2, Q3i Case 3/3r); pred_fnv doi chieu expect T7b
+        let heads: &[&str] = if test { &["Q3p_packed", "Q3i_int"] } else { &["Q0_fp32", "Q3i_int"] };
+        for &head in heads {
             for &seed in SEEDS.iter() {
                 for (lab, sname) in SCHEDS {
                     let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, learn: learn(), lab, seed, reservoir: true, der_alpha: 0.0, dual_stm: 0 };
-                    let r = if head == "Q0_fp32" { run_v2::<100, _>(&rows, q, &m16, &cfg, None) } else { run_v2::<100, _>(&rows, q, &q3i, &cfg, None) };
+                    let r = match head {
+                        "Q0_fp32" => run_v2::<100, _>(&rows, q, &m16, &cfg, None),
+                        "Q3p_packed" => run_v2::<100, _>(&rows, q, &q3p, &cfg, None),
+                        _ => run_v2::<100, _>(&rows, q, &q3i, &cfg, None),
+                    };
                     println!("[B][DETAIL] fold={fold} head={head} seed={seed} sched={sname} ba_new={:.4} forget={:.4} phuc_hoi={:?}/{:?} r_old@doi={:?} pred_fnv={:08x}",
                         r.ba_new, r.forget, r.recovery_first, r.recovery_sus, r.r_old_at_switch, r.pred_fnv);
                     emit(&mut o, &format!("{fold},{head},{seed},{sname}"), &r);
