@@ -1,0 +1,29 @@
+fold phuong_an       BA_moi    quen BA_cu_sau
+V1   M0_fifo          98.38    7.19     92.47
+V1   M1_reservoir     97.88    2.77     96.90
+V1   M2_der           95.09    1.54     94.33
+V1   M3a_mlp_fifo     98.16    5.28     94.50
+V1   M3b_mlp_res      97.82    1.58     98.22
+V2   M0_fifo          99.31   33.69     66.31
+V2   M1_reservoir     89.40   29.27     70.73
+V2   M2_der           73.94   21.62     77.53
+V2   M3a_mlp_fifo     98.95   33.87     66.13
+V2   M3b_mlp_res      98.06    1.97     98.03
+V3   M0_fifo          88.91   36.71     61.42
+V3   M1_reservoir     85.15   11.17     87.12
+V3   M2_der           79.69    6.80     90.78
+V3   M3a_mlp_fifo     87.50   31.78     66.61
+V3   M3b_mlp_res      83.87    2.62     95.74
+C    M0_fifo          99.39   12.47     87.53
+C    M1_reservoir     99.07    0.11     99.89
+C    M2_der           37.26    1.04     44.87
+C    M3a_mlp_fifo     99.78   27.95     72.05
+C    M3b_mlp_res      99.66    0.05     99.95
+[T10R3][TONG] M0_fifo       n=40 BA_moi=96.50 quen=22.52
+[T10R3][TONG] M1_reservoir  n=40 BA_moi=92.87 quen=10.83
+[T10R3][TONG] M2_der        n=40 BA_moi=71.49 quen=7.75
+[T10R3][TONG] M3a_mlp_fifo  n=40 BA_moi=96.10 quen=24.72
+[T10R3][TONG] M3b_mlp_res   n=40 BA_moi=94.85 quen=1.55
+[T10R3][QUY_TAC] M3a_mlp_fifo: quen giam=-2.20 (>=2) KHONG; BA giam=0.40 (<=1) DAT -> KHONG DAT
+[T10R3][QUY_TAC] M3b_mlp_res: quen giam=20.96 (>=2) DAT; BA giam=1.65 (<=1) KHONG -> KHONG DAT
+[T10R3][CHON] khong co ung vien dat -> giu v2

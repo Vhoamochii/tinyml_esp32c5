@@ -1,0 +1,23 @@
+[CFG][START] mode=v3mlp csv=fixtures_folds/V2/features.csv rows=30035 w0_fnv=b11653c5 lr=0.05 q_cap=20 budget=4 seeds=[42, 43, 44, 45, 46]
+[CFG][MLP] w0=fixtures_folds/V2/mlp_w0.bin fnv=49820e2a
+[V3] fold=V2 method=M3a_mlp_fifo seed=42 sched=roi ba_new=98.8266 ba_truoc=100.0000 ba_sau=66.6667 forget=33.3333 match=100.0000 replays=27014 r_old=[32, 33, 31] pred_fnv=cf7d3dcb head_fnv=156ac303
+[V3] fold=V2 method=M3a_mlp_fifo seed=42 sched=dot ba_new=98.9866 ba_truoc=100.0000 ba_sau=66.6333 forget=33.3667 match=100.0000 replays=27014 r_old=[31, 31, 32] pred_fnv=65d2f22e head_fnv=013f7f21
+[V3] fold=V2 method=M3a_mlp_fifo seed=43 sched=roi ba_new=98.9066 ba_truoc=100.0000 ba_sau=66.6667 forget=33.3333 match=100.0000 replays=27014 r_old=[32, 33, 31] pred_fnv=f05deec9 head_fnv=a7c42ec4
+[V3] fold=V2 method=M3a_mlp_fifo seed=43 sched=dot ba_new=99.0666 ba_truoc=100.0000 ba_sau=61.4097 forget=38.5903 match=100.0000 replays=27014 r_old=[31, 31, 32] pred_fnv=cc1c8104 head_fnv=34320951
+[V3] fold=V2 method=M3a_mlp_fifo seed=44 sched=roi ba_new=99.0266 ba_truoc=100.0000 ba_sau=66.6667 forget=33.3333 match=100.0000 replays=27014 r_old=[32, 33, 31] pred_fnv=b96a361e head_fnv=33e95953
+[V3] fold=V2 method=M3a_mlp_fifo seed=44 sched=dot ba_new=98.9266 ba_truoc=100.0000 ba_sau=66.6667 forget=33.3333 match=100.0000 replays=27014 r_old=[31, 31, 32] pred_fnv=67b30798 head_fnv=d6656908
+[V3] fold=V2 method=M3a_mlp_fifo seed=45 sched=roi ba_new=99.0266 ba_truoc=100.0000 ba_sau=66.6667 forget=33.3333 match=100.0000 replays=27014 r_old=[32, 33, 31] pred_fnv=88a515d5 head_fnv=b461c354
+[V3] fold=V2 method=M3a_mlp_fifo seed=45 sched=dot ba_new=98.8866 ba_truoc=100.0000 ba_sau=66.6667 forget=33.3333 match=100.0000 replays=27014 r_old=[31, 31, 32] pred_fnv=c0d0569a head_fnv=f8913603
+[V3] fold=V2 method=M3a_mlp_fifo seed=46 sched=roi ba_new=98.9733 ba_truoc=100.0000 ba_sau=66.6667 forget=33.3333 match=100.0000 replays=27014 r_old=[32, 33, 31] pred_fnv=9479320f head_fnv=743891d5
+[V3] fold=V2 method=M3a_mlp_fifo seed=46 sched=dot ba_new=98.8532 ba_truoc=100.0000 ba_sau=66.6340 forget=33.3660 match=100.0000 replays=27014 r_old=[31, 31, 32] pred_fnv=4872be06 head_fnv=ae9f47a1
+[V3] fold=V2 method=M3b_mlp_res seed=42 sched=roi ba_new=98.1599 ba_truoc=100.0000 ba_sau=98.6667 forget=1.3333 match=100.0000 replays=27014 r_old=[29, 22, 29] pred_fnv=ce2afd2e head_fnv=c4ff3139
+[V3] fold=V2 method=M3b_mlp_res seed=42 sched=dot ba_new=98.1332 ba_truoc=100.0000 ba_sau=94.2667 forget=5.7333 match=100.0000 replays=27014 r_old=[27, 27, 26] pred_fnv=12c0743e head_fnv=98e71c0e
+[V3] fold=V2 method=M3b_mlp_res seed=43 sched=roi ba_new=98.0399 ba_truoc=100.0000 ba_sau=99.4333 forget=0.5667 match=100.0000 replays=27014 r_old=[23, 28, 29] pred_fnv=596bc552 head_fnv=7a819b05
+[V3] fold=V2 method=M3b_mlp_res seed=43 sched=dot ba_new=97.5199 ba_truoc=100.0000 ba_sau=97.1333 forget=2.8667 match=100.0000 replays=27014 r_old=[26, 29, 25] pred_fnv=cbebfb03 head_fnv=34192559
+[V3] fold=V2 method=M3b_mlp_res seed=44 sched=roi ba_new=97.8199 ba_truoc=100.0000 ba_sau=98.3000 forget=1.7000 match=100.0000 replays=27014 r_old=[24, 30, 26] pred_fnv=e81754cf head_fnv=0c10bb6d
+[V3] fold=V2 method=M3b_mlp_res seed=44 sched=dot ba_new=98.3533 ba_truoc=100.0000 ba_sau=98.0333 forget=1.9667 match=100.0000 replays=27014 r_old=[31, 24, 25] pred_fnv=43451ecc head_fnv=5a4bc357
+[V3] fold=V2 method=M3b_mlp_res seed=45 sched=roi ba_new=97.7733 ba_truoc=100.0000 ba_sau=96.4333 forget=3.5667 match=100.0000 replays=27014 r_old=[25, 17, 38] pred_fnv=00f1f0b9 head_fnv=37a6c519
+[V3] fold=V2 method=M3b_mlp_res seed=45 sched=dot ba_new=98.6799 ba_truoc=100.0000 ba_sau=98.8000 forget=1.2000 match=100.0000 replays=27014 r_old=[32, 26, 22] pred_fnv=586598ed head_fnv=903b9eee
+[V3] fold=V2 method=M3b_mlp_res seed=46 sched=roi ba_new=98.1466 ba_truoc=100.0000 ba_sau=99.6667 forget=0.3333 match=100.0000 replays=27014 r_old=[29, 26, 25] pred_fnv=18b2aad5 head_fnv=28dfb96b
+[V3] fold=V2 method=M3b_mlp_res seed=46 sched=dot ba_new=97.9265 ba_truoc=100.0000 ba_sau=99.6000 forget=0.4000 match=100.0000 replays=27014 r_old=[21, 33, 26] pred_fnv=ef510afe head_fnv=9988cb39
+[CFG][DONE] mode=v3mlp
