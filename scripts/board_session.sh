@@ -26,7 +26,10 @@ main() {
     [ -e "$PORT" ] || { echo "[BOARD][STOP] khong thay $PORT - cam bo truoc"; return 1; }
 
     build() { # $1 bin, $2 features (co the rong)
-        echo "[BOARD][BUILD] bin=$1 features=${2:-none}"
+        # Co dinh moc thoi gian app descriptor (esp-bootloader-esp-idf) de ELF tai lap duoc;
+        # mac dinh = thoi diem commit t7b-lock, co the ghi de bang bien moi truong
+        export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1796892648}"
+        echo "[BOARD][BUILD] bin=$1 features=${2:-none} source_date_epoch=$SOURCE_DATE_EPOCH"
         ( cd "$FW" && CARGO_TARGET_DIR="$FW/target_local" cargo build --release \
             --target riscv32imac-unknown-none-elf --bin "$1" ${2:+--features "$2"} ) || return 1
         sha256sum "$ELF_DIR/$1" | tee -a "$LOGS/firmware_sha256.txt"
