@@ -351,3 +351,34 @@ Trung bình 40 lượt mỗi mức:
 4. Nếu chọn Q1 hoặc Q3, cài lưu đúng kiểu trên firmware và chạy lại Case 3 trên tập chọn cấu hình để kiểm khớp PC-bo trước khi khóa v3.0.0.
 
 **Báo cáo thêm (không có ngưỡng):** kết quả theo fold; với Q3, số lần tham số chạm biên ±127.
+
+### 15.1 Kết quả (commit mã `c51af63`; `logs/T10r5_quant_*.txt`, `logs/T10r5_quant_summary.txt`)
+
+Kiểm tra trước: Q0 trùng M4b vòng 4 ở 40/40 lượt (cùng `head_fnv`).
+
+Trung bình 40 lượt mỗi biến thể:
+
+| Biến thể | Byte head | BA mới (%) | Mức quên (điểm) | BA giảm so Q0 | Quên tăng so Q0 | Kẹp ±127 | Kết luận |
+|---|---|---|---|---|---|---|---|
+| Q0 FP32 | 1.292 | 95,86 ± 4,93 | 1,34 ± 1,74 | - | - | - | mốc |
+| Q1 FP16 | 646 | 95,83 ± 4,92 | 1,58 ± 2,04 | 0,03 | +0,24 | - | đạt |
+| Q2 INT8 + bản chính | 1.672 | 95,84 ± 4,93 | 1,39 ± 1,66 | 0,02 | +0,05 | - | đạt (chỉ báo) |
+| Q3 INT8 làm tròn ngẫu nhiên | 456 | 95,53 ± 5,18 | 1,31 ± 1,45 | 0,34 | −0,03 | 7.269 | đạt |
+
+Theo fold (BA mới / mức quên):
+
+| Fold | Q0 | Q1 | Q2 | Q3 |
+|---|---|---|---|---|
+| V1 | 97,80 / 2,67 | 97,73 / 2,99 | 97,75 / 2,56 | 97,73 / 2,35 |
+| V2 | 98,25 / 2,27 | 98,19 / 2,52 | 98,23 / 2,34 | 97,65 / 2,13 |
+| V3 | 87,54 / 0,39 | 87,55 / 0,77 | 87,53 / 0,64 | 86,88 / 0,75 |
+| C | 99,85 / 0,03 | 99,85 / 0,04 | 99,85 / 0,03 | 99,84 / 0,03 |
+
+**Chọn theo quy tắc đăng ký:** cả ba biến thể đều đạt. Trong Q1 và Q3, Q3 tốn ít byte hơn, nên **chọn Q3** (head 456 B, bằng 35% của FP32).
+
+**Ghi nhận:**
+
+- Ở Q3, tham số chạm biên ±127 tổng cộng 7.269 lần, tập trung ở V2 và V3. Thang dự phòng ×2 chưa đủ ở hai fold này, nhưng mức mất BA vẫn trong ngưỡng.
+- BA mới của Q3 giảm nhiều nhất ở V2 và V3 (0,6-0,7 điểm), cũng là hai fold có kẹp biên.
+
+**Bước tiếp theo theo mục 15:** cài Q3 với trọng số lưu đúng kiểu i8 trên firmware và chạy lại Case 3 trên tập chọn cấu hình để kiểm khớp PC-bo.
