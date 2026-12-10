@@ -1,0 +1,25 @@
+[B][DETAIL] fold=test head=Q3p_packed seed=42 sched=roi ba_new=93.4228 forget=12.1426 phuc_hoi=Some(3134)/Some(4474) r_old@doi=[25, 29, 26] pred_fnv=b9d4ed96
+[B][DETAIL] fold=test head=Q3p_packed seed=42 sched=dot ba_new=94.2952 forget=5.1458 phuc_hoi=Some(5770)/Some(5779) r_old@doi=[31, 22, 27] pred_fnv=79b5b133
+[B][DETAIL] fold=test head=Q3p_packed seed=43 sched=roi ba_new=93.1012 forget=16.0080 phuc_hoi=Some(3157)/Some(4514) r_old@doi=[22, 23, 35] pred_fnv=2a276113
+[B][DETAIL] fold=test head=Q3p_packed seed=43 sched=dot ba_new=94.0870 forget=9.2905 phuc_hoi=Some(3347)/Some(6727) r_old@doi=[28, 29, 23] pred_fnv=5819e83c
+[B][DETAIL] fold=test head=Q3p_packed seed=44 sched=roi ba_new=92.7283 forget=9.3931 phuc_hoi=Some(4576)/Some(4585) r_old@doi=[25, 21, 34] pred_fnv=e52c97ca
+[B][DETAIL] fold=test head=Q3p_packed seed=44 sched=dot ba_new=94.3443 forget=4.2192 phuc_hoi=Some(4473)/Some(8033) r_old@doi=[23, 29, 28] pred_fnv=02d9ce06
+[B][DETAIL] fold=test head=Q3p_packed seed=45 sched=roi ba_new=92.4700 forget=4.3213 phuc_hoi=Some(3525)/Some(5783) r_old@doi=[30, 22, 28] pred_fnv=dbe925a5
+[B][DETAIL] fold=test head=Q3p_packed seed=45 sched=dot ba_new=93.9012 forget=9.8615 phuc_hoi=Some(3348)/Some(4577) r_old@doi=[34, 22, 24] pred_fnv=09222f77
+[B][DETAIL] fold=test head=Q3p_packed seed=46 sched=roi ba_new=92.9091 forget=8.1750 phuc_hoi=Some(7918)/Some(7927) r_old@doi=[20, 32, 28] pred_fnv=2930aba5
+[B][DETAIL] fold=test head=Q3p_packed seed=46 sched=dot ba_new=94.4246 forget=8.7499 phuc_hoi=Some(4605)/Some(5377) r_old@doi=[27, 29, 24] pred_fnv=974e663a
+[B][DETAIL] fold=test head=Q3i_int seed=42 sched=roi ba_new=93.0436 forget=5.4580 phuc_hoi=Some(7159)/Some(8599) r_old@doi=[25, 29, 26] pred_fnv=1aabc5fa
+[B][DETAIL] fold=test head=Q3i_int seed=42 sched=dot ba_new=93.8257 forget=7.4271 phuc_hoi=Some(8288)/Some(8297) r_old@doi=[31, 22, 27] pred_fnv=70b6898a
+[B][DETAIL] fold=test head=Q3i_int seed=43 sched=roi ba_new=93.4097 forget=18.7560 phuc_hoi=Some(7681)/Some(8005) r_old@doi=[22, 23, 35] pred_fnv=e6309d39
+[B][DETAIL] fold=test head=Q3i_int seed=43 sched=dot ba_new=94.4569 forget=5.7618 phuc_hoi=Some(4473)/Some(5379) r_old@doi=[28, 29, 23] pred_fnv=c9cd35c0
+[B][DETAIL] fold=test head=Q3i_int seed=44 sched=roi ba_new=92.7720 forget=9.6159 phuc_hoi=Some(4593)/Some(4602) r_old@doi=[25, 21, 34] pred_fnv=e30611e8
+[B][DETAIL] fold=test head=Q3i_int seed=44 sched=dot ba_new=94.0426 forget=8.4225 phuc_hoi=Some(4473)/Some(5779) r_old@doi=[23, 29, 28] pred_fnv=c998f88c
+[B][DETAIL] fold=test head=Q3i_int seed=45 sched=roi ba_new=92.3934 forget=8.0608 phuc_hoi=Some(4972)/Some(4981) r_old@doi=[30, 22, 28] pred_fnv=435d599e
+[B][DETAIL] fold=test head=Q3i_int seed=45 sched=dot ba_new=93.6457 forget=10.8075 phuc_hoi=Some(3339)/Some(3348) r_old@doi=[34, 22, 24] pred_fnv=9b693a0d
+[B][DETAIL] fold=test head=Q3i_int seed=46 sched=roi ba_new=93.0775 forget=8.6496 phuc_hoi=Some(1808)/Some(4585) r_old@doi=[20, 32, 28] pred_fnv=d2574908
+[B][DETAIL] fold=test head=Q3i_int seed=46 sched=dot ba_new=94.1944 forget=7.7210 phuc_hoi=Some(3159)/Some(5017) r_old@doi=[27, 29, 24] pred_fnv=fd84eb5a
+[B][WRITE] results/b_per_bearing_test.csv dong=360
+[B][WRITE] results/b_confusion_test.csv dong=360
+[B][WRITE] results/b_rtrace_test.csv dong=2420
+[B][WRITE] results/b_recovery_test.csv dong=20
+[B][DONE]
