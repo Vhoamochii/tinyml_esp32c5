@@ -7,6 +7,8 @@ pub mod mem_pool;
 pub mod head_linear;
 pub mod head_mlp;
 pub mod head_quant;
+pub mod int_kernels;
+pub mod head_int;
 pub mod epoch_fixture;
 pub mod asm_replay;
 pub mod learner;
