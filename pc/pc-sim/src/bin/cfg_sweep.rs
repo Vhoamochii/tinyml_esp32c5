@@ -125,7 +125,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mode = args.get(1).map(|s| s.as_str()).unwrap_or("t1");
     let (csv, r_sel) = match mode {
-        "expect" | "v3" | "v3mlp" | "v4" => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
+        "expect" | "v3" | "v3mlp" | "v4" | "rsens" => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
         "t5" => (args.get(3).cloned().unwrap_or("fixtures_val/features_val.csv".into()),
                  args.get(2).and_then(|s| s.parse::<u32>().ok()).expect("t5 can r_pct")),
         _ => (args.get(2).cloned().unwrap_or("fixtures_val/features_val.csv".into()), 0),
@@ -256,7 +256,26 @@ fn main() {
                 }
             }
         }
-        _ => { eprintln!("[CFG][ERROR] mode phai la t1, t5, expect, v3, v3mlp hoac v4"); std::process::exit(2); }
+        "rsens" => {
+            // T10 muc 14: do nhay r voi chia cung cho M4b (MLP16 + reservoir); khong dung de chon
+            let fold = args.get(3).cloned().unwrap_or("?".into());
+            let m16 = MlpHead::<16>::from_le_bytes(&std::fs::read(std::env::var("MLP16_W0_PATH").expect("can MLP16_W0_PATH")).expect("doc W0"))
+                .expect("W0 MLP16 hong");
+            for (meth, r_pct, hard) in [("cung_r0", 0u32, true), ("cung_r25", 25, true), ("cung_r50", 50, true), ("mem_M4b", 0, false)] {
+                let b = MemPool::<100>::floor_from_pct(r_pct);
+                for &seed in SEEDS.iter() {
+                    for (lab, sname) in [(LabelSched::Spread, "roi"), (LabelSched::Burst, "dot")] {
+                        let cfg = V2Cfg { b, q_cap: Q_CAP, hard, lab, seed, reservoir: !hard || b > 0, der_alpha: 0.0, dual_stm: 0,
+                            learn: LearnCfg { sched: LearnSched::Interleaved, replay_on: true, frozen: false, budget: BUDGET, lr: LR, use_asm: false } };
+                        let r = run_v2::<100, _>(&rows, &q, &m16, &cfg, None);
+                        println!("[RSENS] fold={} method={} r={} b={} seed={} sched={} ba_new={:.4} forget={:.4} ba_sau={:.4} match={:.4} replays={} floor_blocks={} reclaim_p={} miss={} peak_r={}",
+                            fold, meth, r_pct, b, seed, sname, r.ba_new, r.forget, r.ba_after, r.match_pct, r.replays,
+                            r.floor_blocks, r.reclaim_p, r.miss, r.peak_r);
+                    }
+                }
+            }
+        }
+        _ => { eprintln!("[CFG][ERROR] mode phai la t1, t5, expect, v3, v3mlp, v4 hoac rsens"); std::process::exit(2); }
     }
     println!("[CFG][DONE] mode={mode}");
 }

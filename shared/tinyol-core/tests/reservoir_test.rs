@@ -64,8 +64,14 @@ fn happy_old_samples_survive() {
 
 #[test]
 fn edge_setter_rules_and_determinism() {
+    // T10 muc 14: chia cung b = 0 bi tu choi; b = 50 duoc nhan voi suc chua R = b
+    let mut h0 = MemPool::<K>::with_policy(0, 20, true).unwrap();
+    rep("edge_hard_b0_refused", false, h0.set_reservoir(1));
     let mut h = MemPool::<K>::with_policy(50, 20, true).unwrap();
-    rep("edge_hard_refused", false, h.set_reservoir(1));
+    rep("edge_hard_b50_ok", true, h.set_reservoir(1));
+    rep("edge_hard_cap_b", 50usize, h.reservoir_cap());
+    for _ in 0..400 { feed(&mut h, 1); }
+    rep("edge_hard_r_le_b", 50usize, h.count_state(CellState::Replay));
     let mut full_q = MemPool::<K>::with_policy(0, 0, false).unwrap();
     rep("edge_qcap_k_refused", false, full_q.set_reservoir(1));
     rep("edge_qcap_k_still_off", 0usize, full_q.reservoir_cap());

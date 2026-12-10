@@ -101,8 +101,10 @@ impl<const K: usize> MemPool<K> {
     /// T10: bat reservoir cho R. Chi cho san mem va q_cap < K (can cho cho R);
     /// sai dieu kien -> false, khong doi trang thai. Hat 0 duoc doi de xorshift khong ket.
     pub fn set_reservoir(&mut self, seed: u32) -> bool {
-        if self.hard || self.q_cap >= K { return false; }
-        self.res_cap = K - self.q_cap;
+        // T10 muc 14: chia cung -> R reservoir toi da b o (b = 0 -> tu choi, khong co R)
+        if self.hard { if self.r_floor == 0 { return false; } self.res_cap = self.r_floor; }
+        else if self.q_cap >= K { return false; }
+        else { self.res_cap = K - self.q_cap; }
         self.res_rng = if seed == 0 { 0x9E37_79B9 } else { seed };
         true
     }
@@ -298,9 +300,9 @@ impl<const K: usize> MemPool<K> {
     /// Sau lan hoc dau: chuyen o sang R. Khong con o trong -> mat lan hoc lai, van tinh da hoc dau.
     pub fn promote_to_replay(&mut self, c: Cell) -> bool {
         self.clock += 1;
-        if self.hard { return self.promote_hard(c); }
         if self.stm_cap > 0 { return self.promote_dual(c); }
         if self.res_cap > 0 { return self.promote_reservoir(c); }
+        if self.hard { return self.promote_hard(c); }
         let mut i = 0;
         while i < K {
             if self.cells[i].state == CellState::Free {
