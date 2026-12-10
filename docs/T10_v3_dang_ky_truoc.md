@@ -293,3 +293,27 @@ Chạy trên 4 fold × 2 lịch × 5 hạt giống.
 - `floor_blocks` và số mẫu P bị thu hồi, để thấy chia cứng có lấy mất chỗ của mẫu đang chờ nhãn hay không.
 
 Không có ngưỡng đạt/không đạt.
+
+### 14.1 Kết quả (commit mã `e017123`; `logs/T10_rsens_*.txt`, `logs/T10_rsens_summary.txt`)
+
+Kiểm tra trước: đối chứng M4b sàn mềm trùng kết quả vòng 4 ở 40/40 lượt.
+
+Trung bình 40 lượt mỗi mức:
+
+| Chính sách | Số ô R | BA mới (%) | Mức quên (điểm) | Nhãn khớp (%) | Mẫu P bị thu hồi |
+|---|---|---|---|---|---|
+| Chia cứng r = 0% | 0 | 96,20 | 19,05 | 100 | 0 |
+| Chia cứng r = 25% | 25 | 95,62 | 3,44 | 100 | 0 |
+| Chia cứng r = 50% | 50 | 95,79 | 2,47 | 100 | 0 |
+| Sàn mềm M4b | 80 | 95,86 | 1,34 | 100 | 0 |
+
+**Trả lời RQ1:**
+
+1. Khi R giữ mẫu bằng reservoir, mức quên giảm đơn điệu theo số ô R (19,05 → 3,44 → 2,47 → 1,34 điểm). BA mới gần như không đổi, nằm trong khoảng 95,6-96,2%.
+2. Với K = 100, dành ô cho R không lấy mất chỗ của mẫu đang chờ nhãn: không mẫu P nào bị thu hồi, nhãn khớp 100%. Lý do là P + Q ≤ 18 ≤ K − b.
+3. Vì vậy cấu hình tốt nhất là cho R dùng mọi ô mà P và Q không cần. Đó chính là sàn mềm, và nó phải đi cùng một chính sách giữ mẫu cũ. Chỉ với FIFO (v2), r = 0/25/50% không tạo khác biệt (T1), vì R chứa toàn mẫu mới.
+
+**Quy tắc thiết kế cho bài:**
+
+- Khi K ≥ 18/(1 − r), số ô dành cho R không làm mất nhãn.
+- Lợi ích của các ô R phụ thuộc vào việc chọn mẫu nào để giữ: reservoir có lợi, FIFO không.
