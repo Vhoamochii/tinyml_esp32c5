@@ -52,6 +52,7 @@ def main():
     ap.add_argument("--ram-limit", type=int, default=320928,
                     help="byte; vung RAM ung dung trong esp-hal 1.2.2 ld/esp32c5/memory.x (LENGTH 0x4E5A0)")
     ap.add_argument("--max-overdue-pct", type=float, default=1.0)
+    ap.add_argument("--v3", action="store_true", help="khoa v3.0.0 (M4b + Q3/Q3i) truoc T7b")
     a = ap.parse_args()
     missing = [p for p in ART if not os.path.exists(os.path.join(ROOT, p))]
     if missing:
@@ -98,6 +99,18 @@ def main():
         "espflash": sh("espflash --version"),
         "build": "cargo build --release --target riscv32imac-unknown-none-elf (opt-level s, lto fat, CpuClock::max)",
     }
+    if a.v3:  # T10 muc 5/16: v3.0.0 = M4b + Q3/Q3i; ban v2 giu o tag t7-lock
+        lock.update({"version": "v3.0.0", "store_type": lock["store_type"],
+            "head": "MLP 16-16-3 (M4b), trong so INT8 Q3 (Case 1/2, so thuc mem) / Q3i (Case 3r Rust, Case 3 hop ngu), lr 0.05",
+            "w0": {"file": "fw/fw-esp32c5/data/mlp16_w0.bin", "source": "8 o train, N15 ban ghi 1-16 (= fold C)"},
+            "memory": dict(lock["memory"], policy="san mem + R reservoir 80 o (hat seed^0xA5A55A5A)"),
+            "quant": {"q3": "thang hang 2*max|w0|/127, lam tron ngau nhien xorshift 0x20260510, bias FP32",
+                      "q3i": "lop 1 nhan i8 + cap nhat fixed-point Q16 (docs/T10_v3_dang_ky_truoc.md muc 16)"},
+            "selection_evidence": {"T10": "docs/T10_v3_dang_ky_truoc.md muc 13-16.1"},
+            "cases": {"case1": "t7_case1 --features q3 + pc_case1_v2.py (UART)", "case2": "t7_case2 --features q3",
+                      "case3r": "t7_case3 --features q3i", "case3": "t7_case3 --features q3i_asm"},
+            "test_opening": "lan mo thu hai tap kiem thu (lan 1: T7 v2, tag t7-done), cong bo D18"})
+        lock["artifacts_sha256"]["fw/fw-esp32c5/data/mlp16_w0.bin"] = sha("fw/fw-esp32c5/data/mlp16_w0.bin")
     p = os.path.join(ROOT, "pc", "config_lock.json")
     with open(p, "w") as f:
         json.dump(lock, f, indent=2, ensure_ascii=False)
