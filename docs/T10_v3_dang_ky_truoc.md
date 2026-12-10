@@ -175,3 +175,30 @@ Kết luận:
 **Nếu có ứng viên đạt:** làm tiếp các bước ở mục 5, gồm firmware, chạy trên bo với tập chọn cấu hình, khóa v3.0.0 và chạy T7b. Ngoài ra phải đo thêm thời gian cập nhật trên bo và kiểm tra hạn 16 ms.
 
 **Nếu không đạt:** dừng, giữ v2, và báo cả ba vòng như phân tích chẩn đoán.
+
+## 11. Kết quả vòng 3 (commit mã `0880d97`; log `logs/T10r3_fold_*.txt`, `logs/T10r3_fold_summary.txt`)
+
+Mỗi ô là BA mới / mức quên (%), trung bình 5 hạt giống × 2 lịch.
+
+| Fold | M0 tuyến tính FIFO | M1 tuyến tính reservoir | M3a MLP FIFO | M3b MLP reservoir |
+|---|---|---|---|---|
+| V1 | 98,38 / 7,19 | 97,88 / 2,77 | 98,16 / 5,28 | 97,82 / 1,58 |
+| V2 | 99,31 / 33,69 | 89,40 / 29,27 | 98,95 / 33,87 | 98,06 / 1,97 |
+| V3 | 88,91 / 36,71 | 85,15 / 11,17 | 87,50 / 31,78 | 83,87 / 2,62 |
+| C | 99,39 / 12,47 | 99,07 / 0,11 | 99,78 / 27,95 | 99,66 / 0,05 |
+| **Tổng (40 lượt)** | **96,50 / 22,52** | **92,87 / 10,83** | **96,10 / 24,72** | **94,85 / 1,55** |
+
+**Áp quy tắc mục 10:**
+
+- **M3a:** mức quên tăng 2,20 điểm, không đạt điều kiện 1. BA mới giảm 0,40 điểm, đạt điều kiện 2. Kết quả: **không đạt**.
+- **M3b:** mức quên giảm 20,96 điểm, đạt điều kiện 1. BA mới giảm 1,65 điểm, vượt giới hạn 1 điểm. Kết quả: **không đạt**.
+
+**Kết luận theo đăng ký: không có ứng viên nào đạt; giữ v2, không mở lại tập kiểm thử.**
+
+Không nới ngưỡng sau khi đã thấy kết quả.
+
+**Nhận xét (phân tích chẩn đoán):**
+
+1. M3b giảm mức quên 93% (22,5 → 1,55 điểm) và giữ BA cũ trên 95% ở cả bốn fold. Trong tất cả phương án đã thử, M3b có đánh đổi tốt nhất: nó đúng như giả thuyết ở mục 9, khi có đủ sức chứa thì giữ mẫu cũ không còn phải hy sinh nhiều BA mới.
+2. Phần BA mới bị mất chủ yếu ở V3 (−5,0 điểm, từ 88,9 xuống 83,9%), fold mà N09 bị giới hạn ở khoảng 90% bởi bộ đặc trưng. Các fold còn lại thay đổi trong khoảng từ −1,25 đến +0,27 điểm.
+3. MLP với FIFO (M3a) không giảm quên. Sức chứa chỉ có ích khi bộ nhớ thực sự giữ mẫu cũ.

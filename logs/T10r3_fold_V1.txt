@@ -1,0 +1,23 @@
+[CFG][START] mode=v3mlp csv=fixtures_folds/V1/features.csv rows=30029 w0_fnv=b11653c5 lr=0.05 q_cap=20 budget=4 seeds=[42, 43, 44, 45, 46]
+[CFG][MLP] w0=fixtures_folds/V1/mlp_w0.bin fnv=c721e090
+[V3] fold=V1 method=M3a_mlp_fifo seed=42 sched=roi ba_new=98.1171 ba_truoc=99.8001 ba_sau=95.0670 forget=4.7331 match=100.0000 replays=27028 r_old=[32, 32, 32] pred_fnv=d686ec15 head_fnv=2c06fe71
+[V3] fold=V1 method=M3a_mlp_fifo seed=42 sched=dot ba_new=98.0904 ba_truoc=99.7668 ba_sau=95.3667 forget=4.4001 match=100.0000 replays=27028 r_old=[32, 32, 31] pred_fnv=2654c2c3 head_fnv=46f8d18e
+[V3] fold=V1 method=M3a_mlp_fifo seed=43 sched=roi ba_new=98.1901 ba_truoc=99.7668 ba_sau=94.3000 forget=5.4668 match=100.0000 replays=27028 r_old=[32, 32, 32] pred_fnv=26881605 head_fnv=5038c4db
+[V3] fold=V1 method=M3a_mlp_fifo seed=43 sched=dot ba_new=98.0907 ba_truoc=99.7668 ba_sau=94.2000 forget=5.5668 match=100.0000 replays=27028 r_old=[32, 32, 31] pred_fnv=0a17d369 head_fnv=fe23c11f
+[V3] fold=V1 method=M3a_mlp_fifo seed=44 sched=roi ba_new=98.1902 ba_truoc=99.7668 ba_sau=93.1333 forget=6.6335 match=100.0000 replays=27028 r_old=[32, 32, 32] pred_fnv=62911ffd head_fnv=cdf3d0b4
+[V3] fold=V1 method=M3a_mlp_fifo seed=44 sched=dot ba_new=98.1036 ba_truoc=99.8001 ba_sau=95.5000 forget=4.3001 match=100.0000 replays=27028 r_old=[32, 32, 31] pred_fnv=a83dd77a head_fnv=9cb2781e
+[V3] fold=V1 method=M3a_mlp_fifo seed=45 sched=roi ba_new=98.2103 ba_truoc=99.8001 ba_sau=94.1334 forget=5.6667 match=100.0000 replays=27028 r_old=[32, 32, 32] pred_fnv=014143c0 head_fnv=9d2b2e48
+[V3] fold=V1 method=M3a_mlp_fifo seed=45 sched=dot ba_new=98.2302 ba_truoc=99.7668 ba_sau=95.0667 forget=4.7001 match=100.0000 replays=27028 r_old=[32, 32, 31] pred_fnv=1403b05d head_fnv=ec920a78
+[V3] fold=V1 method=M3a_mlp_fifo seed=46 sched=roi ba_new=98.1367 ba_truoc=99.8001 ba_sau=95.1667 forget=4.6334 match=100.0000 replays=27028 r_old=[32, 32, 32] pred_fnv=e510a3db head_fnv=2ed44e52
+[V3] fold=V1 method=M3a_mlp_fifo seed=46 sched=dot ba_new=98.2436 ba_truoc=99.8001 ba_sau=93.1001 forget=6.7000 match=100.0000 replays=27028 r_old=[32, 32, 31] pred_fnv=ef411ae3 head_fnv=74a8180d
+[V3] fold=V1 method=M3b_mlp_res seed=42 sched=roi ba_new=98.0507 ba_truoc=99.8001 ba_sau=98.5340 forget=1.2661 match=100.0000 replays=27028 r_old=[27, 22, 31] pred_fnv=7a93891f head_fnv=701def85
+[V3] fold=V1 method=M3b_mlp_res seed=42 sched=dot ba_new=97.7045 ba_truoc=99.8001 ba_sau=96.7358 forget=3.0643 match=100.0000 replays=27028 r_old=[25, 24, 31] pred_fnv=2c3d81c4 head_fnv=48ba5216
+[V3] fold=V1 method=M3b_mlp_res seed=43 sched=roi ba_new=97.6252 ba_truoc=99.8334 ba_sau=99.1671 forget=0.6663 match=100.0000 replays=27028 r_old=[25, 33, 22] pred_fnv=e04391e9 head_fnv=dacb6e64
+[V3] fold=V1 method=M3b_mlp_res seed=43 sched=dot ba_new=97.5316 ba_truoc=99.8001 ba_sau=99.2671 forget=0.5330 match=100.0000 replays=27028 r_old=[25, 28, 27] pred_fnv=8f3b2200 head_fnv=5062a788
+[V3] fold=V1 method=M3b_mlp_res seed=44 sched=roi ba_new=97.9312 ba_truoc=99.8001 ba_sau=98.4001 forget=1.4000 match=100.0000 replays=27028 r_old=[27, 30, 23] pred_fnv=f69f199b head_fnv=ca2ecc82
+[V3] fold=V1 method=M3b_mlp_res seed=44 sched=dot ba_new=97.9040 ba_truoc=99.8001 ba_sau=98.2673 forget=1.5328 match=100.0000 replays=27028 r_old=[23, 28, 29] pred_fnv=141c0696 head_fnv=29135782
+[V3] fold=V1 method=M3b_mlp_res seed=45 sched=roi ba_new=97.8512 ba_truoc=99.8001 ba_sau=99.4667 forget=0.3333 match=100.0000 replays=27028 r_old=[22, 25, 33] pred_fnv=320c102e head_fnv=9f1359a1
+[V3] fold=V1 method=M3b_mlp_res seed=45 sched=dot ba_new=97.8783 ba_truoc=99.8001 ba_sau=96.9667 forget=2.8333 match=100.0000 replays=27028 r_old=[27, 28, 25] pred_fnv=e73c4b42 head_fnv=fb75e3f6
+[V3] fold=V1 method=M3b_mlp_res seed=46 sched=roi ba_new=97.8376 ba_truoc=99.8001 ba_sau=96.9022 forget=2.8979 match=100.0000 replays=27028 r_old=[27, 25, 28] pred_fnv=27e5c531 head_fnv=74c3c165
+[V3] fold=V1 method=M3b_mlp_res seed=46 sched=dot ba_new=97.9042 ba_truoc=99.8334 ba_sau=98.5345 forget=1.2989 match=100.0000 replays=27028 r_old=[22, 35, 23] pred_fnv=9f715bcc head_fnv=d66755f2
+[CFG][DONE] mode=v3mlp
