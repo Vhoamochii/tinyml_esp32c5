@@ -135,12 +135,41 @@ fn prule(q: &Quant) {
     println!("[B][WRITE] results/b_prule.csv dong={}", t.lines().count() - 1);
 }
 
+/// T10 muc 17: A0 (M4b Q3i) va A1 (bo z0 mean, z12 rms/mean khi tien huan luyen va khi chay luong), 4 fold.
+fn dcablate(q: &Quant) {
+    let mut t = String::from("fold,variant,seed,sched,ba_new,forget,ba_before,ba_after,pred_fnv\n");
+    for (fold, csv, wp) in folds(false) {
+        let rows: Vec<Row> = load_csv(csv);
+        let rows_dc: Vec<Row> = rows.iter().map(|r| {
+            let mut z = r.z;
+            z[0] = 0;
+            z[12] = 0;
+            Row { bearing: r.bearing.clone(), cls: r.cls, cond: r.cond.clone(), record: r.record, win: r.win, z }
+        }).collect();
+        let wdc = wp.replace("fixtures_folds/", "fixtures_folds_dc/");
+        for (var, rr, w) in [("A0_day_du", &rows, wp.to_string()), ("A1_bo_DC", &rows_dc, wdc)] {
+            let h = MlpQ3i::<16, false>::from_fp32(&w0(&w));
+            for &seed in SEEDS.iter() {
+                for (lab, sname) in SCHEDS {
+                    let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, learn: learn(), lab, seed, reservoir: true, der_alpha: 0.0, dual_stm: 0 };
+                    let r = run_v2::<100, _>(rr, q, &h, &cfg, None);
+                    println!("[B][DC] fold={fold} variant={var} seed={seed} sched={sname} ba_new={:.4} forget={:.4} pred_fnv={:08x}", r.ba_new, r.forget, r.pred_fnv);
+                    let _ = writeln!(t, "{fold},{var},{seed},{sname},{:.4},{:.4},{:.4},{:.4},{:08x}", r.ba_new, r.forget, r.ba_before, r.ba_after, r.pred_fnv);
+                }
+            }
+        }
+    }
+    std::fs::write("results/b_dcablate.csv", &t).unwrap();
+    println!("[B][WRITE] results/b_dcablate.csv dong={}", t.lines().count() - 1);
+}
+
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let q = load_quant("fixtures/feature_scales.csv");
     match a.get(1).map(|s| s.as_str()) {
         Some("detail") => detail(a.get(2).map(|s| s == "test").unwrap_or(false), &q),
         Some("prule") => prule(&q),
+        Some("dcablate") => dcablate(&q),
         _ => { eprintln!("[B][ERROR] mode: detail [test] | prule"); std::process::exit(2); }
     }
     println!("[B][DONE]");

@@ -75,6 +75,7 @@ def main():
     ap.add_argument("--lr", type=float, default=0.05)
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--hidden", type=int, default=8)
+    ap.add_argument("--drop-feat", default="", help="T10 muc 17: chi so dac trung dat = 0 (vd 0,12)")
     a = ap.parse_args()
     global H
     H = a.hidden
@@ -83,6 +84,8 @@ def main():
     bear, cond, rec, y = d["bearing"].astype(str), d["condition"].astype(str), d["record"].astype(int), d["y"].astype(int)
     ref = np.loadtxt(a.norm_csv, delimiter=",", skiprows=1)
     Z = quantize(d["X"], ref[:, 1], ref[:, 2])
+    for k in [int(x) for x in a.drop_feat.split(",") if x]:
+        Z[:, k] = 0  # bo dac trung: dau vao 0 -> cot trong so khong dong gop, khong cap nhat
     plan = {k: [x for x in TRAIN_BEARINGS if x not in v] for k, v in FOLDS.items()}
     plan["C"] = list(TRAIN_BEARINGS)
     for name, w0b in plan.items():

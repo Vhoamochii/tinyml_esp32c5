@@ -456,3 +456,17 @@ Vì Q3i đạt, Case 3 được đo như một phương án triển khai đầy 
 2. Ngược lại: ghi vào Limitations mức giảm theo từng fold và theo lớp, và nêu rằng kết quả chính có thể một phần dựa trên điều kiện ghi dữ liệu của Paderborn.
 
 Kết quả được báo đủ theo từng fold, kể cả khi bất lợi.
+
+### 17.1 Kết quả (commit mã sau `bd929e5`; `logs/T10_r17_dcablate.txt`, `pc/pc-sim/results/b_dcablate.csv`)
+
+A0 tái lập đúng Q3i của mục 16 (cùng `pred_fnv` 40/40). W0 không có z0, z12 (`pc/pc-sim/fixtures_folds_dc/`) đạt BA theo dõi N15 gần như cũ (fold C 98,72 so với 98,93%).
+
+| Fold | BA mới A0 (%) | BA mới A1 (%) | Mức quên A0 | Mức quên A1 |
+|---|---|---|---|---|
+| V1 | 97,75 | 97,70 | 2,34 | 3,21 |
+| V2 | 97,89 | 95,88 | 2,19 | 2,55 |
+| V3 | 86,97 | 86,00 | 1,22 | 1,46 |
+| C | 99,84 | 99,81 | 0,04 | 0,02 |
+| **Trung bình 40 lượt** | **95,61 ± 5,14** | **94,85 ± 5,45** | **1,45 ± 1,75** | **1,81 ± 1,66** |
+
+BA mới giảm 0,76 điểm (≤ 1) và mức quên tăng 0,36 điểm (≤ 2): theo cách đọc 1, mô hình không phụ thuộc đáng kể vào độ lệch DC. Riêng fold V2 BA mới giảm 2,0 điểm, nên phụ thuộc không bằng 0 ở mọi fold. Phép thử không kiểm được nền nhiễu tần số cao, vốn ảnh hưởng gián tiếp tới std, rms, kurtosis và entropy; điều này được ghi ở Limitations.
