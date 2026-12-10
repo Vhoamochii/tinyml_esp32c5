@@ -6,6 +6,7 @@ pub mod sample_queue;
 pub mod mem_pool;
 pub mod head_linear;
 pub mod head_mlp;
+pub mod head_quant;
 pub mod epoch_fixture;
 pub mod asm_replay;
 pub mod learner;
