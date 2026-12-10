@@ -437,3 +437,22 @@ Trung bình 40 lượt:
 Theo fold, BA mới / mức quên của Q3i: V1 97,75 / 2,34; V2 97,89 / 2,19; V3 86,97 / 1,22; C 99,84 / 0,04.
 
 Vì Q3i đạt, Case 3 được đo như một phương án triển khai đầy đủ.
+
+## 17. Phép thử độ bền - bỏ đặc trưng phụ thuộc độ lệch DC - đăng ký trước (2026-12-10, trước khi viết mã)
+
+**Lý do.** Phân tích khám phá dữ liệu (hạng mục B, `docs/figs/eda/`, chỉ trên 8 ổ train và 3 ổ chọn cấu hình) cho thấy hai đặc trưng phụ thuộc độ lệch DC của cảm biến, `mean` (z0) và `rms/mean` (z12), tách ổ lành K khỏi KI/KA ở mọi ổ và cả hai tốc độ. Nền nhiễu trên 12 kHz cũng khác nhau theo lớp. Đây là dấu hiệu mô hình có thể học một phần điều kiện ghi dữ liệu thay vì hư hỏng. Phép thử này đo mức phụ thuộc đó.
+
+**Thời điểm.** Đăng ký sau khi đã có kết quả T7b trên PC (lần mở thứ hai tập kiểm thử). Vì vậy phép thử **chỉ chạy trên 4 fold**, không chạy trên tập kiểm thử, không đổi cấu hình đã khóa v3.0.0 và không đổi firmware.
+
+**Thiết lập (giữ nguyên mọi thứ của M4b + Q3i, chỉ đổi đặc trưng):**
+
+- A0: M4b Q3i như mục 16 (đã có, 40 lượt).
+- A1: đặt z0 = z12 = 0 cho mọi mẫu, cả khi tiền huấn luyện W0 MLP16 (cùng dữ liệu theo fold, 5 epoch, lr 0,05, hạt 2026) lẫn khi chạy luồng. Khi đầu vào bằng 0, cột trọng số tương ứng không đóng góp và không được cập nhật, tức tương đương bỏ hai đặc trưng.
+- 4 fold × 5 hạt giống × 2 lịch nhãn = 40 lượt.
+
+**Cách đọc (chỉ để báo cáo, không dùng để chọn):**
+
+1. BA mới của A1 giảm không quá 1 điểm và mức quên tăng không quá 2 điểm so với A0: mô hình không phụ thuộc đáng kể vào độ lệch DC; ghi vào phần thảo luận như bằng chứng độ bền.
+2. Ngược lại: ghi vào Limitations mức giảm theo từng fold và theo lớp, và nêu rằng kết quả chính có thể một phần dựa trên điều kiện ghi dữ liệu của Paderborn.
+
+Kết quả được báo đủ theo từng fold, kể cả khi bất lợi.
