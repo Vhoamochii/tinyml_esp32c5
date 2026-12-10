@@ -55,7 +55,7 @@ fn quant_row_nearest(row: &mut [f32], s: f32) {
     for v in row.iter_mut() {
         let q = libm::roundf(*v / s);
         let q = if q > 127.0 { 127.0 } else if q < -127.0 { -127.0 } else { q };
-        *v = q * s;
+        *v = q * s + 0.0; // chuan hoa -0 thanh +0 (i8 khong luu duoc -0)
     }
 }
 
@@ -190,7 +190,8 @@ impl<const H: usize> MlpI8Sr<H> {
             let u = self.uniform();
             let mut q = libm::floorf(v / s + u);
             if q > 127.0 { q = 127.0; self.sat += 1; } else if q < -127.0 { q = -127.0; self.sat += 1; }
-            if which == 1 { self.w.w1[r][i] = q * s; } else { self.w.w2[r][i] = q * s; }
+            let w = q * s + 0.0; // chuan hoa -0 thanh +0
+            if which == 1 { self.w.w1[r][i] = w; } else { self.w.w2[r][i] = w; }
         }
     }
 
