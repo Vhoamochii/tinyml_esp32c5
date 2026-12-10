@@ -7,7 +7,9 @@ version      = "0.1.0"
 
 [dependencies]
 nb = "1.1.0"
-tinyol-core            = { path = "../../shared/tinyol-core" }
+# tinyol-core la symlink toi ../../shared/tinyol-core: nam duoi goc workspace fw nen ma bam crate
+# tinh theo duong dan tuong doi -> ELF tai lap duoc o moi thu muc
+tinyol-core            = { path = "tinyol-core" }
 libm                   = "0.2"
 esp-hal                = { version = "~1.2.2", features = ["esp32c5"] }
 esp-println            = { version = "0.17.0", features = ["esp32c5"] }
