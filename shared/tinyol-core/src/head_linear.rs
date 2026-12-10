@@ -212,6 +212,8 @@ pub trait Head: Clone {
                         alpha: f32, target: [f32; 3]) -> f32;
     fn logits(&self, z_i8: [i8; N_FEATURES], q: &Quant) -> [f32; 3];
     fn fnv32(&self) -> u32;
+    /// Chan doan rieng cua head (T10 vong 5: Q3 tra so lan kep +-127); mac dinh 0
+    fn diag(&self) -> u32 { 0 }
 }
 
 impl Head for LinearHead<3> {
