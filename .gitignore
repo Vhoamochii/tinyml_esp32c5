@@ -1,37 +1,35 @@
+# Build Rust
 target/
-__pycache__/
-*.pyc
-*.mat
-*.tar.gz
-pc/data/paderborn_vibdata
-results/id_journal_*.csv
-pc/data/backup_20261126_contaminated/
-*.log
-/target_pc/
-target_pc/
-target_local/
-target/
-
-# Build artifacts
 target_local/
 target_pc/
-target/
+target_b/
+**/target/
 **/target_local/
 **/target_pc/
-**/target/
-
-# IDE
-.vscode/
-.idea/
-
-# OS
-.DS_Store
-Thumbs.db
-# Build artifacts
-target_pc/
-target_local/
-target/
+**/target_b/
 *.rmeta
 *.rlib
 *.so
 *.d
+
+# Python
+__pycache__/
+*.pyc
+
+# Du lieu tho Paderborn (tai rieng, khong dua len git)
+*.mat
+*.tar.gz
+pc/data/paderborn_vibdata/
+
+# Log tam va nhat ky theo ID sinh lai moi lan chay test
+*.log
+results/id_journal_*.csv
+
+# Ban sao luu git cuc bo
+.git_backup_*/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
