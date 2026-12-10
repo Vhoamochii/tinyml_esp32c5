@@ -21,9 +21,10 @@ pub struct Cell {
     pub z: [i8; 16],
     pub state: CellState,
     pub age: u64,            // thoi diem gan vao o gan nhat
+    pub logit: [f32; 3],     // T10 vong 2 (DER++): logit luu sau lan hoc dau; 0 khi khong dung
 }
 
-const EMPTY: Cell = Cell { id: 0, label: -1, z: [0; 16], state: CellState::Free, age: 0 };
+const EMPTY: Cell = Cell { id: 0, label: -1, z: [0; 16], state: CellState::Free, age: 0, logit: [0.0; 3] };
 
 pub struct MemPool<const K: usize> {
     cells: [Cell; K],
@@ -215,7 +216,7 @@ impl<const K: usize> MemPool<K> {
                 return Err(DropReason::PoolFull);
             }
         };
-        self.cells[slot] = Cell { id, label: -1, z, state: CellState::Pending, age: self.clock };
+        self.cells[slot] = Cell { id, label: -1, z, state: CellState::Pending, age: self.clock, logit: [0.0; 3] };
         self.next_id += 1;
         self.pushed += 1;
         self.note_peaks();

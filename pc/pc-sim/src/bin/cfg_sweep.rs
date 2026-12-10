@@ -19,6 +19,7 @@ const SEEDS: [u32; 5] = [42, 43, 44, 45, 46];
 const LR: f32 = 0.05;
 const Q_CAP: usize = 20;
 const BUDGET: u32 = 4;
+const DER_ALPHA: f32 = 0.5; // T10 vong 2: co dinh trong dang ky truoc, khong chinh
 const W0: &str = "../../fw/fw-esp32c5/data/head_w0.bin";
 
 #[derive(Clone, Copy)]
@@ -32,7 +33,7 @@ fn run_k<const K: usize>(rows: &[Row], q: &Quant, w0: &LinearHead<3>, v: &Varian
     let b = MemPool::<K>::floor_from_pct(v.r_pct);
     let qc = v.q_cap.min(K);
     if v.hard && qc > K - b { return None; } // de cuong: C <= K - b, bo qua neu vi pham
-    let cfg = V2Cfg { b, q_cap: qc, hard: v.hard, learn: lcfg(v), lab, seed, reservoir: false };
+    let cfg = V2Cfg { b, q_cap: qc, hard: v.hard, learn: lcfg(v), lab, seed, reservoir: false, der_alpha: 0.0 };
     Some(run_v2::<K>(rows, q, w0, &cfg, None))
 }
 
@@ -132,6 +133,7 @@ fn main() {
     // T10: W0_PATH de doi W0 theo fold; RESERVOIR=1 cho expect cua firmware v3
     let w0_path = std::env::var("W0_PATH").unwrap_or_else(|_| W0.to_string());
     let res_on = std::env::var("RESERVOIR").map(|v| v == "1").unwrap_or(false);
+    let der_a: f32 = std::env::var("DER_ALPHA").ok().and_then(|v| v.parse().ok()).unwrap_or(0.0);
     let w0b = std::fs::read(&w0_path).expect("thieu W0 (T3 hoac fold)");
     let w0 = LinearHead::<3>::from_le_bytes(&w0b).expect("W0 hong");
     println!("[CFG][START] mode={mode} csv={csv} rows={} w0_fnv={:08x} lr={LR} q_cap={Q_CAP} budget={BUDGET} seeds={:?}",
@@ -185,7 +187,7 @@ fn main() {
             // CHU Y: chi chay tren tap kiem thu trong luot T7 duy nhat (khoa truoc khi mo).
             for &seed in SEEDS.iter() {
                 for (lab, sname) in [(LabelSched::Spread, "roi"), (LabelSched::Burst, "dot")] {
-                    let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res_on,
+                    let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res_on, der_alpha: der_a,
                         learn: LearnCfg { sched: LearnSched::Interleaved, replay_on: true, frozen: false, budget: BUDGET, lr: LR, use_asm: false } };
                     let r = run_v2::<100>(&rows, &q, &w0, &cfg, None);
                     println!("[EXPECT] seed={} sched={} ba_new={:.4} ba_truoc={:.4} ba_sau={:.4} forget={:.4} match={:.4} firsts={} tail_firsts={} replays={} q_drops={} miss={} wait_p50={} wait_p95={} pred_fnv={:08x} head_fnv={:08x}",
@@ -197,10 +199,11 @@ fn main() {
         "v3" => {
             // T10: M0 (FIFO, v2) / M1 (reservoir) / tat hoc lai tren mot fold kiem dinh
             let fold = args.get(3).cloned().unwrap_or("?".into());
-            for (meth, res, rep_on) in [("M0_fifo", false, true), ("M1_reservoir", true, true), ("tat_on", false, false)] {
+            for (meth, res, rep_on, da) in [("M0_fifo", false, true, 0.0f32), ("M1_reservoir", true, true, 0.0),
+                                            ("M2_der", true, true, DER_ALPHA), ("tat_on", false, false, 0.0)] {
                 for &seed in SEEDS.iter() {
                     for (lab, sname) in [(LabelSched::Spread, "roi"), (LabelSched::Burst, "dot")] {
-                        let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res,
+                        let cfg = V2Cfg { b: 0, q_cap: Q_CAP, hard: false, lab, seed, reservoir: res, der_alpha: da,
                             learn: LearnCfg { sched: LearnSched::Interleaved, replay_on: rep_on, frozen: false, budget: BUDGET, lr: LR, use_asm: false } };
                         let r = run_v2::<100>(&rows, &q, &w0, &cfg, None);
                         println!("[V3] fold={} method={} seed={} sched={} ba_new={:.4} ba_truoc={:.4} ba_sau={:.4} forget={:.4} match={:.4} replays={} r_old={:?} pred_fnv={:08x} head_fnv={:08x}",
