@@ -317,3 +317,37 @@ Trung bình 40 lượt mỗi mức:
 
 - Khi K ≥ 18/(1 − r), số ô dành cho R không làm mất nhãn.
 - Lợi ích của các ô R phụ thuộc vào việc chọn mẫu nào để giữ: reservoir có lợi, FIFO không.
+
+## 15. Vòng 5 - lượng tử head M4b - đăng ký trước (2026-12-10, trước khi viết mã vòng 5)
+
+**Mục đích:** kiểm tra M4b (MLP 16→16→3 + R reservoir, sàn mềm) còn đạt khi trọng số head lưu ở độ chính xác thấp hơn FP32, và đo số byte head tiết kiệm được. ESP32-C5 không có FPU, nên mọi biến thể vẫn tính bằng FP32 phần mềm. Vòng này **không đặt mục tiêu về tốc độ**.
+
+**Giữ cố định như M4b:** K = 100, Q = 20, sàn mềm, R reservoir 80 ô (hạt `seed ^ 0xA5A55A5A`), ngân sách 4 SGD/bước, lịch xen kẽ, lr 0,05, W0 MLP16 FP32 của từng fold, 4 fold × 5 hạt giống (42-46) × 2 lịch nhãn = 40 lượt mỗi biến thể. Đặc trưng trong ô nhớ vẫn là INT8 như mọi vòng trước.
+
+**Biến thể** (W0 FP32 được lượng tử lúc nạp):
+
+| Mã | Cách lưu tham số | Cập nhật SGD | Byte head |
+|---|---|---|---|
+| Q0 | FP32 (M4b gốc) | FP32 | 1.292 |
+| Q1 | FP16 IEEE binary16 cho mọi tham số kể cả bias, làm tròn gần nhất về chẵn | Tính FP32 trên giá trị FP16, rồi làm tròn lại toàn bộ tham số về FP16 sau mỗi bước. Không có bản FP32 | 646 |
+| Q2 | INT8 đối xứng theo hàng cho W1 (mỗi nơ-ron ẩn) và W2 (mỗi lớp), thang = max\|w\|/127 tính lại mỗi lần lượng tử; bias FP32 | Dự đoán và gradient dùng trọng số INT8 (STE); bước cập nhật cộng vào **bản FP32 chính**, rồi lượng tử lại | 1.292 + 304 + 76 |
+| Q3 | INT8 như Q2 nhưng **không có bản FP32**; thang mỗi hàng cố định lúc nạp = 2·max\|w0\|/127 (dự phòng ×2), kẹp ±127; bias FP32 | Tính bước FP32 trên giá trị INT8 đã giải lượng tử, làm tròn ngẫu nhiên về lưới INT8 (xorshift32 hạt cố định `0x20260510`, đặt lại mỗi lượt) | 304 + 76 + 76 = 456 |
+
+**Ghi chú về mô phỏng:** trên PC, Q1 giữ giá trị FP16 trong biến f32. Phép tính trùng bit với lưu u16, vì mọi giá trị FP16 biểu diễn đúng trong f32. Số byte ở cột cuối là số byte khi firmware lưu đúng kiểu.
+
+**Kiểm tra trước:** Q0 phải trùng kết quả M4b vòng 4 ở 40/40 lượt.
+
+**Quy tắc đạt** (so với Q0, trung bình 40 lượt):
+
+- Mức quên tăng không quá 2,0 điểm.
+- BA mới giảm không quá 1,0 điểm.
+- Mọi lượt có tham số hữu hạn.
+
+**Quy tắc chọn biến thể triển khai:**
+
+1. Chỉ Q1 và Q3 được xét, vì Q2 tốn nhiều byte hơn Q0. Q2 chỉ để báo mức mất do suy luận INT8.
+2. Trong các biến thể đạt, chọn biến thể có ít byte head nhất (Q3 trước Q1).
+3. Nếu không biến thể nào đạt, T7b dùng Q0 (M4b FP32).
+4. Nếu chọn Q1 hoặc Q3, cài lưu đúng kiểu trên firmware và chạy lại Case 3 trên tập chọn cấu hình để kiểm khớp PC-bo trước khi khóa v3.0.0.
+
+**Báo cáo thêm (không có ngưỡng):** kết quả theo fold; với Q3, số lần tham số chạm biên ±127.
